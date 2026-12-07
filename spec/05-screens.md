@@ -10,7 +10,8 @@ Mobile-first (design at 390 px wide), must also work on desktop for festival scr
 | `/f/:slug` | **Festival home** (themed) | Full reskin from the festival theme (file 06), colors **and shapes** (corner style, glass or solid panels, display font). Cover image as full-bleed hero fading into the theme background. Under it, only what the UX needs: the festival name as title, three detail rows (dates, gate hours, location) and **one** themed **"Upload your clips"** button that opens the native picker (file 07). No menu, no second button. A round back button top-left returns to `/`. The button copies the shape, color and type of the festival site's own main CTA (e.g. its "Get tickets" button). |
 | `/f/:slug/capture` | **Capture** (themed, STRETCH, see file 07) | Full-screen camera (file 07) with video/photo toggle, shutter, flip camera, and an **"Add videos"** button that opens the gallery picker. Tray of captured/added items with remove (×). "Next" → `/submit`. |
 | `/f/:slug/submit` | **Submit** (themed) | Thumbnails of selected items. If the profile has no name or avatar: name field + avatar picker (camera or gallery). Consent checkbox (file 07) must be ticked. "Send" uploads with a progress bar per file. |
-| `/f/:slug/done` | **Thanks** (themed) | "You're in. If your clip makes the cut, your name and photo appear at the end of the video." Buttons: "Add more" and "All festivals". |
+| `/f/:slug/done` | **Sent** (themed) | After upload. Shows upload progress first (big % + one progress bar per file, "keep the app open"), then "You're in." with a preview of the end-credits card (the attendee's avatar + name highlighted among others). Buttons: "Done" and "Add more clips". If some files failed: "N clip didn't send" list with "Retry" and "Skip". |
+| `/v/:videoId` | **Your video is out** (themed by the video's festival) | Player paused on the end credits with the attendee's avatar + name highlighted, scrubber, "Save video" and "Share". Reached from a notification. OPEN: notification channel (web push needs the site installed to the home screen on iOS; email or SMS are alternatives). |
 
 Selected media between capture and submit live in client state (React context or zustand), not in the database.
 
@@ -18,9 +19,10 @@ Selected media between capture and submit live in client state (React context or
 
 | Route | Screen | Details |
 | --- | --- | --- |
-| `/org/login` | **Login** | Email magic link. Neutral app styling. |
+| `/org/login` | **Login** | Email magic link. Neutral app styling. Two states: email form ("Send me a sign-in link"), then "Check your email". The same link creates the account. |
 | `/org` | **My festivals** | List of own festivals with published state; "New festival" button. |
-| `/org/festivals/new` | **Create listing** | Name, website link, cover photo upload, city, start and end date, location (lat/lng; GUESS: a city picker that fills coordinates is enough). "Create" → `POST /api/festivals` → redirect to the festival page; theme starts generating. |
+| `/org/festivals/new` | **Create listing** | Name, website link, cover photo upload, logo upload (GUESS: stored as `logo_path` in bucket `covers`; falls back to `theme.logoUrl`), city, start and end date, location (lat/lng; GUESS: a city picker that fills coordinates is enough). "Create" → `POST /api/festivals` → redirect to the festival page; theme starts generating. |
+| `/org/festivals/:id/setup` | **Building your look** | Shown right after create while `theme_status = generating`. Left: a checklist that ticks as the pipeline runs (reading site, logo + photo found, colors, fonts, building page). Right: phone preview of the festival home that starts as a grey skeleton and fades in photo, colors, title and button as steps finish. When ready: "Looks good, publish" or "Try another look" (regenerate). |
 | `/org/festivals/:id` | **Festival dashboard** (neutral CROWDCUT style, not the festival theme; only the festival logo + name in the sidebar), tabs: | |
 | | · Listing | Edit name, link, cover, city, dates, location; publish toggle. |
 | | · Theme | Live preview of the themed festival home and capture screen in a phone frame; "Regenerate" with optional hint text; simple editor for colors and fonts; "Save". Shows a spinner while `theme_status = generating`. |
@@ -55,4 +57,7 @@ Each festival is a block shaped like a chat input bar: a squircle-cornered recta
   The only color on the landing list is each festival's cover thumbnail. No gradients, glows or emoji in the neutral UI.
 - App name, working title: **CROWDCUT** (wordmark: Space Grotesk 700, uppercase, letter-spacing 0.04em). OPEN: final name.
 - Switch into a festival: on tap, the row's cover thumbnail grows into the festival home's hero (shared-element style) while the theme's CSS variables cross-fade from the neutral values (300 ms). "← all festivals" plays it in reverse.
-- Loading and empty states on every list.
+- Loading and empty states on every list. Specifically:
+  - Home search with no results: "No festivals match …", "Clear search".
+  - Offline on a festival page: a top banner "No signal. N clips will send when you're back." and the upload waits (queue in client state, retry when `navigator.onLine` flips).
+  - Dashboard before any clips: "You're live. Now get the crowd filming." with a QR code and the festival link (`/f/:slug`), Copy link, Download QR poster, Share; Videos shows "Your first video unlocks at 50 clips" (GUESS threshold).

@@ -6,7 +6,7 @@ Mobile-first (design at 390 px wide), must also work on desktop for festival scr
 
 | Route | Screen | Details |
 | --- | --- | --- |
-| `/` | **Landing list** | Black page, app name on top, the user's city on the right. A vertical list of festival **blocks** (look below). The festival closest to the user is first and expanded (tall banner, "Closest to you · 2.4 km" pill, round white arrow button); the rest are compact blocks under an "All festivals" label. No festival styling here at all. Tap a block → `/f/:slug`. |
+| `/` | **Landing list** | Black page, app name on top, the user's city on the right, then a fixed search bar (look below). A vertical list of festival **blocks** (look below). The festival closest to the user is first and expanded (tall banner, "Closest to you · 2.4 km" pill, round white arrow button); the rest are compact blocks under an "All festivals" label. No festival styling here at all. Tap a block → `/f/:slug`. |
 | `/f/:slug` | **Festival home** (themed) | Full reskin from the festival theme (file 06): logo or name, cover image as hero, one big button "Add your clips" → `/capture`. Below: public videos of this festival, if any. Small "← all festivals" link back to `/`. |
 | `/f/:slug/capture` | **Capture** (themed) | Full-screen camera (file 07) with video/photo toggle, shutter, flip camera, and an **"Add videos"** button that opens the gallery picker. Tray of captured/added items with remove (×). "Next" → `/submit`. |
 | `/f/:slug/submit` | **Submit** (themed) | Thumbnails of selected items. If the profile has no name or avatar: name field + avatar picker (camera or gallery). Consent checkbox (file 07) must be ticked. "Send" uploads with a progress bar per file. |
@@ -29,7 +29,9 @@ Selected media between capture and submit live in client state (React context or
 
 ## Landing blocks
 
-Each festival is a block shaped like a chat input bar: a rounded rectangle (radius 24 px, 28 px for the expanded one), surface `#141414`, 1 px border `#2A2A2A` (`#4A4A4A` on hover), 8 px inner padding. Inside: the festival's cover photo as a banner (radius 17 px; 110 px tall compact, 260 px expanded), then the festival name, and under it city · dates in muted grey, both aligned to the **bottom-right corner** of the block. Dates format: `10–13 Jul`.
+Each festival is a block shaped like a chat input bar: a rounded rectangle (radius 24 px, 28 px for the expanded one), 1 px border `#2A2A2A` (`#4A4A4A` on hover), `overflow: hidden`. The festival's cover photo fills the **whole block** (`object-fit: cover`; 180 px tall compact, 360 px expanded) and fades into black toward the bottom (overlay `linear-gradient(transparent 30–40%, rgba(0,0,0,.85) 70%, #000)`). On that black part, aligned to the **bottom-right corner**: festival name (white, 18 px / 24 px expanded) and under it city · dates in grey `#B0B0B0`. Dates format: `10–13 Jul`.
+
+**Search bar:** under the header, always fully shown (never an icon that expands), sticky at the top while the list scrolls. Same chat-bar look: 54 px tall, radius 27 px, surface `#141414`, border `#2A2A2A`, search icon, placeholder "Search festivals, cities". Filters the list client-side by name and city as the user types; while a query is active, no block is expanded.
 
 **Closest festival:** ask for browser geolocation on the landing page; the closest festival (by distance from lat/lng) is the expanded block. If location is denied or unknown, expand the festival that starts soonest and hide the distance pill.
 

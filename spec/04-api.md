@@ -10,15 +10,16 @@ Auth levels: **public** (no session), **attendee** (any session, anonymous allow
 | --- | --- | --- |
 | `GET /api/festivals` | public | Published festivals for the landing list: `[{ id, slug, name, cover_url }]`, sorted by name |
 | `GET /api/festivals/:slug` | public | One published festival: `{ id, slug, name, website_url, cover_url, theme }` |
-| `POST /api/festivals` | festival account | Create. Body `{ name, website_url, cover_path? }`. Generates a unique slug, inserts, then starts theme generation (fire and forget). Returns the festival. |
-| `PATCH /api/festivals/:id` | owner | Update `name`, `website_url`, `cover_path`, `is_published` |
+| `POST /api/festivals` | festival account | Create. Body `{ name, website_url, cover_path?, logo_path? }`. Generates a unique slug, inserts, then starts theme generation (fire and forget). Returns the festival. |
+| `PATCH /api/festivals/:id` | owner | Update `name`, `website_url`, `cover_path`, `logo_path`, `is_published` |
 | `GET /api/org/festivals` | festival account | The caller's own festivals, published or not |
+| `POST /api/org/cover-upload` | festival account | Body `{ kind: 'cover' \| 'logo', mime_type }`. Returns a signed upload URL for bucket `covers`: `{ path, signed_url, token }` |
 
 ## Theme
 
 | Method + path | Auth | Purpose |
 | --- | --- | --- |
-| `POST /api/festivals/:id/theme/generate` | owner | (Re)generate from `website_url`. Sets `theme_status = generating`, runs the pipeline in file 06, stores result. Returns `{ theme_status, theme }`. Optional body `{ hint?: string }`, e.g. "more neon", passed to the model. |
+| `POST /api/festivals/:id/theme/generate` | owner | (Re)generate from `website_url`, falling back to the uploaded cover + logo. Sets `theme_status = generating`, runs the pipeline in file 06, stores result. Returns `{ theme_status, theme }`. Optional body `{ hint?: string }`, e.g. "more neon", passed to the model. |
 | `PUT /api/festivals/:id/theme` | owner | Save a manually edited Theme. Body = Theme object, validated with the same zod schema. |
 
 ## Profile (attendee identity for credits)

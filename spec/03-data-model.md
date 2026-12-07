@@ -27,10 +27,11 @@ create table festivals (
   slug          text not null unique,    -- lowercase, a-z0-9-, from name
   name          text not null,
   website_url   text not null,
-  cover_path    text,                    -- storage path in bucket "covers"
+  cover_path    text,                    -- storage path in bucket "covers" (banner)
+  logo_path     text,                    -- storage path in bucket "covers"; used by the theme fallback
   theme         jsonb,                   -- Theme object, see 06-theme-generation.md
   theme_status  theme_status not null default 'none',
-  theme_source  jsonb,                   -- raw signals extracted from the site (debugging)
+  theme_source  jsonb,                   -- SiteSignals from 06-theme-generation.md (debugging)
   is_published  boolean not null default false,
   created_at    timestamptz not null default now()
 );
@@ -99,7 +100,7 @@ A trigger creates a `profiles` row for every new `auth.users` row (kind `attende
 
 | Bucket | Public | Contents | Path pattern |
 | --- | --- | --- | --- |
-| `covers` | yes | Festival cover photos | `{festival_id}/{uuid}.{ext}` |
+| `covers` | yes | Festival cover photos and logos | `{festival_id}/{uuid}.{ext}` |
 | `avatars` | yes | Profile pictures (needed in credits) | `{profile_id}/{uuid}.{ext}` |
 | `media` | no | Attendee videos and photos | `{festival_id}/{submission_id}/{media_id}.{ext}` |
 | `outputs` | no, signed URLs | Finished videos from the engine | `{festival_id}/{job_id}/{output_id}.mp4` |

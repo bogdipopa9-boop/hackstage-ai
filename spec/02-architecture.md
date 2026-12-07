@@ -9,7 +9,8 @@
 | Database, auth, files | Supabase: Postgres, Auth (magic link + anonymous), Storage |
 | AI for theme generation | Anthropic API via `@anthropic-ai/sdk`; model from env `ANTHROPIC_MODEL`, default `claude-sonnet-5-5` |
 | Validation | zod for every request body and every AI response |
-| HTML parsing | `cheerio` for reading festival websites |
+| Site rendering for themes | Firecrawl API (`branding` + `screenshot` formats); Browserless as plan B (file 06) |
+| HTML parsing | `cheerio` for `@font-face` and Google Fonts links in Firecrawl's raw HTML |
 | Hosting | Vercel for the app; Supabase cloud project |
 | Video engine | External service, owned by Razvan, reached over HTTP (file 08) |
 
@@ -18,7 +19,7 @@
 ```
 Attendee phone ─┐                     ┌─ Supabase Postgres (data)
                 ├─► Next.js app ──────┼─ Supabase Storage (media, avatars, covers, outputs)
-Festival laptop ┘   (pages + /api)    ├─ Anthropic API (theme generation)
+Festival laptop ┘   (pages + /api)    ├─ Firecrawl + Anthropic API (theme generation)
                                       └─ Video engine  ◄── callback to /api/engine/callback
 ```
 
@@ -43,7 +44,7 @@ app/
   api/...                       # route handlers, see 04-api.md
 lib/
   supabase/{client,server,admin}.ts
-  theme/{schema,extract,generate,apply,contrast}.ts
+  theme/{schema,extract,generate,apply,contrast}.ts   # extract = Firecrawl
   engine/{client,signature}.ts
   validation/*.ts               # zod schemas shared by client and server
 components/
@@ -58,6 +59,8 @@ supabase/
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser client |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only admin client |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Theme generation |
+| `FIRECRAWL_API_KEY` | Rendering festival sites for themes |
+| `THEME_EXTRACTOR`, `BROWSERLESS_TOKEN` | Optional plan B extractor (`firecrawl` default, or `browserless`) |
 | `VIDEO_ENGINE_URL` | Base URL of the video engine |
 | `VIDEO_ENGINE_SECRET` | Shared secret for signing requests both ways (file 08) |
 | `APP_URL` | Public base URL, used to build the engine callback URL |

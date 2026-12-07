@@ -20,7 +20,7 @@ Selected media between capture and submit live in client state (React context or
 | --- | --- | --- |
 | `/org/login` | **Login** | Email magic link. Neutral app styling. |
 | `/org` | **My festivals** | List of own festivals with published state; "New festival" button. |
-| `/org/festivals/new` | **Create listing** | Name, website link, cover photo upload. "Create" → `POST /api/festivals` → redirect to the festival page; theme starts generating. |
+| `/org/festivals/new` | **Create listing** | Name, website link, cover photo (banner) upload, logo upload (optional, used if the site can't be read). "Create" → `POST /api/festivals` → redirect to the festival page; theme starts generating. |
 | `/org/festivals/:id` | **Festival dashboard**, tabs: | |
 | | · Listing | Edit name, link, cover; publish toggle. |
 | | · Theme | Live preview of the themed festival home and capture screen in a phone frame; "Regenerate" with optional hint text; simple editor for colors and fonts; "Save". Shows a spinner while `theme_status = generating`. |

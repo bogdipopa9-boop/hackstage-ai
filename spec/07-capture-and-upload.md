@@ -1,14 +1,20 @@
 # 07 · Capture and upload
 
-## Camera UI (`/f/:slug/capture`)
+## Adding media (decided 7 Dec)
 
-- Use `navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: true })` with a full-screen `<video>` preview.
-- **Video mode:** record with `MediaRecorder` (prefer `video/mp4` where supported, else `video/webm`). Tap shutter to start/stop. Show a timer; stop automatically at the max duration.
-- **Photo mode:** draw the current frame to a `<canvas>` and export as JPEG (quality 0.9).
-- Flip camera button (`user` / `environment`), video/photo toggle.
-- **"Add videos" button:** hidden `<input type="file" accept="video/*,image/*" multiple>` that opens the gallery.
-- If camera permission is denied or unsupported, hide the camera and show only "Add videos" plus a short explanation.
-- Every captured or added item goes to the selection tray as a `File`/`Blob` with a local preview URL. Read duration, width and height from a hidden `<video>`/`<img>` element before upload.
+The festival page has **one** themed "Upload your clips" button. It triggers a hidden native file input:
+
+```html
+<input type="file" accept="image/*,video/*" multiple hidden>
+```
+
+- On iOS this opens Apple's own menu (Photo Library / Take Photo or Video / Choose File), then the system multi-select photo picker. Android shows its own equivalent. No custom sheet, no gallery access code: a web app cannot read the photo library itself.
+- The chosen `File`s go to client state (React context or zustand) with local preview URLs, and the app navigates to `/f/:slug/submit`. Read duration, width and height from a hidden `<video>`/`<img>` before upload.
+- `/f/:slug/submit` (themed): thumbnails of the selected items (remove ×, video duration badge), an "Add more" tile that opens the same input again, the credit row (avatar + display name, editable), the consent checkbox and one "Submit N clips" button.
+
+### Stretch: themed in-app camera (`/f/:slug/capture`)
+
+Only if time allows. Full-screen `getUserMedia({ video: { facingMode }, audio: true })` preview, themed record button (theme primary color as the ring), photo/video toggle, flip camera, timer, library thumbnail that opens the file input, and a counter that goes to submit. Video via `MediaRecorder` (prefer `video/mp4`, else `video/webm`), stop at the max length; photo via `<canvas>` → JPEG 0.9. If camera permission is denied, hide it and keep the file input.
 
 ## Limits
 

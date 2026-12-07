@@ -23,6 +23,8 @@ type Theme = {
     body: string;
   };
   radius: 'none' | 'sm' | 'md' | 'lg' | 'full';
+  cornerStyle: 'round' | 'squircle' | 'chamfer'; // chamfer = cut top-left and bottom-right corners (clip-path), e.g. a cyberpunk look
+  surface: 'solid' | 'glass';  // glass = iOS-style liquid glass panels (backdrop blur + saturate, specular top edge)
   backgroundStyle: 'solid' | 'gradient' | 'grain' | 'image';
   gradient?: { from: string; to: string; angle: number }; // when backgroundStyle = gradient
   logoUrl?: string;       // absolute URL found on the site, or null
@@ -60,7 +62,7 @@ Load fonts with `next/font/google` is not possible for runtime-chosen fonts, so 
 
 ```
 --c-bg --c-surface --c-primary --c-on-primary --c-accent --c-text --c-muted
---font-heading --font-body --radius
+--font-heading --font-body --radius --corner-style --surface
 ```
 
 Tailwind config maps these to utility names (`bg-fest-bg`, `text-fest-primary`, `font-fest-heading`, `rounded-fest`, ...). Themed components use only these utilities. A theme switch is just a new set of variables, so the change from the black landing list to the festival is a single re-render; animate it with a short fade (300 ms).

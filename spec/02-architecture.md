@@ -7,7 +7,7 @@
 | App | Next.js (App Router), TypeScript, React Server Components + route handlers |
 | Styling | Tailwind CSS; per-festival theme applied through CSS variables (file 06) |
 | Database, auth, files | Supabase: Postgres, Auth (magic link + anonymous), Storage |
-| AI for theme generation | Anthropic API via `@anthropic-ai/sdk`; model from env `ANTHROPIC_MODEL`, default `claude-sonnet-5-5`. GUESS |
+| AI for theme generation | Anthropic API via `@anthropic-ai/sdk`; model from env `ANTHROPIC_MODEL`, default `claude-sonnet-5-5` |
 | Validation | zod for every request body and every AI response |
 | HTML parsing | `cheerio` for reading festival websites |
 | Hosting | Vercel for the app; Supabase cloud project |

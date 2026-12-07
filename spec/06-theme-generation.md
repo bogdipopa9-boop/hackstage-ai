@@ -52,7 +52,7 @@ If the site cannot be fetched (blocked, timeout), run step 3 with only the festi
 
 ## Font allowlist
 
-Load fonts with `next/font/google` is not possible for runtime-chosen fonts, so inject a Google Fonts `<link>` for the two chosen families in `app/f/[slug]/layout.tsx`. Allowlist (GUESS, extend freely): Inter, Poppins, Montserrat, Bebas Neue, Anton, Oswald, Space Grotesk, Syne, Archivo Black, Righteous, Pacifico, Permanent Marker, Unbounded, Rubik, DM Sans, Playfair Display, Orbitron, Monoton.
+Load fonts with `next/font/google` is not possible for runtime-chosen fonts, so inject a Google Fonts `<link>` for the two chosen families in `app/f/[slug]/layout.tsx`. Allowlist (extend freely): Inter, Poppins, Montserrat, Bebas Neue, Anton, Oswald, Space Grotesk, Syne, Archivo Black, Righteous, Pacifico, Permanent Marker, Unbounded, Rubik, DM Sans, Playfair Display, Orbitron, Monoton.
 
 ## Applying the theme (`lib/theme/apply.ts`)
 

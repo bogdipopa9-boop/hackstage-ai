@@ -54,4 +54,4 @@ Auth levels: **public** (no session), **attendee** (any session, anonymous allow
 | --- | --- | --- |
 | `GET /api/festivals/:id/outputs` | owner | `[{ id, kind, url (signed), thumbnail_url, duration_s, credited: [{ display_name, avatar_url }], is_public }]` |
 | `PATCH /api/outputs/:id` | owner | Body `{ is_public }` |
-| `GET /api/festivals/:slug/public-outputs` | public | Outputs with `is_public = true` for the themed festival page. GUESS: attendees can watch finished videos there. |
+| `GET /api/festivals/:slug/public-outputs` | public | Outputs with `is_public = true` for the themed festival page, so attendees can watch finished videos there. |

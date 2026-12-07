@@ -16,8 +16,8 @@
 | --- | --- |
 | Accepted video types | mp4, mov (quicktime), webm |
 | Accepted image types | jpeg, png, heic, webp |
-| Max video length | 60 s. GUESS |
-| Max file size | 200 MB video, 20 MB image. GUESS |
+| Max video length | 60 s |
+| Max file size | 200 MB video, 20 MB image |
 | Max files per submission | 20 |
 
 Validate in the browser and again in `POST /api/submissions/:id/media`.
@@ -33,7 +33,7 @@ The attendee is signed in anonymously on first visit to a festival page (Supabas
 
 ## Consent
 
-A required checkbox on the submit screen. Wording (GUESS, keep it in one constant so it can be changed):
+A required checkbox on the submit screen. Wording (keep it in one constant so it can be changed):
 
 > I filmed this myself. I let {festival name} and this app use my clips in videos they publish, and I agree my name and profile picture appear in the credits.
 

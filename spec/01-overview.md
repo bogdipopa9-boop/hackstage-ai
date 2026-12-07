@@ -11,7 +11,7 @@ Each festival gets its own UI: the app starts on a plain black list of festivals
 | Role | What they do | Auth |
 | --- | --- | --- |
 | **Festival** (organizer) | Signs up, creates its public listing (name, cover photo, website link), reviews and regenerates its theme, sees submitted media, requests videos from the engine, downloads finished videos | Email login (Supabase Auth, magic link) |
-| **Attendee** | Picks a festival from the list, captures or uploads videos and photos, sets a display name and profile picture, accepts consent, submits | Supabase anonymous sign-in, so the device keeps its identity without a password. GUESS |
+| **Attendee** | Picks a festival from the list, captures or uploads videos and photos, sets a display name and profile picture, accepts consent, submits | Supabase anonymous sign-in, so the device keeps its identity without a password. |
 
 ## Core entities
 

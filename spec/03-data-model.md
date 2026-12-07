@@ -114,4 +114,4 @@ A trigger creates a `profiles` row for every new `auth.users` row (kind `attende
 | `video_jobs` | Festival owner | API only (service role) |
 | `video_outputs` | Festival owner; anyone if `is_public` | API only (service role) |
 
-GUESS: media is approved automatically (`uploaded` counts as usable). The festival can hide items (`hidden`) from the dashboard. There is no moderation queue.
+Media is approved automatically (`uploaded` counts as usable). The festival can hide items (`hidden`) from the dashboard. There is no moderation queue.

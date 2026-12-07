@@ -87,7 +87,7 @@ On `done` the app downloads each `video_url` (and thumbnail) into bucket `output
 
 ## Who renders the credits
 
-GUESS: the engine renders the end card with names and profile pictures, using `contributors` from the job. The app only stores who was credited. OPEN: Razvan may prefer the app to send a pre-rendered credits image instead.
+The engine renders the end card with names and profile pictures, using `contributors` from the job. The app only stores who was credited.
 
 ## Mock engine
 

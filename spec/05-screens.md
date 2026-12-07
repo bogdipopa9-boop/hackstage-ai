@@ -21,11 +21,11 @@ Selected media between capture and submit live in client state (React context or
 | `/org/login` | **Login** | Email magic link. Neutral app styling. |
 | `/org` | **My festivals** | List of own festivals with published state; "New festival" button. |
 | `/org/festivals/new` | **Create listing** | Name, website link, cover photo upload, city, start and end date, location (lat/lng; GUESS: a city picker that fills coordinates is enough). "Create" → `POST /api/festivals` → redirect to the festival page; theme starts generating. |
-| `/org/festivals/:id` | **Festival dashboard**, tabs: | |
+| `/org/festivals/:id` | **Festival dashboard** (neutral CROWDCUT style, not the festival theme; only the festival logo + name in the sidebar), tabs: | |
 | | · Listing | Edit name, link, cover, city, dates, location; publish toggle. |
 | | · Theme | Live preview of the themed festival home and capture screen in a phone frame; "Regenerate" with optional hint text; simple editor for colors and fonts; "Save". Shows a spinner while `theme_status = generating`. |
-| | · Media | Grid of submitted media with contributor name + avatar, filter by type, hide/unhide, play on tap. Count of contributors and items. |
-| | · Videos | "Generate aftermovie" / "Generate reel" buttons, job list with status and progress, finished videos with player, download button, credited contributors, "Show on festival page" toggle. |
+| | · Media inbox | Grid of submitted media with contributor name + avatar, filter chips (all / videos / photos / hidden), hide/unhide, play on tap. Header shows total clips, contributors and new today. |
+| | · Videos | Default tab. The latest finished video as a featured card: 9:16 (or 16:9) preview player, title, format, length, clip count, and three actions: **Download MP4**, **Share** (Web Share API with the file or its URL, so the festival posts it from its own phone or apps; no social API integration), **Copy link**. Under it the credited contributors (avatar stack + names). Below: "All videos" list with status per job (editing + progress %, ready + Download, waiting). "Make a new video" button starts a job (file 08). |
 
 ## Landing blocks
 

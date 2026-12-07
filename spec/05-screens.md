@@ -6,7 +6,7 @@ Mobile-first (design at 390 px wide), must also work on desktop for festival scr
 
 | Route | Screen | Details |
 | --- | --- | --- |
-| `/` | **Landing list** | Plain black page, white text, app name on top. One row per published festival: cover thumbnail + name. No festival styling here at all. Tap → `/f/:slug`. |
+| `/` | **Landing list** | Black page, app name on top, the user's city on the right. A vertical list of festival **blocks** (look below). The festival closest to the user is first and expanded (tall banner, "Closest to you · 2.4 km" pill, round white arrow button); the rest are compact blocks under an "All festivals" label. No festival styling here at all. Tap a block → `/f/:slug`. |
 | `/f/:slug` | **Festival home** (themed) | Full reskin from the festival theme (file 06): logo or name, cover image as hero, one big button "Add your clips" → `/capture`. Below: public videos of this festival, if any. Small "← all festivals" link back to `/`. |
 | `/f/:slug/capture` | **Capture** (themed) | Full-screen camera (file 07) with video/photo toggle, shutter, flip camera, and an **"Add videos"** button that opens the gallery picker. Tray of captured/added items with remove (×). "Next" → `/submit`. |
 | `/f/:slug/submit` | **Submit** (themed) | Thumbnails of selected items. If the profile has no name or avatar: name field + avatar picker (camera or gallery). Consent checkbox (file 07) must be ticked. "Send" uploads with a progress bar per file. |
@@ -20,12 +20,18 @@ Selected media between capture and submit live in client state (React context or
 | --- | --- | --- |
 | `/org/login` | **Login** | Email magic link. Neutral app styling. |
 | `/org` | **My festivals** | List of own festivals with published state; "New festival" button. |
-| `/org/festivals/new` | **Create listing** | Name, website link, cover photo upload. "Create" → `POST /api/festivals` → redirect to the festival page; theme starts generating. |
+| `/org/festivals/new` | **Create listing** | Name, website link, cover photo upload, city, start and end date, location (lat/lng; GUESS: a city picker that fills coordinates is enough). "Create" → `POST /api/festivals` → redirect to the festival page; theme starts generating. |
 | `/org/festivals/:id` | **Festival dashboard**, tabs: | |
-| | · Listing | Edit name, link, cover; publish toggle. |
+| | · Listing | Edit name, link, cover, city, dates, location; publish toggle. |
 | | · Theme | Live preview of the themed festival home and capture screen in a phone frame; "Regenerate" with optional hint text; simple editor for colors and fonts; "Save". Shows a spinner while `theme_status = generating`. |
 | | · Media | Grid of submitted media with contributor name + avatar, filter by type, hide/unhide, play on tap. Count of contributors and items. |
 | | · Videos | "Generate aftermovie" / "Generate reel" buttons, job list with status and progress, finished videos with player, download button, credited contributors, "Show on festival page" toggle. |
+
+## Landing blocks
+
+Each festival is a block shaped like a chat input bar: a rounded rectangle (radius 24 px, 28 px for the expanded one), surface `#141414`, 1 px border `#2A2A2A` (`#4A4A4A` on hover), 8 px inner padding. Inside: the festival's cover photo as a banner (radius 17 px; 110 px tall compact, 260 px expanded), then the festival name, and under it city · dates in muted grey, both aligned to the **bottom-right corner** of the block. Dates format: `10–13 Jul`.
+
+**Closest festival:** ask for browser geolocation on the landing page; the closest festival (by distance from lat/lng) is the expanded block. If location is denied or unknown, expand the festival that starts soonest and hide the distance pill.
 
 ## Shared UI rules
 

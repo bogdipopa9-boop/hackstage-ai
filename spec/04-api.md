@@ -8,10 +8,10 @@ Auth levels: **public** (no session), **attendee** (any session, anonymous allow
 
 | Method + path | Auth | Purpose |
 | --- | --- | --- |
-| `GET /api/festivals` | public | Published festivals for the landing list: `[{ id, slug, name, cover_url }]`, sorted by name |
+| `GET /api/festivals` | public | Published festivals for the landing list: `[{ id, slug, name, cover_url, city, starts_on, ends_on, lat, lng }]`, festivals not yet ended, sorted by `starts_on`. The client picks the closest one (see file 05). |
 | `GET /api/festivals/:slug` | public | One published festival: `{ id, slug, name, website_url, cover_url, theme }` |
-| `POST /api/festivals` | festival account | Create. Body `{ name, website_url, cover_path? }`. Generates a unique slug, inserts, then starts theme generation (fire and forget). Returns the festival. |
-| `PATCH /api/festivals/:id` | owner | Update `name`, `website_url`, `cover_path`, `is_published` |
+| `POST /api/festivals` | festival account | Create. Body `{ name, website_url, cover_path?, city, starts_on, ends_on, lat?, lng? }`. Generates a unique slug, inserts, then starts theme generation (fire and forget). Returns the festival. |
+| `PATCH /api/festivals/:id` | owner | Update `name`, `website_url`, `cover_path`, `city`, `starts_on`, `ends_on`, `lat`, `lng`, `is_published` |
 | `GET /api/org/festivals` | festival account | The caller's own festivals, published or not |
 
 ## Theme

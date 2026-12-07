@@ -28,6 +28,11 @@ create table festivals (
   name          text not null,
   website_url   text not null,
   cover_path    text,                    -- storage path in bucket "covers"
+  city          text not null,           -- shown on the landing block, e.g. 'Cluj-Napoca'
+  starts_on     date not null,
+  ends_on       date not null,
+  lat           double precision,        -- festival site, for "closest to you"
+  lng           double precision,
   theme         jsonb,                   -- Theme object, see 06-theme-generation.md
   theme_status  theme_status not null default 'none',
   theme_source  jsonb,                   -- raw signals extracted from the site (debugging)

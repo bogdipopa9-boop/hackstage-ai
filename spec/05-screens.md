@@ -30,5 +30,19 @@ Selected media between capture and submit live in client state (React context or
 ## Shared UI rules
 
 - Themed routes (`/f/:slug/*`) take every color, font and radius from CSS variables (file 06). No hard-coded colors inside them.
-- Non-themed routes use the neutral app style: black background, white text, one accent color.
+- Non-themed routes (landing list, `/org/*`) use the neutral app style. Bogdan chose it on 7 Dec: minimal, black and white only, no accent color, so the switch into any festival theme looks smooth.
+
+  | Token | Value |
+  | --- | --- |
+  | background | `#000000` |
+  | text | `#FFFFFF` |
+  | muted text | `#8A8A8A` |
+  | lines / dividers | `#1F1F1F` |
+  | surface (cards, selected row) | `#111111` |
+  | primary button | white `#FFFFFF` with black text |
+  | font (all text) | Space Grotesk 400/500/600/700 |
+
+  The only color on the landing list is each festival's cover thumbnail. No gradients, glows or emoji in the neutral UI.
+- App name, working title: **CROWDCUT** (wordmark: Space Grotesk 700, uppercase, letter-spacing 0.04em). OPEN: final name.
+- Switch into a festival: on tap, the row's cover thumbnail grows into the festival home's hero (shared-element style) while the theme's CSS variables cross-fade from the neutral values (300 ms). "← all festivals" plays it in reverse.
 - Loading and empty states on every list.

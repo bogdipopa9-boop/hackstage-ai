@@ -65,7 +65,7 @@ Load fonts with `next/font/google` is not possible for runtime-chosen fonts, so 
 
 Tailwind config maps these to utility names (`bg-fest-bg`, `text-fest-primary`, `font-fest-heading`, `rounded-fest`, ...). Themed components use only these utilities. A theme switch is just a new set of variables, so the change from the black landing list to the festival is a single re-render; animate it with a short fade (300 ms).
 
-If `theme` is null, use a default dark theme so the page still renders.
+If `theme` is null, use the neutral app style from file 05 (black, white, Space Grotesk) as the default theme so the page still renders. The cross-fade from the landing list starts from these same values.
 
 ## Demo safety
 

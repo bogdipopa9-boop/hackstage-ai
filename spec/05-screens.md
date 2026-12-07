@@ -29,13 +29,15 @@ Selected media between capture and submit live in client state (React context or
 
 ## Landing blocks
 
-Each festival is a block shaped like a chat input bar: a rounded rectangle (radius 24 px, 28 px for the expanded one), 1 px border `#2A2A2A` (`#4A4A4A` on hover), `overflow: hidden`. The festival's cover photo fills the **whole block** (`object-fit: cover`; 180 px tall compact, 360 px expanded) and fades into black toward the bottom (overlay `linear-gradient(transparent 30–40%, rgba(0,0,0,.85) 70%, #000)`). On that black part, aligned to the **bottom-right corner**: festival name (white, 18 px / 24 px expanded) and under it city · dates in grey `#B0B0B0`. Dates format: `10–13 Jul`.
+Each festival is a block shaped like a chat input bar: a squircle-cornered rectangle (radius 18 px, 20 px for the expanded one), 1 px border `#2A2A2A` (`#4A4A4A` on hover), `overflow: hidden`. The festival's cover photo fills the **whole block** (`object-fit: cover`; 180 px tall compact, 360 px expanded) and fades into black toward the bottom (overlay `linear-gradient(transparent 30–40%, rgba(0,0,0,.85) 70%, #000)`). On that black part, aligned to the **bottom-right corner**: festival name (white, 18 px / 24 px expanded) and under it city · dates in grey `#B0B0B0`. Dates format: `10–13 Jul`.
 
-**Search bar:** under the header, always fully shown (never an icon that expands), sticky at the top while the list scrolls. Same chat-bar look: 54 px tall, radius 27 px, surface `#141414`, border `#2A2A2A`, search icon, placeholder "Search festivals, cities". Filters the list client-side by name and city as the user types; while a query is active, no block is expanded.
+**Search bar:** under the header, always fully shown (never an icon that expands), sticky at the top while the list scrolls. Same chat-bar look: 54 px tall, radius 16 px, surface `#141414`, border `#2A2A2A`, search icon, placeholder "Search festivals, cities". Filters the list client-side by name and city as the user types; while a query is active, no block is expanded.
 
 **Closest festival:** ask for browser geolocation on the landing page; the closest festival (by distance from lat/lng) is the expanded block. If location is denied or unknown, expand the festival that starts soonest and hide the distance pill.
 
 ## Shared UI rules
+
+- Corners are squircles, not pills or circles (Bogdan, 7 Dec: "like the Claude app"). Use small radii with `corner-shape: squircle` where the browser supports it: blocks 18–20 px, search bar 16 px, buttons 12 px, small tags 8 px. No `border-radius: 999px` pills in the neutral UI.
 
 - Themed routes (`/f/:slug/*`) take every color, font and radius from CSS variables (file 06). No hard-coded colors inside them.
 - Non-themed routes (landing list, `/org/*`) use the neutral app style. Bogdan chose it on 7 Dec: minimal, black and white only, no accent color, so the switch into any festival theme looks smooth.

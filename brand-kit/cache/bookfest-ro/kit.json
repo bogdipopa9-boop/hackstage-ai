@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "name": "Salonul Internațional de Carte Bookfest",
+  "colorScheme": "light",
+  "colors": {
+    "background": "#FFFFFF",
+    "surface": "#F5F5F5",
+    "text": "#666666",
+    "mutedText": "#8C8C8C",
+    "primary": "#02218F",
+    "onPrimary": "#FFFFFF",
+    "accent": "#DC3232",
+    "palette": [
+      "#02218F",
+      "#DC3232",
+      "#091D3E",
+      "#FFFFFF",
+      "#666666"
+    ]
+  },
+  "fonts": {
+    "heading": {
+      "family": "Open Sans",
+      "weight": 600,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Open Sans"
+    },
+    "body": {
+      "family": "Open Sans",
+      "weight": 400,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Open Sans"
+    }
+  },
+  "button": {
+    "radius": "5px",
+    "paddingX": "40px",
+    "paddingY": "13px",
+    "borderWidth": "0px",
+    "shadow": "none",
+    "style": "filled"
+  },
+  "cardRadius": "5px",
+  "vibe": [],
+  "tagline": "",
+  "confidence": {
+    "colors": "high",
+    "fonts": "high",
+    "button": "high"
+  },
+  "notes": "",
+  "source": {
+    "url": "https://bookfest.ro/",
+    "extractor": "playwright",
+    "normalizer": "heuristic",
+    "createdAt": "2026-12-08T10:51:40.581Z"
+  },
+  "assets": {
+    "logoUrl": "https://bookfest.ro/CMS/images/bookfest-logo.png",
+    "faviconUrl": "https://bookfest.ro/CMS/images/bookfest-favicon.png",
+    "heroImages": [
+      "https://bookfest.ro/CMS/galleries/0000000001/bookfest-timisoara-2024.jpg",
+      "https://bookfest.ro/CMS/galleries/0000000001/vizual-landscape-bookfest-oradea-2026.jpg",
+      "https://bookfest.ro/CMS/galleries/0000000001/programul-evenimentelor-bookfest-brasov-2026.jpg",
+      "https://bookfest.ro/CMS/galleries/0000000001/programul-evenimentelor-targu-mures-2026.jpg",
+      "https://bookfest.ro/CMS/galleries/0000000001/vizual-landscape-bookface-targu-mures-2026.jpg",
+      "https://bookfest.ro/CMS/galleries/0000000001/programul-evenimentelor-bookfest-chisinau-2026.jpg"
+    ],
+    "fontFiles": [
+      "https://bookfest.ro/fonts/fa-light-300.woff2",
+      "https://bookfest.ro/fonts/fa-brands-400.woff2",
+      "https://bookfest.ro/fonts/fa-solid-900.woff2",
+      "https://bookfest.ro/fonts/fa-regular-400.woff2"
+    ],
+    "screenshotDesktop": "/home/user/hackstage-ai/brand-kit/cache/bookfest-ro/screenshot-desktop.png",
+    "screenshotMobile": "/home/user/hackstage-ai/brand-kit/cache/bookfest-ro/screenshot-mobile.png"
+  }
+}

@@ -1,0 +1,11 @@
+[
+  { "id": "untold", "cache": "untold-com", "name": "Untold", "when": "5–8 Aug 2027", "where": "Cluj-Napoca" },
+  { "id": "beach", "cache": "beach-please-ro", "name": "Beach, Please!", "when": "7–11 Jul 2027", "where": "Costinești",
+    "fonts": { "gravity": "Anton" }, "fix": { "surface": "#121212" } },
+  { "id": "tiff", "cache": "tiff-ro-en", "name": "TIFF", "when": "11–21 Jun 2027", "where": "Cluj-Napoca",
+    "fonts": { "Herokid": "Barlow Condensed" }, "headingWeight": 700 },
+  { "id": "bookfest", "cache": "bookfest-ro", "name": "Bookfest", "when": "5–8 Nov 2026", "where": "Oradea" },
+  { "id": "ec", "cache": "electriccastle-ro", "name": "Electric Castle", "when": "14–18 Jul 2027", "where": "Bonțida, Cluj",
+    "fonts": { "Sofia-ExtraBold": "Outfit", "Roboto-Regular": "Roboto" }, "headingWeight": 800,
+    "warn": "The site showed our test browser an error page, so these colors come from its header and footer, not the real homepage (the real button is square #F1FF00). The AI step is meant to catch this." }
+]

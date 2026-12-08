@@ -8,6 +8,7 @@
     "kit": "tsx src/cli.ts",
     "demo": "tsx src/cli.ts https://untold.com https://electriccastle.ro https://beach-please.ro",
     "test:fixtures": "tsx test/run-fixtures.ts",
+    "demo:build": "tsx demo/build.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

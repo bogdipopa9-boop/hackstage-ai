@@ -208,16 +208,34 @@ function collectInPage() {
   // CTA candidates
   const ctaEls = Array.from(
     document.querySelectorAll<HTMLElement>(
-      "button, a[class*=btn], a[class*=button], a[class*=cta], [role=button], input[type=submit], a[class*=Button]",
+      "button, a[class*=btn], a[class*=button], a[class*=cta], [role=button], input[type=submit], a[class*=Button], a",
     ),
-  ).slice(0, 300);
+  ).slice(0, 800);
+  const looksLikeButton = (el: HTMLElement) =>
+    el.tagName !== "A" ||
+    /btn|button|cta/i.test(el.className?.toString() ?? "") ||
+    /btn|button|cta/i.test(el.parentElement?.className?.toString() ?? "") ||
+    el.getAttribute("role") === "button";
   const ctas = ctaEls
     .map((el) => {
       const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
       const text = (el.innerText || (el as HTMLInputElement).value || "").trim().slice(0, 40);
-      const bgHex = toHex(cs.backgroundColor);
+      // The fill can sit on the element, a gradient, a ::before/::after layer, or a wrapping "button" element.
+      const fillOf = (s: CSSStyleDeclaration): string | null => {
+        const stop = s.backgroundImage.includes("gradient(") ? s.backgroundImage.match(/rgba?\([^)]*\)/)?.[0] : undefined;
+        return toHex(s.backgroundColor) ?? (stop ? toHex(stop) : null);
+      };
+      const parent = el.parentElement;
+      const parentIsButton = !!parent && /btn|button|cta/i.test(parent.className?.toString() ?? "");
+      const bgHex =
+        fillOf(cs) ??
+        fillOf(getComputedStyle(el, "::before")) ??
+        fillOf(getComputedStyle(el, "::after")) ??
+        (parentIsButton ? fillOf(getComputedStyle(parent!)) ?? fillOf(getComputedStyle(parent!, "::before")) : null);
       if (r.width < 40 || r.height < 20 || r.height > 140 || !text || cs.visibility === "hidden") return null;
+      // A plain link only counts as a button if it is painted like one.
+      if (!looksLikeButton(el) && !bgHex) return null;
       // Score: filled + saturated + above the fold + reasonably big.
       let score = 0;
       if (bgHex && bgHex !== bodyBackground) score += 3;

@@ -1,0 +1,53 @@
+{
+  "name": "Salonul Internațional de Carte Bookfest",
+  "colorScheme": "light",
+  "colors": {
+    "background": "#FFFFFF",
+    "surface": "#F5F5F5",
+    "text": "#666666",
+    "mutedText": "#8C8C8C",
+    "primary": "#02218F",
+    "onPrimary": "#FFFFFF",
+    "accent": "#DC3232",
+    "palette": [
+      "#02218F",
+      "#DC3232",
+      "#091D3E",
+      "#FFFFFF",
+      "#666666"
+    ]
+  },
+  "fonts": {
+    "heading": {
+      "family": "Open Sans",
+      "weight": 600,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Open Sans"
+    },
+    "body": {
+      "family": "Open Sans",
+      "weight": 400,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Open Sans"
+    }
+  },
+  "button": {
+    "radius": "5px",
+    "paddingX": "40px",
+    "paddingY": "13px",
+    "borderWidth": "0px",
+    "shadow": "none",
+    "style": "filled"
+  },
+  "cardRadius": "5px",
+  "vibe": [],
+  "tagline": "",
+  "confidence": {
+    "colors": "high",
+    "fonts": "high",
+    "button": "high"
+  },
+  "notes": ""
+}

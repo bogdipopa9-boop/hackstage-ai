@@ -1,0 +1,258 @@
+{
+  "url": "https://bookfest.ro/",
+  "finalUrl": "https://bookfest.ro/",
+  "method": "playwright",
+  "ok": true,
+  "extractedAt": "2026-12-08T10:51:32.623Z",
+  "heroImages": [
+    "https://bookfest.ro/CMS/galleries/0000000001/bookfest-timisoara-2024.jpg",
+    "https://bookfest.ro/CMS/galleries/0000000001/vizual-landscape-bookfest-oradea-2026.jpg",
+    "https://bookfest.ro/CMS/galleries/0000000001/programul-evenimentelor-bookfest-brasov-2026.jpg",
+    "https://bookfest.ro/CMS/galleries/0000000001/programul-evenimentelor-targu-mures-2026.jpg",
+    "https://bookfest.ro/CMS/galleries/0000000001/vizual-landscape-bookface-targu-mures-2026.jpg",
+    "https://bookfest.ro/CMS/galleries/0000000001/programul-evenimentelor-bookfest-chisinau-2026.jpg"
+  ],
+  "backgroundColors": [
+    {
+      "hex": "#FFFFFF",
+      "weight": 0.966
+    },
+    {
+      "hex": "#091D3E",
+      "weight": 0.034
+    }
+  ],
+  "textColors": [
+    {
+      "hex": "#232323",
+      "weight": 0.833
+    },
+    {
+      "hex": "#666666",
+      "weight": 0.092
+    },
+    {
+      "hex": "#FFFFFF",
+      "weight": 0.043
+    },
+    {
+      "hex": "#F8F9FA",
+      "weight": 0.033
+    }
+  ],
+  "borderColors": [],
+  "textStyles": [
+    {
+      "selector": "h2",
+      "fontFamily": "\"Open Sans\", sans-serif",
+      "fontWeight": "600",
+      "fontSize": "36px",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "color": "#232323"
+    },
+    {
+      "selector": "nav a",
+      "fontFamily": "\"Open Sans\", sans-serif",
+      "fontWeight": "600",
+      "fontSize": "15px",
+      "textTransform": "uppercase",
+      "letterSpacing": "normal",
+      "color": "#232323"
+    },
+    {
+      "selector": "p",
+      "fontFamily": "\"Open Sans\", sans-serif",
+      "fontWeight": "400",
+      "fontSize": "16px",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "color": "#CCCCCC"
+    },
+    {
+      "selector": "body",
+      "fontFamily": "\"Open Sans\", sans-serif",
+      "fontWeight": "400",
+      "fontSize": "16px",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "color": "#666666"
+    }
+  ],
+  "fontUsage": [
+    {
+      "family": "Open Sans",
+      "weight": 600
+    },
+    {
+      "family": "Open Sans",
+      "weight": 500
+    },
+    {
+      "family": "Open Sans",
+      "weight": 400
+    }
+  ],
+  "fontFaces": [
+    {
+      "family": "Font Awesome 5 Brands",
+      "weight": "400",
+      "style": "normal",
+      "src": "https://bookfest.ro/fonts/fa-brands-400.woff2"
+    },
+    {
+      "family": "Font Awesome 5 Duotone",
+      "weight": "900",
+      "style": "normal",
+      "src": "https://bookfest.ro/fonts/fa-duotone-900.woff2"
+    },
+    {
+      "family": "Font Awesome 5 Pro",
+      "weight": "300",
+      "style": "normal",
+      "src": "https://bookfest.ro/fonts/fa-light-300.woff2"
+    },
+    {
+      "family": "Font Awesome 5 Pro",
+      "weight": "400",
+      "style": "normal",
+      "src": "https://bookfest.ro/fonts/fa-regular-400.woff2"
+    },
+    {
+      "family": "Font Awesome 5 Pro",
+      "weight": "900",
+      "style": "normal",
+      "src": "https://bookfest.ro/fonts/fa-solid-900.woff2"
+    },
+    {
+      "family": "themify",
+      "weight": "normal",
+      "style": "normal",
+      "src": "https://bookfest.ro/fonts/themify.woff?-fvbane"
+    },
+    {
+      "family": "ElegantIcons",
+      "weight": "normal",
+      "style": "normal",
+      "src": "https://bookfest.ro/fonts/ElegantIcons.woff"
+    },
+    {
+      "family": "flaticon",
+      "weight": "normal",
+      "style": "normal",
+      "src": "https://bookfest.ro/fonts/flaticon.woff"
+    },
+    {
+      "family": "swiper-icons",
+      "weight": "400",
+      "style": "normal",
+      "src": "data:application/font-woff;charset=utf-8;base64, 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"
+    },
+    {
+      "family": "Open Sans",
+      "weight": "300",
+      "style": "normal"
+    }
+  ],
+  "fontFiles": [
+    "https://bookfest.ro/fonts/fa-light-300.woff2",
+    "https://bookfest.ro/fonts/fa-brands-400.woff2",
+    "https://bookfest.ro/fonts/fa-solid-900.woff2",
+    "https://bookfest.ro/fonts/fa-regular-400.woff2"
+  ],
+  "ctas": [
+    {
+      "text": "Înscriere",
+      "tag": "a",
+      "background": "#02218F",
+      "color": "#FFFFFF",
+      "borderRadius": "5px",
+      "paddingX": "40px",
+      "paddingY": "13px",
+      "border": "0px none #FFFFFF",
+      "boxShadow": "none",
+      "fontFamily": "\"Open Sans\", sans-serif",
+      "fontWeight": "600",
+      "textTransform": "capitalize",
+      "letterSpacing": "normal",
+      "width": 150,
+      "height": 54,
+      "top": 75,
+      "score": 7.06
+    },
+    {
+      "text": "Abonează-te",
+      "tag": "button",
+      "background": "#DC3232",
+      "color": "#FFFFFF",
+      "borderRadius": "5px",
+      "paddingX": "11px",
+      "paddingY": "11px",
+      "border": "0px none #FFFFFF",
+      "boxShadow": "none",
+      "fontFamily": "\"Open Sans\", sans-serif",
+      "fontWeight": "500",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "width": 252,
+      "height": 50,
+      "top": 8807,
+      "score": 5.63
+    }
+  ],
+  "cssVariables": {
+    "--bs-blue": "#0d6efd",
+    "--bs-indigo": "#6610f2",
+    "--bs-purple": "#6f42c1",
+    "--bs-pink": "#d63384",
+    "--bs-red": "#dc3545",
+    "--bs-orange": "#fd7e14",
+    "--bs-yellow": "#ffc107",
+    "--bs-green": "#198754",
+    "--bs-teal": "#20c997",
+    "--bs-cyan": "#0dcaf0",
+    "--bs-white": "#fff",
+    "--bs-gray": "#6c757d",
+    "--bs-gray-dark": "#343a40",
+    "--bs-gray-100": "#f8f9fa",
+    "--bs-gray-200": "#e9ecef",
+    "--bs-gray-300": "#dee2e6",
+    "--bs-gray-400": "#ced4da",
+    "--bs-gray-500": "#adb5bd",
+    "--bs-gray-600": "#6c757d",
+    "--bs-gray-700": "#495057",
+    "--bs-gray-800": "#343a40",
+    "--bs-gray-900": "#212529",
+    "--bs-primary": "#0d6efd",
+    "--bs-secondary": "#6c757d",
+    "--bs-success": "#198754",
+    "--bs-info": "#0dcaf0",
+    "--bs-warning": "#ffc107",
+    "--bs-danger": "#dc3545",
+    "--bs-light": "#f8f9fa",
+    "--bs-dark": "#212529",
+    "--bs-body-color": "#212529",
+    "--bs-body-bg": "#fff",
+    "--swiper-theme-color": "#007aff",
+    "--black": "#000000",
+    "--dark": "#091d3e",
+    "--white": "#ffffff",
+    "--theme": "#dc3232",
+    "--blue": "#dc3232",
+    "--color-heading": "#232323",
+    "--color-default": "#666666",
+    "--border-color": "#e7e7e7"
+  },
+  "screenshots": {
+    "desktop": "/home/user/hackstage-ai/brand-kit/cache/bookfest-ro/screenshot-desktop.png",
+    "mobile": "/home/user/hackstage-ai/brand-kit/cache/bookfest-ro/screenshot-mobile.png"
+  },
+  "title": "Salonul Internațional de Carte Bookfest",
+  "favicon": "https://bookfest.ro/CMS/images/bookfest-favicon.png",
+  "logo": {
+    "src": "https://bookfest.ro/CMS/images/bookfest-logo.png",
+    "alt": "Bookfest"
+  },
+  "bodyBackground": "#FFFFFF",
+  "bodyColor": "#666666"
+}

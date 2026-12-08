@@ -18,6 +18,9 @@ create table profiles (
   kind          profile_kind not null default 'attendee',
   display_name  text,                    -- shown in video credits
   avatar_path   text,                    -- storage path in bucket "avatars"
+  notify_email  text,                    -- optional, attendee: "ping me when my video drops"
+  role          text,                    -- festival accounts: 'organizer' | 'marketing' | 'content' | 'other'
+  onboarded_at  timestamptz,             -- set when the onboarding screens are done
   created_at    timestamptz not null default now()
 );
 
@@ -99,6 +102,8 @@ create index on video_outputs (festival_id, created_at desc);
 ```
 
 A trigger creates a `profiles` row for every new `auth.users` row (kind `attendee`). Signing up through `/org/login` sets kind `festival`.
+
+GUESS: festival teammates. A `festival_members (festival_id, profile_id, role, invited_email, accepted_at)` table lets the owner invite people from Account settings; owner-only checks become member checks. Skip it if time is short: single-owner festivals still work.
 
 ## Storage buckets
 

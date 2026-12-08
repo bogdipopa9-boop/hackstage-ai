@@ -17,19 +17,26 @@ export function heuristicKit(raw: RawSignals, name?: string): BrandKitCore {
   const cta = pickCta(raw.ctas, background);
   const firecrawl = (raw.firecrawlBranding ?? {}) as { colors?: Record<string, string> };
   const fcPrimary = normHex(firecrawl.colors?.primary);
-  const vivid = uniq([
-    ...raw.backgroundColors.map((c) => c.hex),
-    ...raw.textColors.map((c) => c.hex),
-    ...Object.values(raw.cssVariables).map((v) => normHex(v)).filter((x): x is string => !!x),
-  ])
-    .filter((h) => saturation(h) > 0.35 && distance(h, background) > 40)
-    .sort((a, b) => saturation(b) - saturation(a));
+  // Brand colors = saturated colors actually painted on the page, most used first.
+  // CSS variables come last, and framework defaults (Bootstrap --bs-*, Tailwind --tw-*) are ignored.
+  const used = new Map<string, number>();
+  for (const c of [...raw.backgroundColors, ...raw.textColors]) used.set(c.hex, (used.get(c.hex) ?? 0) + c.weight);
+  const fromVars = Object.entries(raw.cssVariables)
+    .filter(([k]) => !/^--(bs|tw|wp--preset|swiper|plyr)-/.test(k))
+    .map(([, v]) => normHex(v))
+    .filter((x): x is string => !!x);
+  const vivid = uniq([...[...used.entries()].sort((a, b) => b[1] - a[1]).map(([h]) => h), ...fromVars])
+    .filter((h) => saturation(h) > 0.35 && distance(h, background) > 40);
 
-  let primary = normHex(cta?.background) ?? fcPrimary ?? vivid[0] ?? normHex(raw.themeColor) ?? readableOn(background);
+  const ctaBg = normHex(cta?.background);
+  const ctaIsColorful = !!ctaBg && saturation(ctaBg) > 0.35;
+  const primary =
+    (ctaIsColorful ? ctaBg : null) ?? fcPrimary ?? vivid[0] ?? ctaBg ?? normHex(raw.themeColor) ?? readableOn(background);
   if (!cta) notes.push("No filled CTA found; primary picked from the palette.");
+  else if (!ctaIsColorful && primary !== ctaBg) notes.push(`Main button is neutral (${ctaBg ?? "transparent"}); primary is the page's most used brand color.`);
   const accent =
     vivid.find((h) => distance(h, primary) > 60) ?? normHex(firecrawl.colors?.accent) ?? mix(primary, readableOn(background), 0.35);
-  const onPrimary = ensureContrast(normHex(cta?.color) ?? readableOn(primary), primary);
+  const onPrimary = ensureContrast(primary === ctaBg ? (normHex(cta?.color) ?? readableOn(primary)) : readableOn(primary), primary);
 
   const rawText = normHex(raw.bodyColor) ?? raw.textColors.find((c) => contrast(c.hex, background) > 3)?.hex;
   const text = ensureContrast(rawText ?? readableOn(background), background);
@@ -45,7 +52,9 @@ export function heuristicKit(raw: RawSignals, name?: string): BrandKitCore {
   const bodyFamily = family(body?.fontFamily) ?? raw.fontUsage[0]?.family ?? headingFamily;
   if (!h1) notes.push("No visible heading; heading font guessed from most used font.");
 
-  const radius = cta?.borderRadius ?? "8px";
+  // Shape: from the main CTA, else from any button on the page (even icon buttons share the site's corner style).
+  const shape = cta ?? raw.ctas[0];
+  const radius = shape?.borderRadius ?? "8px";
   const kit: BrandKitCore = {
     name: name ?? cleanTitle(raw.title) ?? hostName(raw.url),
     colorScheme: dark ? "dark" : "light",
@@ -76,14 +85,14 @@ export function heuristicKit(raw: RawSignals, name?: string): BrandKitCore {
       },
     },
     button: {
-      radius: pxRadius(radius, cta?.height),
+      radius: pxRadius(radius, shape?.height),
       paddingX: cta?.paddingX ?? "24px",
       paddingY: cta?.paddingY ?? "12px",
       borderWidth: cta?.border.split(" ")[0] ?? "0px",
       shadow: cta?.boxShadow && cta.boxShadow !== "none" ? cta.boxShadow : "none",
       style: !cta ? "filled" : cta.background === "transparent" ? (parseFloat(cta.border) > 0 ? "outline" : "ghost") : "filled",
     },
-    cardRadius: pxRadius(radius, cta?.height) === "999px" ? "20px" : pxRadius(radius, cta?.height),
+    cardRadius: pxRadius(radius, shape?.height) === "999px" ? "20px" : pxRadius(radius, shape?.height),
     vibe: [],
     tagline: (raw.description ?? "").slice(0, 60),
     confidence: {
@@ -97,8 +106,10 @@ export function heuristicKit(raw: RawSignals, name?: string): BrandKitCore {
 }
 
 function pickCta(ctas: CtaCandidate[], background: string): CtaCandidate | undefined {
-  const filled = ctas.filter((c) => c.background !== "transparent" && distance(c.background, background) > 30);
-  return filled[0] ?? ctas[0];
+  // Ignore icon buttons (slider arrows, burger menus) and prefer colorful filled buttons.
+  const real = ctas.filter((c) => c.text.replace(/[^\p{L}\p{N}]/gu, "").length >= 2);
+  const filled = real.filter((c) => c.background !== "transparent" && distance(c.background, background) > 30);
+  return filled.find((c) => saturation(c.background) > 0.35) ?? filled[0] ?? real[0];
 }
 
 /** Pills are often written as 50px/100px on a 48px button: call them 999px. */

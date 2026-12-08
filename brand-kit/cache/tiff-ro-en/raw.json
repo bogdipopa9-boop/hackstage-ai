@@ -1,0 +1,294 @@
+{
+  "url": "https://tiff.ro/en",
+  "finalUrl": "https://tiff.ro/en",
+  "method": "playwright",
+  "ok": true,
+  "extractedAt": "2026-12-08T10:38:12.019Z",
+  "heroImages": [
+    "https://tiff.ro/sites/default/files/styles/slider_xl/public/paragraph/slider_item/2026-10/Piata_Unirii%20-%20Gala_deschidere%20-%202025.06.13%20-%20289_NIC_6415%20%C2%A9%20Nicu%20Cherciu_web.jpg?itok=2axr4Yu2",
+    "https://tiff.ro/sites/default/files/styles/slider_xl/public/paragraph/slider_item/2026-06/Gala%20de%20deschidere%20TIFF.25.jpeg?itok=mZJMdTw2",
+    "https://tiff.ro/sites/default/files/styles/news_carousel_md_xl/public/img/ct/article/2026-11/smart-7-madrid.jpg?itok=iL3QYjjO",
+    "https://tiff.ro/sites/default/files/styles/news_carousel_md_xl/public/img/ct/article/2026-11/Main%20photo_The%20Visitor.jpg?itok=9N___bwq",
+    "https://tiff.ro/sites/default/files/styles/news_carousel_md_xl/public/img/ct/article/2026-10/TIFF-flag-3840x2160.webp?itok=R62NuNTJ",
+    "https://tiff.ro/sites/default/files/styles/news_carousel_md_xl/public/img/ct/article/2026-06/image_2026-06-24_122544262.png?itok=v52WzGFJ"
+  ],
+  "backgroundColors": [
+    {
+      "hex": "#FFFFFF",
+      "weight": 0.61
+    },
+    {
+      "hex": "#000000",
+      "weight": 0.35
+    },
+    {
+      "hex": "#EBEFF2",
+      "weight": 0.037
+    },
+    {
+      "hex": "#FF260F",
+      "weight": 0.002
+    }
+  ],
+  "textColors": [
+    {
+      "hex": "#FFFFFF",
+      "weight": 0.66
+    },
+    {
+      "hex": "#000000",
+      "weight": 0.332
+    },
+    {
+      "hex": "#FF260F",
+      "weight": 0.005
+    },
+    {
+      "hex": "#AAAAAA",
+      "weight": 0.002
+    }
+  ],
+  "borderColors": [],
+  "textStyles": [
+    {
+      "selector": "h2",
+      "fontFamily": "Herokid",
+      "fontWeight": "500",
+      "fontSize": "60px",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "color": "#FFFFFF"
+    },
+    {
+      "selector": "nav a",
+      "fontFamily": "Herokid",
+      "fontWeight": "600",
+      "fontSize": "16px",
+      "textTransform": "uppercase",
+      "letterSpacing": "normal",
+      "color": "#FFFFFF"
+    },
+    {
+      "selector": "p",
+      "fontFamily": "Herokid",
+      "fontWeight": "600",
+      "fontSize": "22px",
+      "textTransform": "uppercase",
+      "letterSpacing": "normal",
+      "color": "#FFFFFF"
+    },
+    {
+      "selector": "body",
+      "fontFamily": "Herokid",
+      "fontWeight": "400",
+      "fontSize": "20px",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "color": "#000000"
+    }
+  ],
+  "fontUsage": [
+    {
+      "family": "Herokid",
+      "weight": 400
+    },
+    {
+      "family": "Herokid",
+      "weight": 600
+    },
+    {
+      "family": "Herokid",
+      "weight": 500
+    },
+    {
+      "family": "Herokid",
+      "weight": 700
+    }
+  ],
+  "fontFaces": [
+    {
+      "family": "Herokid",
+      "weight": "600",
+      "src": "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_bold_narrow.woff"
+    },
+    {
+      "family": "Herokid",
+      "weight": "700",
+      "src": "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_extra_bold_narrow.woff"
+    },
+    {
+      "family": "Herokid",
+      "style": "italic",
+      "src": "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_italic_regular.woff"
+    },
+    {
+      "family": "Herokid",
+      "weight": "600",
+      "style": "italic",
+      "src": "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_Italic_Bold.otf"
+    },
+    {
+      "family": "Herokid",
+      "weight": "400",
+      "src": "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_regular_narrow.woff"
+    },
+    {
+      "family": "Herokid",
+      "src": "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_regular.woff"
+    },
+    {
+      "family": "Herokid",
+      "weight": "500",
+      "src": "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_semi_bold_condensed.woff"
+    },
+    {
+      "family": "Herokid",
+      "weight": "500",
+      "src": "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_semi_bold_narrow.woff"
+    },
+    {
+      "family": "Herokid",
+      "weight": "500",
+      "src": "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_semi_bold.woff"
+    }
+  ],
+  "fontFiles": [
+    "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_regular.woff",
+    "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_bold_narrow.woff",
+    "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_semi_bold.woff",
+    "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_semi_bold_narrow.woff",
+    "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_regular_narrow.woff"
+  ],
+  "ctas": [
+    {
+      "text": "‹",
+      "tag": "button",
+      "background": "#FFFFFF",
+      "color": "#000000",
+      "borderRadius": "0px",
+      "paddingX": "0px",
+      "paddingY": "0px",
+      "border": "0px none #000000",
+      "boxShadow": "none",
+      "fontFamily": "Herokid",
+      "fontWeight": "400",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "width": 46,
+      "height": 32,
+      "top": 434,
+      "score": 2.07
+    },
+    {
+      "text": "›",
+      "tag": "button",
+      "background": "#FFFFFF",
+      "color": "#000000",
+      "borderRadius": "0px",
+      "paddingX": "0px",
+      "paddingY": "0px",
+      "border": "0px none #000000",
+      "boxShadow": "none",
+      "fontFamily": "Herokid",
+      "fontWeight": "400",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "width": 46,
+      "height": 32,
+      "top": 434,
+      "score": 2.07
+    },
+    {
+      "text": "‹",
+      "tag": "button",
+      "background": "#FFFFFF",
+      "color": "#000000",
+      "borderRadius": "0px",
+      "paddingX": "0px",
+      "paddingY": "0px",
+      "border": "0px none #000000",
+      "boxShadow": "none",
+      "fontFamily": "Herokid",
+      "fontWeight": "400",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "width": 46,
+      "height": 32,
+      "top": 4091,
+      "score": 0.07
+    },
+    {
+      "text": "›",
+      "tag": "button",
+      "background": "#FFFFFF",
+      "color": "#000000",
+      "borderRadius": "0px",
+      "paddingX": "0px",
+      "paddingY": "0px",
+      "border": "0px none #000000",
+      "boxShadow": "none",
+      "fontFamily": "Herokid",
+      "fontWeight": "400",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "width": 46,
+      "height": 32,
+      "top": 4091,
+      "score": 0.07
+    }
+  ],
+  "cssVariables": {
+    "--bs-blue": "#0d6efd",
+    "--bs-indigo": "#6610f2",
+    "--bs-purple": "#6f42c1",
+    "--bs-pink": "#d63384",
+    "--bs-red": "#dc3545",
+    "--bs-orange": "#fd7e14",
+    "--bs-yellow": "#ffc107",
+    "--bs-green": "#198754",
+    "--bs-teal": "#20c997",
+    "--bs-cyan": "#0dcaf0",
+    "--bs-black": "#000",
+    "--bs-white": "#fff",
+    "--bs-gray": "#6c757d",
+    "--bs-gray-dark": "#343a40",
+    "--bs-gray-100": "#f8f9fa",
+    "--bs-gray-200": "#e9ecef",
+    "--bs-gray-300": "#dee2e6",
+    "--bs-gray-400": "#ced4da",
+    "--bs-gray-500": "#adb5bd",
+    "--bs-gray-600": "#6c757d",
+    "--bs-gray-700": "#495057",
+    "--bs-gray-800": "#343a40",
+    "--bs-gray-900": "#212529",
+    "--bs-primary": "#0d6efd",
+    "--bs-secondary": "#6c757d",
+    "--bs-success": "#198754",
+    "--bs-info": "#0dcaf0",
+    "--bs-warning": "#ffc107",
+    "--bs-danger": "#dc3545",
+    "--bs-light": "#f8f9fa",
+    "--bs-dark": "#212529",
+    "--bs-body-color": "#212529",
+    "--bs-body-bg": "#fff",
+    "--bs-border-color": "#dee2e6",
+    "--bs-border-color-translucent": "rgba(0,0,0,0.175)",
+    "--bs-link-color": "#0d6efd",
+    "--bs-link-hover-color": "#0a58ca",
+    "--bs-code-color": "#d63384",
+    "--bs-highlight-bg": "#fff3cd"
+  },
+  "screenshots": {
+    "desktop": "/home/user/hackstage-ai/brand-kit/cache/tiff-ro-en/screenshot-desktop.png",
+    "mobile": "/home/user/hackstage-ai/brand-kit/cache/tiff-ro-en/screenshot-mobile.png"
+  },
+  "title": "TIFF Transilvania International Film Festival",
+  "description": "Transilvania TIFF International Film Festival is the first and largest festival dedicated to feature film in Romania.",
+  "favicon": "https://tiff.ro/themes/custom/tiff/favicon.ico",
+  "logo": {
+    "src": "https://tiff.ro/themes/custom/tiff/images/logo-2026-part-1.svg",
+    "alt": ""
+  },
+  "bodyBackground": "#FFFFFF",
+  "bodyColor": "#000000"
+}

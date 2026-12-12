@@ -27,8 +27,7 @@ import {
 import {
   EMPTY_STATS,
   applyStatusChange,
-  filterToQuery,
-  matchesFilter,
+  inboxQuery,
   summarizeMedia,
 } from "@/lib/client/media-filter";
 import { colorSourceLabel, siteHost, themeWithColor } from "@/lib/client/theme-edit";
@@ -254,19 +253,10 @@ describe("job status rows", () => {
   });
 });
 
-describe("media inbox filters", () => {
-  it("maps chips to query params", () => {
-    expect(filterToQuery("all")).toBe("status=uploaded");
-    expect(filterToQuery("videos")).toBe("status=uploaded&type=video");
-    expect(filterToQuery("photos")).toBe("status=uploaded&type=image");
-    expect(filterToQuery("hidden")).toBe("status=hidden");
-    expect(filterToQuery("videos", "abc")).toBe("status=uploaded&type=video&cursor=abc");
-  });
-  it("matches items to chips", () => {
-    expect(matchesFilter({ type: "video", status: "uploaded" }, "all")).toBe(true);
-    expect(matchesFilter({ type: "video", status: "hidden" }, "all")).toBe(false);
-    expect(matchesFilter({ type: "image", status: "uploaded" }, "videos")).toBe(false);
-    expect(matchesFilter({ type: "image", status: "hidden" }, "hidden")).toBe(true);
+describe("media inbox", () => {
+  it("asks for every video, hidden ones included (no status filter)", () => {
+    expect(inboxQuery()).toBe("type=video");
+    expect(inboxQuery("abc")).toBe("type=video&cursor=abc");
   });
   it("summarizes header counts", () => {
     const rows = [

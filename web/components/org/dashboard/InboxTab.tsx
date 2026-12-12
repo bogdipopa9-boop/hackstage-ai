@@ -2,22 +2,13 @@
 
 import { useState } from "react";
 import { useMediaInbox, type FestivalMediaItem } from "@/lib/client/media-inbox";
-import { formatCount, INBOX_FILTERS, type InboxFilter, type MediaStats } from "@/lib/client/media-filter";
+import { formatCount, type MediaStats } from "@/lib/client/media-filter";
 import type { MediaStatus, MediaType } from "@/lib/types/db";
 import { BTN } from "../styles";
 import { InboxTile } from "./InboxTile";
 import { MediaLightbox } from "./MediaLightbox";
 
-const LABEL: Record<InboxFilter, string> = { all: "All", videos: "Videos", photos: "Photos", hidden: "Hidden" };
-
-function chipCount(f: InboxFilter, s: MediaStats): number | null {
-  if (f === "videos") return s.videos;
-  if (f === "photos") return s.photos;
-  if (f === "hidden") return s.hidden;
-  return null;
-}
-
-/** Media inbox (spec 05): header counts, filter chips, grid, hide/unhide, play on tap. */
+/** Media inbox (spec 05): header counts, grid of every video (hidden ones dimmed), hide/unhide, play on tap. */
 export function InboxTab({
   festivalId,
   stats,
@@ -57,28 +48,6 @@ export function InboxTab({
           </div>
         ))}
       </div>
-      <div role="tablist" aria-label="Filter clips" className="flex flex-wrap gap-2">
-        {INBOX_FILTERS.map((f) => {
-          const on = inbox.filter === f;
-          const n = chipCount(f, stats);
-          return (
-            <button
-              key={f}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              onClick={() => inbox.select(f)}
-              className={`h-[34px] rounded-[10px] border px-3.5 text-[13px] ${
-                on ? "border-white bg-white font-semibold text-black" : "border-[#2A2A2A] text-[#BDBDBD] hover:border-[#4A4A4A]"
-              }`}
-            >
-              {LABEL[f]}
-              {n !== null ? ` ${formatCount(n)}` : ""}
-            </button>
-          );
-        })}
-      </div>
-
       {inbox.status === "loading" ? (
         <div className="grid grid-cols-3 gap-1 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] md:gap-3.5" aria-busy="true">
           {Array.from({ length: 6 }, (_, i) => (
@@ -89,7 +58,7 @@ export function InboxTab({
         <p className="m-0 text-sm text-[#8A8A8A]">Couldn&rsquo;t load clips. Refresh to try again.</p>
       ) : inbox.items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#2A2A2A] p-8 text-sm text-[#8A8A8A]">
-          {inbox.filter === "hidden" ? "Nothing hidden." : "No clips here yet. Share your festival link to get the crowd filming."}
+          No videos here yet. Share your festival link to get the crowd filming.
         </div>
       ) : (
         <>

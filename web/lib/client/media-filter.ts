@@ -1,30 +1,15 @@
-// Media inbox (spec 05): filter chips -> GET /api/festivals/:id/media query, header counts.
+// Media inbox (spec 05): GET /api/festivals/:id/media query, header counts.
 
 import type { MediaStatus, MediaType } from "@/lib/types/db";
 
-export type InboxFilter = "all" | "videos" | "photos" | "hidden";
-
-export const INBOX_FILTERS: readonly InboxFilter[] = ["all", "videos", "photos", "hidden"];
-
 /**
- * The API filters on one status. "All / Videos / Photos" are the visible clips (status uploaded; the
- * dashboard never sets "approved"), "Hidden" is status hidden.
+ * The inbox lists every video, hidden ones included (no status filter: the API then returns all but
+ * pending uploads), so a hidden clip stays in the grid, dimmed, and can be unhidden.
  */
-export function filterToQuery(filter: InboxFilter, cursor?: string | null): string {
-  const p = new URLSearchParams();
-  p.set("status", filter === "hidden" ? "hidden" : "uploaded");
-  if (filter === "videos") p.set("type", "video");
-  if (filter === "photos") p.set("type", "image");
+export function inboxQuery(cursor?: string | null): string {
+  const p = new URLSearchParams({ type: "video" });
   if (cursor) p.set("cursor", cursor);
   return p.toString();
-}
-
-export function matchesFilter(item: { type: MediaType; status: MediaStatus }, filter: InboxFilter): boolean {
-  if (filter === "hidden") return item.status === "hidden";
-  if (item.status === "hidden" || item.status === "pending_upload") return false;
-  if (filter === "videos") return item.type === "video";
-  if (filter === "photos") return item.type === "image";
-  return true;
 }
 
 export type MediaStats = {

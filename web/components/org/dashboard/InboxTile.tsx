@@ -6,7 +6,7 @@ import { formatDuration } from "@/lib/client/format";
 import { Avatar } from "@/components/profile/Avatar";
 import { PlayIcon } from "./icons";
 
-/** One clip in the inbox grid: preview, artist label, length / Photo, contributor, Hide / Unhide. */
+/** One clip in the inbox grid: preview, artist label, length / Photo, "Hidden" badge, contributor, Hide / Unhide. */
 export function InboxTile({
   item,
   onOpen,
@@ -32,7 +32,14 @@ export function InboxTile({
         ) : (
           <img src={item.thumb_url ?? item.url} alt="" loading="lazy" className="h-full w-full object-cover" />
         )}
-        {hidden ? <span className="absolute inset-0 bg-black/55" /> : null}
+        {hidden ? (
+          <>
+            <span className="absolute inset-0 bg-black/55" />
+            <span className="absolute bottom-2 left-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-[#BDBDBD]">
+              Hidden
+            </span>
+          </>
+        ) : null}
         {item.artist ? (
           <span
             title={`Filmed: ${item.artist.name}`}

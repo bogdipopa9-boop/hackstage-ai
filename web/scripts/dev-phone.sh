@@ -1,5 +1,5 @@
 #!/bin/sh
-# Dev server reachable from a phone on the same Wi-Fi. The camera needs HTTPS outside localhost, so this
+# Dev server reachable from a phone on the same Wi-Fi (`sh scripts/dev-phone.sh prod`: production build). The camera needs HTTPS outside localhost, so this
 # makes a throwaway self-signed certificate (nothing is installed in the keychain). On the phone, open
 # the printed https:// address and accept the certificate warning once.
 set -e
@@ -20,6 +20,11 @@ echo ""
 echo "  On your phone (same Wi-Fi): https://${IP:-<this-mac-ip>}:$PORT"
 echo "  Accept the certificate warning once; the camera then works."
 echo ""
+if [ "$1" = "prod" ]; then
+  # Real speed: production build behind an HTTPS proxy (no hot reload; run again after changes).
+  npx next build
+  exec node scripts/phone-prod.mjs "$PORT" "$DIR/dev-key.pem" "$DIR/dev-cert.pem"
+fi
 export CROWDCUT_DEV_HOST="$IP"
 exec npx next dev -H 0.0.0.0 -p "$PORT" --experimental-https \
   --experimental-https-key "$DIR/dev-key.pem" --experimental-https-cert "$DIR/dev-cert.pem"

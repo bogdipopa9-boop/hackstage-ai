@@ -9,7 +9,7 @@ import { uploadAvatar } from "@/lib/client/avatar";
 import { formatDuration } from "@/lib/client/format";
 import { useMe } from "@/lib/client/me";
 import { isDemoMode } from "@/lib/demo/festivals";
-import { signOut } from "@/lib/client/session";
+import { fanLogOut } from "@/lib/client/log-out";
 import { Avatar } from "./Avatar";
 import { AvatarInputs } from "./AvatarInputs";
 import { ProfileFields } from "./ProfileFields";
@@ -77,8 +77,7 @@ export function ProfileScreen() {
     setBusy(true);
     try {
       await api("/api/me", { method: "DELETE" });
-      await signOut();
-      useMe.getState().reset();
+      await fanLogOut();
       router.replace("/");
     } catch {
       setMsg("Couldn't delete your account. Try again.");

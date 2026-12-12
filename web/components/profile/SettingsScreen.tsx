@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
+import { fanLogOut } from "@/lib/client/log-out";
 import { useMe } from "@/lib/client/me";
-import { signOut } from "@/lib/client/session";
 import { ScreenHeader } from "./ScreenHeader";
 
 const GROUP = "overflow-hidden rounded-[18px] border border-[#1F1F1F] bg-[#0C0C0C]";
@@ -23,8 +23,7 @@ export function SettingsScreen() {
 
   const logOut = async () => {
     if (!window.confirm("Log out? Your profile is tied to this device, so you'll start fresh.")) return;
-    await signOut();
-    useMe.getState().reset();
+    await fanLogOut();
     router.replace("/welcome");
   };
 

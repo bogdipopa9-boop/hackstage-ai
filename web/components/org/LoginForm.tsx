@@ -1,8 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { DEMO_NOTE, PASSWORD_MIN } from "@/lib/client/auth";
+import { useMe } from "@/lib/client/me";
+import { routeAfterSignIn } from "@/lib/client/role";
 import { isDemoMode } from "@/lib/demo/festivals";
+import { RoleChooser } from "@/components/auth/RoleChooser";
 import { useAuthForm } from "@/components/auth/useAuthForm";
 import { BTN_PRIMARY, ERROR_TEXT, FIELD, INPUT } from "./styles";
 
@@ -16,22 +20,30 @@ const INPUT_CLASS = `${INPUT} h-[52px] rounded-[14px] px-4 text-base aria-invali
 const LINK = "font-semibold text-white";
 
 /**
- * /org/login (OrgLogin): email + password, Sign in or Create festival account (`kind: 'festival'`),
- * then /org (the gate sends a new account to /org/welcome for name and role). A fan account signing
- * in here gets the "festival side" notice from the gate. Demo mode: any email + password of 8+
- * characters signs in on this device via POST /api/demo/login.
+ * /org/login (OrgLogin): email + password, Sign in or Create festival account. Then the same role
+ * step as the fan side: an account that never chose sees "How are you using CrowdCut?" with "I run a
+ * festival" stressed; one that chose goes by kind (festival -> /org, which sends a new organizer to
+ * /org/welcome; attendee -> /). Demo mode: any email + password of 8+ characters; choosing festival
+ * signs in to the demo dashboard via POST /api/demo/login.
  */
 export function LoginForm({ error: linkError }: { error: string | null }) {
   const router = useRouter();
+  const [choosing, setChoosing] = useState(false);
   const { mode, error, busy, field, switchMode, submit } = useAuthForm(
     "festival",
-    () => {
-      router.replace("/org");
+    async () => {
+      useMe.getState().reset();
+      const route = await routeAfterSignIn(null, "festival");
+      if (route.choose) return setChoosing(true);
+      router.replace(route.to);
       router.refresh();
     },
     "sign_in",
   );
   const signUp = mode === "sign_up";
+  // Never answered "How are you using CrowdCut?": ask now, with "I run a festival" stressed.
+  if (choosing) return <RoleChooser heroUrl={null} next={null} highlight="festival" overlay />;
+
   const message = error?.message ?? (linkError ? (LINK_ERRORS[linkError] ?? LINK_ERRORS.link) : null);
 
   return (

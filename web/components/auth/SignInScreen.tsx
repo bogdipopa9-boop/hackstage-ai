@@ -1,10 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { DISPLAY_NAME_MAX } from "@/lib/limits";
-import { afterSignIn, DEMO_NOTE, PASSWORD_MIN } from "@/lib/client/auth";
+import { DEMO_NOTE, PASSWORD_MIN } from "@/lib/client/auth";
 import { useMe } from "@/lib/client/me";
+import { routeAfterSignIn } from "@/lib/client/role";
 import { isDemoMode } from "@/lib/demo/festivals";
+import { AuthHero } from "./AuthHero";
+import { RoleChooser } from "./RoleChooser";
 import { useAuthForm } from "./useAuthForm";
 
 const LABEL = "flex flex-col gap-2 text-xs font-semibold tracking-[0.12em] text-[#8A8A8A]";
@@ -25,33 +29,27 @@ function Arrow() {
 /**
  * `/` signed out (V2SignUp look): crowd photo fading to black, CROWDCUT wordmark, the form at the
  * bottom. Create account (name, email, password) or Sign in (email, password), switched by a text
- * link. Signed in -> `next` (a festival from a QR link) or home. Phone: full screen; desktop: a
- * centred column.
+ * link. Signed in -> the role step if the account never chose, else `next` (a festival from a QR
+ * link) or home / the dashboard by kind. Phone: full screen; desktop: a centred column.
  */
 export function SignInScreen({ heroUrl, next }: { heroUrl: string | null; next: string | null }) {
   const router = useRouter();
-  const { mode, error, busy, field, switchMode, submit } = useAuthForm("fan", () => {
+  const [choosing, setChoosing] = useState(false);
+  const { mode, error, busy, field, switchMode, submit } = useAuthForm("fan", async () => {
     useMe.getState().reset();
-    router.replace(afterSignIn(next));
+    const route = await routeAfterSignIn(next, "attendee");
+    if (route.choose) return setChoosing(true);
+    router.replace(route.to);
     router.refresh();
   });
   const signUp = mode === "sign_up";
 
+  // New account, or one that never answered: "How are you using CrowdCut?" before any redirect.
+  if (choosing) return <RoleChooser heroUrl={heroUrl} next={next} />;
+
   return (
     <div className="relative mx-auto min-h-dvh w-full max-w-[480px] overflow-hidden bg-black text-white">
-      <div className="absolute inset-x-0 top-0 h-[480px] overflow-hidden bg-black">
-        {heroUrl ? (
-          <img src={heroUrl} alt="A festival crowd" className="h-full w-full object-cover" style={{ objectPosition: "50% 100%" }} />
-        ) : null}
-        <div className="absolute inset-0 bg-black/30" />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.35) 62%, rgba(0,0,0,0.8) 78%, #000 92%)",
-          }}
-        />
-      </div>
+      <AuthHero url={heroUrl} />
       <div className="absolute left-6 right-6 top-[calc(var(--top)+16px)] z-10">
         <div className="text-xl font-bold uppercase tracking-[0.04em]">CROWDCUT</div>
         <p className="m-0 mt-1.5 text-[15px] font-normal text-[#8A8A8A]">Film the festival. Get the cut.</p>

@@ -15,9 +15,10 @@ export type AuthFormError = { field: AuthField | null; message: string; offerSig
 
 /**
  * State for the email + password form (fan `/` and organizer `/org/login`): Sign in / Create account
- * modes, one error at a time, and `onDone` once signed in (the button stays busy while navigating).
+ * modes, one error at a time, and `onDone` once signed in (the role step or a redirect; the button
+ * stays busy while navigating).
  */
-export function useAuthForm(side: AuthSide, onDone: () => void, initialMode: AuthMode = "sign_up") {
+export function useAuthForm(side: AuthSide, onDone: () => void | Promise<void>, initialMode: AuthMode = "sign_up") {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [values, setValues] = useState<AuthValues>({ name: "", email: "", password: "" });
   const [error, setError] = useState<AuthFormError | null>(null);
@@ -50,7 +51,13 @@ export function useAuthForm(side: AuthSide, onDone: () => void, initialMode: Aut
     setError(null);
     try {
       await submitAuth(mode, side, values);
-      onDone();
+    } catch (err) {
+      setError({ field: null, ...authErrorMessage(err, mode) });
+      setBusy(false);
+      return;
+    }
+    try {
+      await onDone();
     } catch (err) {
       setError({ field: null, ...authErrorMessage(err, mode) });
       setBusy(false);

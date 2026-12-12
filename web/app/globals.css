@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/* Neutral defaults for the spec 06 theme variables (spec 05 "Shared UI rules").
+   Themed routes override these on their wrapper element. */
+:root {
+  --c-bg: #000000;
+  --c-surface: #111111;
+  --c-primary: #ffffff;
+  --c-on-primary: #000000;
+  --c-accent: #ffffff;
+  --c-text: #ffffff;
+  --c-muted: #8a8a8a;
+  --c-line: #1f1f1f;
+
+  --font-heading: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-heading-weight: 700;
+  --font-heading-transform: none;
+  --font-heading-tracking: 0em;
+  --font-body: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-body-weight: 400;
+
+  --btn-radius: 12px;
+  --btn-px: 24px;
+  --btn-py: 14px;
+  --btn-border: 0px;
+  --btn-shadow: none;
+  --card-radius: 18px;
+  --corner-style: squircle;
+  --surface: solid;
+}
+
+@theme inline {
+  --color-fest-bg: var(--c-bg);
+  --color-fest-surface: var(--c-surface);
+  --color-fest-primary: var(--c-primary);
+  --color-fest-on-primary: var(--c-on-primary);
+  --color-fest-accent: var(--c-accent);
+  --color-fest-text: var(--c-text);
+  --color-fest-muted: var(--c-muted);
+  --color-fest-line: var(--c-line);
+
+  --font-fest-heading: var(--font-heading);
+  --font-fest-body: var(--font-body);
+
+  --radius-fest-btn: var(--btn-radius);
+  --radius-fest-card: var(--card-radius);
+
+  --shadow-fest-btn: var(--btn-shadow);
+}
+
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-body);
+  font-weight: var(--font-body-weight);
+}
+
+/* Squircle corners where supported; falls back to plain border-radius. */
+@supports (corner-shape: squircle) {
+  * {
+    corner-shape: squircle;
+  }
+}

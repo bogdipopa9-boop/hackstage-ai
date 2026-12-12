@@ -1,15 +1,20 @@
 #!/bin/sh
 # Run ON the server, from anywhere inside the repo checkout:  sh deploy/deploy.sh
-# Idempotent. Needs deploy/.env.production. Prints no secrets.
+# Idempotent. Needs deploy/.env. Prints no secrets.
 set -eu
 cd "$(dirname "$0")"
 
-[ -f .env.production ] || { echo "Missing deploy/.env.production (copy .env.production.example)"; exit 1; }
+[ -f .env ] || { echo "Missing deploy/.env (copy .env.example)"; exit 1; }
 
-git pull --ff-only
-docker compose --env-file .env.production build
-docker compose --env-file .env.production up -d
-docker compose --env-file .env.production ps
+if git symbolic-ref -q HEAD >/dev/null; then
+  git pull --ff-only
+else
+  echo "Detached HEAD (rollback state): skipping git pull."
+fi
+docker compose build
+docker compose up -d
+docker image prune -f >/dev/null
+docker compose ps
 
 echo "Health check on 127.0.0.1:3100 ..."
 i=0

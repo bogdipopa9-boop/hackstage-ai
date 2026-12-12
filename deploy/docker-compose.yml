@@ -1,14 +1,14 @@
-# Run from deploy/:  docker compose --env-file .env.production up -d --build
-# (deploy.sh does this.) Needs deploy/.env.production, see .env.production.example.
+# Run from deploy/:  docker compose up -d --build   (deploy.sh does this)
+# Needs deploy/.env (compose also reads it for ${VAR} substitution), see .env.example.
 services:
   crowdcut:
     build:
       context: ../web
       args:
-        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?set in .env.production}
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?set in .env.production}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?set in .env}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?set in .env}
     image: crowdcut-web:latest
-    env_file: .env.production
+    env_file: .env
     restart: unless-stopped
     ports:
       # For an existing reverse proxy on the host. Change 3100 if it is taken.

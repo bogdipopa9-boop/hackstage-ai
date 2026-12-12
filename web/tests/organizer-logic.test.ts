@@ -49,6 +49,20 @@ describe("safeNext", () => {
     expect(safeNext("javascript:alert(1)")).toBe("/org");
     expect(safeNext("org")).toBe("/org");
   });
+  it("rejects paths that normalise to another host", () => {
+    expect(safeNext("/..//evil.com")).toBe("/org");
+    expect(safeNext("/.//evil.com")).toBe("/org");
+    expect(safeNext("/a/../..//evil.com/x")).toBe("/org");
+    expect(safeNext("/\\evil.com")).toBe("/org");
+    // Encoded slashes stay encoded, so the path stays on this site.
+    expect(safeNext("/%2F%2Fevil.com")).toBe("/%2F%2Fevil.com");
+    expect(new URL(safeNext("/%2F%2Fevil.com"), "https://crowdcut.app").origin).toBe("https://crowdcut.app");
+  });
+  it("normalises harmless dot-segments and keeps normal paths", () => {
+    expect(safeNext("/./org")).toBe("/org");
+    expect(safeNext("/org/festivals/123?tab=videos")).toBe("/org/festivals/123?tab=videos");
+    expect(safeNext("/")).toBe("/");
+  });
   it("uses the given fallback", () => {
     expect(safeNext("https://x.y", "/")).toBe("/");
   });

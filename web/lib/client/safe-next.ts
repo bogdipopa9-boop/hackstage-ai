@@ -15,8 +15,19 @@ export function safeNext(raw: string | null | undefined, fallback = "/org"): str
   try {
     const url = new URL(value, BASE);
     if (url.origin !== BASE) return fallback;
-    return `${url.pathname}${url.search}${url.hash}`;
+    const path = `${url.pathname}${url.search}${url.hash}`;
+    // Dot-segments are normalised by the parser: "/..//evil.com" becomes "//evil.com", which a
+    // redirect would treat as another host. Require exactly one leading "/" after normalising.
+    if (!isSingleSlashPath(path)) return fallback;
+    // And the final path must still resolve to this origin.
+    if (new URL(path, BASE).origin !== BASE) return fallback;
+    return path;
   } catch {
     return fallback;
   }
+}
+
+/** "/x…" where x is not "/" or "\\" (or just "/"). */
+function isSingleSlashPath(path: string): boolean {
+  return path === "/" || /^\/[^/\\]/.test(path);
 }

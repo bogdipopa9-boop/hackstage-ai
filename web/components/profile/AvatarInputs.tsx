@@ -2,13 +2,13 @@
 
 import type { Ref } from "react";
 
-/** Two hidden inputs: front camera selfie and photo library. */
+/** Hidden inputs: photo library, plus a front camera selfie input when selfieRef is given. */
 export function AvatarInputs({
   selfieRef,
   libraryRef,
   onFile,
 }: {
-  selfieRef: Ref<HTMLInputElement>;
+  selfieRef?: Ref<HTMLInputElement>;
   libraryRef: Ref<HTMLInputElement>;
   onFile: (file: File) => void;
 }) {
@@ -19,7 +19,7 @@ export function AvatarInputs({
   };
   return (
     <>
-      <input ref={selfieRef} type="file" accept="image/*" capture="user" hidden onChange={handle} />
+      {selfieRef ? <input ref={selfieRef} type="file" accept="image/*" capture="user" hidden onChange={handle} /> : null}
       <input ref={libraryRef} type="file" accept="image/*" hidden onChange={handle} />
     </>
   );

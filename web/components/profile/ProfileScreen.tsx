@@ -27,7 +27,6 @@ export function ProfileScreen() {
   const [mine, setMine] = useState<Mine | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const selfieRef = useRef<HTMLInputElement>(null);
   const libraryRef = useRef<HTMLInputElement>(null);
 
   const loadMine = () =>
@@ -125,9 +124,6 @@ export function ProfileScreen() {
         <div className="text-[13px] text-[#8A8A8A]">
           In {videos.length} video{videos.length === 1 ? "" : "s"} · {clips.length} clip{clips.length === 1 ? "" : "s"} sent
         </div>
-        <button type="button" className="text-[13px] font-semibold text-[#BDBDBD]" onClick={() => selfieRef.current?.click()} disabled={busy}>
-          Take a selfie
-        </button>
       </div>
 
       <ProfileFields />
@@ -207,7 +203,7 @@ export function ProfileScreen() {
           Delete my account
         </button>
       </div>
-      <AvatarInputs selfieRef={selfieRef} libraryRef={libraryRef} onFile={onPhoto} />
+      <AvatarInputs libraryRef={libraryRef} onFile={onPhoto} />
     </div>
   );
 }

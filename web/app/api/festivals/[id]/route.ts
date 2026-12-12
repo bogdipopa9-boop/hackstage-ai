@@ -3,6 +3,8 @@ import { ApiError, handle, ok, parseBody } from "@/lib/api/http";
 import { requireOwner } from "@/lib/api/auth";
 import { assertFestivalAsset } from "@/lib/api/paths";
 import { getPublicFestival, updateFestival } from "@/lib/data/festivals";
+import { themeWithLogo } from "@/lib/client/theme-edit";
+import { publicUrl } from "@/lib/storage";
 import { updateFestivalSchema } from "@/lib/validation/festivals";
 
 // NOTE: Next.js treats `[id]` and `[slug]` at the same level as one segment, so a single `[id]`
@@ -29,6 +31,8 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     const starts = body.starts_on ?? festival.starts_on;
     const ends = body.ends_on ?? festival.ends_on;
     if (ends < starts) throw new ApiError(400, "validation", "ends_on is before starts_on");
-    return ok(await updateFestival(festival.id, body));
+    // The page shows theme.logoUrl first, so a new logo also goes into the stored theme.
+    const theme = body.logo_path ? themeWithLogo(festival.theme, publicUrl("covers", body.logo_path)) : null;
+    return ok(await updateFestival(festival.id, theme ? { ...body, theme } : body));
   });
 }

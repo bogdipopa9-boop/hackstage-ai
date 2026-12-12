@@ -26,6 +26,11 @@ export function isUnfinished(status: JobStatus): boolean {
   return !FINISHED.includes(status);
 }
 
+/** A 4xx while polling a job (gone, not yours, signed out) will not fix itself; 408/429 are worth retrying. */
+export function stopsPolling(httpStatus: number): boolean {
+  return httpStatus >= 400 && httpStatus < 500 && httpStatus !== 408 && httpStatus !== 429;
+}
+
 /** First sentence of the engine error, at most 80 characters. */
 export function shortError(error: string | null): string {
   const text = (error ?? "").trim();

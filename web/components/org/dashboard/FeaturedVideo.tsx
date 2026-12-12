@@ -29,6 +29,7 @@ export function FeaturedVideo({
   onTogglePublic: (output: OutputItem, next: boolean) => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
+  const [toggleError, setToggleError] = useState(false);
   const title = jobTitle(job);
   const vertical = jobAspect(job) === "9:16";
   const facts = [
@@ -45,7 +46,7 @@ export function FeaturedVideo({
         }`}
       >
         <video
-          key={output.url}
+          key={output.id}
           src={output.url}
           poster={output.thumbnail_url ?? undefined}
           controls
@@ -68,7 +69,9 @@ export function FeaturedVideo({
         <label className="flex items-center justify-between gap-3 text-sm">
           <span>
             Show on your festival page
-            <span className="block text-xs text-[#8A8A8A]">Fans can watch it and share its public link</span>
+            <span className={`block text-xs ${toggleError ? "text-[#FF6F66]" : "text-[#8A8A8A]"}`} aria-live="polite">
+              {toggleError ? "Couldn't save. Try again." : "Fans can watch it and share its public link"}
+            </span>
           </span>
           <Switch
             checked={output.is_public}
@@ -76,8 +79,11 @@ export function FeaturedVideo({
             label="Show on your festival page"
             onChange={async (next) => {
               setBusy(true);
+              setToggleError(false);
               try {
                 await onTogglePublic(output, next);
+              } catch {
+                setToggleError(true);
               } finally {
                 setBusy(false);
               }

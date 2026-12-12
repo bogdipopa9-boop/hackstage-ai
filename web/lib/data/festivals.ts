@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { publicUrl } from "@/lib/storage";
 import { uniqueSlug } from "@/lib/slug";
 import type { Festival, ThemeStatus } from "@/lib/types/db";
+import type { Theme } from "@/lib/theme/schema";
 import type { CreateFestivalInput, UpdateFestivalInput } from "@/lib/validation/festivals";
 import { todayISO } from "./dates";
 
@@ -114,7 +115,7 @@ export async function createFestival(ownerId: string, input: CreateFestivalInput
   return data as Festival;
 }
 
-export async function updateFestival(id: string, patch: UpdateFestivalInput): Promise<Festival> {
+export async function updateFestival(id: string, patch: UpdateFestivalInput & { theme?: Theme }): Promise<Festival> {
   const { data, error } = await createAdminClient()
     .from("festivals")
     .update(patch)

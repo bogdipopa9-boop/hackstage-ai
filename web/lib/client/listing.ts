@@ -1,7 +1,7 @@
 // Listing form (spec 05 Create listing / dashboard Listing tab): draft, validation, request body.
 
 import type { CreateFestivalInput, UpdateFestivalInput } from "@/lib/validation/festivals";
-import { findCity } from "./cities";
+import { findCity, foldName } from "./cities";
 
 export type ListingDraft = {
   name: string;
@@ -60,7 +60,16 @@ export function listingBody(d: ListingDraft): CreateFestivalInput {
   };
 }
 
-/** PATCH body: same fields; an unknown city keeps the stored coordinates. */
-export function listingPatch(d: ListingDraft): UpdateFestivalInput {
-  return listingBody(d);
+/**
+ * PATCH body: same fields. Coordinates only change with the city: an unchanged city keeps the
+ * stored lat/lng (they may be the exact festival site), a listed new city sets its coordinates, and
+ * an unlisted new city clears them (null) so the old pin does not stay behind.
+ */
+export function listingPatch(d: ListingDraft, previousCity?: string): UpdateFestivalInput {
+  const body: UpdateFestivalInput = listingBody(d);
+  delete body.lat;
+  delete body.lng;
+  if (previousCity !== undefined && foldName(body.city ?? "") === foldName(previousCity)) return body;
+  const city = findCity(d.city);
+  return city ? { ...body, lat: city.lat, lng: city.lng } : { ...body, lat: null, lng: null };
 }

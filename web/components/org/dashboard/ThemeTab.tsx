@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { OwnFestival } from "@/lib/data/festivals";
 import { DEFAULT_THEME, type Theme } from "@/lib/theme/schema";
 import { parseTheme } from "@/lib/theme/v2";
 import { api } from "@/lib/client/api";
+import { GENERATING_STUCK_MS } from "@/lib/client/setup-steps";
 import { buttonShape, siteHost, withButtonShape, type ButtonShape } from "@/lib/client/theme-edit";
 import { PhonePreview } from "../PhonePreview";
 import { BTN, BTN_WHITE, ERROR_TEXT, SECTION_LABEL, chip } from "../styles";
@@ -36,13 +37,23 @@ export function ThemeTab({
   const [hint, setHint] = useState("");
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const generating = festival.theme_status === "generating";
+  // A run that dies (time limit) never writes `failed`: after a while let the organizer start again.
+  const [stuck, setStuck] = useState(false);
+  const slow = generating && stuck;
   const base: Theme = stored ?? DEFAULT_THEME;
   const edited = shape ? withButtonShape(base, shape) : base;
   const currentShape = shape ?? buttonShape(base.button.radius);
 
+  useEffect(() => {
+    if (!generating) return;
+    const t = window.setTimeout(() => setStuck(true), GENERATING_STUCK_MS);
+    return () => window.clearTimeout(t);
+  }, [generating]);
+
   const regenerate = async () => {
     setShape(null);
     setState("idle");
+    setStuck(false);
     await onRegenerate(hint);
   };
 
@@ -93,7 +104,7 @@ export function ThemeTab({
           {generating ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[40px] bg-black/75" role="status">
               <span className="h-8 w-8 animate-spin rounded-full border-2 border-[#3A3A3A] border-t-white" aria-hidden="true" />
-              <span className="text-sm font-semibold">Building a new look…</span>
+              <span className="text-sm font-semibold">{slow ? "Taking longer than usual…" : "Building a new look…"}</span>
             </div>
           ) : null}
         </div>
@@ -159,10 +170,11 @@ export function ThemeTab({
                 placeholder="darker photo, more green"
                 className="h-11 min-w-0 flex-[1_1_220px] rounded-xl border border-[#2A2A2A] bg-[#0C0C0C] px-3.5 text-[15px] text-white outline-none placeholder:text-[#6A6A6A] focus:border-[#5A5A5A]"
               />
-              <button type="button" onClick={regenerate} disabled={generating} className={`${BTN} h-11`}>
-                {generating ? "Building…" : "Try another look"}
+              <button type="button" onClick={regenerate} disabled={generating && !slow} className={`${BTN} h-11`}>
+                {generating && !slow ? "Building…" : "Try another look"}
               </button>
             </div>
+            {slow ? <span className="text-[13px] text-[#8A8A8A]">Taking longer than usual. You can start it again.</span> : null}
             {generateError ? <span className={ERROR_TEXT}>{generateError}</span> : null}
           </div>
         </div>

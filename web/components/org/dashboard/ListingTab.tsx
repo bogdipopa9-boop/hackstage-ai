@@ -44,7 +44,7 @@ export function ListingTab({
     if (Object.keys(found).length) return;
     setState("saving");
     try {
-      await patchFestival(festival.id, listingPatch(draft));
+      await patchFestival(festival.id, listingPatch(draft, festival.city));
       await onSaved();
       setDraft((d) => ({ ...d, cover_path: undefined, logo_path: undefined }));
       setState("saved");

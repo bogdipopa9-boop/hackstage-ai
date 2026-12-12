@@ -1,6 +1,15 @@
 // Theme tab helpers (spec 05): button shape pill / rounded / square <-> theme.button.radius.
 
-import type { Theme } from "@/lib/theme/schema";
+import { ThemeSchema, type Theme } from "@/lib/theme/schema";
+
+/**
+ * A newly uploaded logo must show up: the festival page and the dashboard prefer `theme.logoUrl`,
+ * so a logo change rewrites it. Null when the stored theme does not parse (nothing to update).
+ */
+export function themeWithLogo(stored: unknown, logoUrl: string): Theme | null {
+  const parsed = ThemeSchema.safeParse(stored);
+  return parsed.success ? { ...parsed.data, logoUrl } : null;
+}
 
 export type ButtonShape = "pill" | "rounded" | "square";
 

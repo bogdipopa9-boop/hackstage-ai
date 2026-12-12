@@ -5,15 +5,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import type { OwnFestival } from "@/lib/data/festivals";
 import { patchFestival, useOwnFestival } from "@/lib/client/org-festival";
-import { setupDone, setupItems } from "@/lib/client/setup-steps";
+import { TICK_MS, setupDone, setupItems, setupStuck } from "@/lib/client/setup-steps";
 import { siteHost } from "@/lib/client/theme-edit";
 import { parseTheme } from "@/lib/theme/v2";
 import { PhonePreview } from "./PhonePreview";
 import { SetupChecklist } from "./SetupChecklist";
 import { SetupSkeleton } from "./SetupSkeleton";
 import { BTN_PRIMARY, BTN_SECONDARY, ERROR_TEXT, FIELD, INPUT } from "./styles";
-
-const STUCK_TICKS = 12;
 
 /** /org/festivals/:id/setup (OrgThemeGen / OrgThemeFail): checklist + phone preview, polls every 3 s. */
 export function SetupScreen({ initial }: { initial: OwnFestival }) {
@@ -29,7 +27,7 @@ export function SetupScreen({ initial }: { initial: OwnFestival }) {
 
   useEffect(() => {
     if (!building) return;
-    const t = setInterval(() => setTicks((n) => n + 1), 1200);
+    const t = setInterval(() => setTicks((n) => n + 1), TICK_MS);
     return () => clearInterval(t);
   }, [building]);
 
@@ -108,11 +106,13 @@ export function SetupScreen({ initial }: { initial: OwnFestival }) {
                   Try another look
                 </button>
               </div>
-            ) : status === "none" && ticks >= STUCK_TICKS ? (
+            ) : setupStuck(status, ticks) ? (
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-sm text-[#8A8A8A]">Hasn&rsquo;t started yet.</span>
+                <span className="text-sm text-[#8A8A8A]">
+                  {status === "none" ? "Hasn’t started yet." : "Taking longer than usual."}
+                </span>
                 <button type="button" onClick={() => again()} className={BTN_SECONDARY}>
-                  Build my look
+                  {status === "none" ? "Build my look" : "Try again"}
                 </button>
               </div>
             ) : null}

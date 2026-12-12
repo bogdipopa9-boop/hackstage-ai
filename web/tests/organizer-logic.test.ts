@@ -15,7 +15,15 @@ import {
   type WizardAction,
   type WizardState,
 } from "@/lib/client/video-wizard";
-import { creditedNames, isUnfinished, jobFormatLine, jobRowState, jobTitle, shortError } from "@/lib/client/job-status";
+import {
+  creditedNames,
+  isUnfinished,
+  jobFormatLine,
+  jobRowState,
+  jobTitle,
+  shortError,
+  stopsPolling,
+} from "@/lib/client/job-status";
 import {
   EMPTY_STATS,
   applyStatusChange,
@@ -23,14 +31,15 @@ import {
   matchesFilter,
   summarizeMedia,
 } from "@/lib/client/media-filter";
-import { buttonShape, siteHost, withButtonShape } from "@/lib/client/theme-edit";
+import { buttonShape, siteHost, themeWithLogo, withButtonShape } from "@/lib/client/theme-edit";
 import { videoFileName, withDownload } from "@/lib/client/share";
 import { DEFAULT_THEME } from "@/lib/theme/schema";
-import { listingBody, normalizeWebsite, validateListing, EMPTY_LISTING } from "@/lib/client/listing";
-import { SETUP_STEP_COUNT, setupDone, setupItems } from "@/lib/client/setup-steps";
+import { listingBody, listingPatch, normalizeWebsite, validateListing, EMPTY_LISTING } from "@/lib/client/listing";
+import { SETUP_STEP_COUNT, setupDone, setupItems, setupStuck } from "@/lib/client/setup-steps";
 import { parseTab, phoneTabFor } from "@/lib/client/dashboard-tabs";
 import { displayLink, qrMatrix, qrPath } from "@/lib/client/qr";
-import { featuredJob, type JobWithOutputs } from "@/lib/client/video-jobs";
+import { featuredJob, pollIds, type JobWithOutputs } from "@/lib/client/video-jobs";
+import { LINK_REFRESH_MS, linksStale } from "@/lib/client/fresh-links";
 
 const run = (actions: WizardAction[], start: WizardState = initialWizard()) => actions.reduce(wizardReducer, start);
 
@@ -217,6 +226,23 @@ describe("job status rows", () => {
     expect(isUnfinished("done")).toBe(false);
     expect(isUnfinished("failed")).toBe(false);
   });
+  it("stops polling a job on a lasting 4xx only", () => {
+    expect([400, 401, 403, 404].every(stopsPolling)).toBe(true);
+    expect([408, 429, 500, 502, 503].some(stopsPolling)).toBe(false);
+    const jobs = [
+      { id: "a", status: "processing" as const },
+      { id: "b", status: "sent" as const },
+      { id: "c", status: "done" as const },
+    ];
+    expect(pollIds(jobs, [])).toEqual(["a", "b"]);
+    expect(pollIds(jobs, ["b"])).toEqual(["a"]);
+  });
+  it("reloads signed links before they expire", () => {
+    expect(LINK_REFRESH_MS).toBeLessThan(60 * 60 * 1000);
+    expect(linksStale(0, Date.now())).toBe(false);
+    expect(linksStale(1_000, 1_000 + LINK_REFRESH_MS - 1)).toBe(false);
+    expect(linksStale(1_000, 1_000 + LINK_REFRESH_MS)).toBe(true);
+  });
   it("titles, format line and credited names", () => {
     expect(jobTitle({ kind: "aftermovie", options: null })).toBe("Aftermovie");
     expect(jobTitle({ kind: "reel", options: { title: "Day 1 reel" } })).toBe("Day 1 reel");
@@ -278,6 +304,14 @@ describe("theme tab and share helpers", () => {
       "https://x.supabase.co/storage/v1/object/sign/outputs/a.mp4?token=t&download=a.mp4",
     );
   });
+  it("a new logo rewrites theme.logoUrl (the page shows it first)", () => {
+    const stored = { ...DEFAULT_THEME, logoUrl: "https://site/old.png" };
+    const next = themeWithLogo(stored, "https://x.supabase.co/covers/new.png");
+    expect(next?.logoUrl).toBe("https://x.supabase.co/covers/new.png");
+    expect(next?.colors).toEqual(DEFAULT_THEME.colors);
+    expect(themeWithLogo(null, "https://x/new.png")).toBeNull();
+    expect(themeWithLogo({ version: 1 }, "https://x/new.png")).toBeNull();
+  });
 });
 
 
@@ -317,6 +351,20 @@ describe("listing form", () => {
     expect(unknown.city).toBe("Atlantis");
     expect(unknown.lat).toBeUndefined();
   });
+  it("edit body: coordinates only change with the city", () => {
+    // Same city (any spelling): stored lat/lng stay untouched (they may be the exact site).
+    const same = listingPatch(draft, "Costinești");
+    expect(same.city).toBe("Costinești");
+    expect("lat" in same || "lng" in same).toBe(false);
+    // New listed city: its coordinates.
+    const moved = listingPatch({ ...draft, city: "cluj napoca" }, "Costinești");
+    expect(moved).toMatchObject({ city: "Cluj-Napoca", lat: 46.7712, lng: 23.6236 });
+    // New unlisted city: the old pin is cleared.
+    const away = listingPatch({ ...draft, city: "Atlantis" }, "Costinești");
+    expect(away).toMatchObject({ city: "Atlantis", lat: null, lng: null });
+    // Unknown previous city: treated as a change.
+    expect(listingPatch({ ...draft, city: "Atlantis" })).toMatchObject({ lat: null, lng: null });
+  });
 });
 
 describe("setup checklist", () => {
@@ -327,6 +375,16 @@ describe("setup checklist", () => {
     expect(setupDone("none", 4)).toBe(2);
     expect(setupDone("ready", 0)).toBe(SETUP_STEP_COUNT);
     expect(setupDone("failed", 9)).toBe(0);
+  });
+  it("offers to start again when the build never starts or runs too long", () => {
+    // 1.2 s ticks: "none" after ~14 s, "generating" after 90 s (a run killed by the time limit).
+    expect(setupStuck("none", 11)).toBe(false);
+    expect(setupStuck("none", 12)).toBe(true);
+    expect(setupStuck("generating", 12)).toBe(false);
+    expect(setupStuck("generating", 74)).toBe(false);
+    expect(setupStuck("generating", 75)).toBe(true);
+    expect(setupStuck("ready", 500)).toBe(false);
+    expect(setupStuck("failed", 500)).toBe(false);
   });
   it("shows real colors and fonts once the theme exists", () => {
     expect(setupItems("https://beach-please.ro", null)[0].title).toBe("Reading beach-please.ro");

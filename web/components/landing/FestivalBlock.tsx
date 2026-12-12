@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NAV_OPEN } from "@/components/app/PageTransition";
 import { formatDateRange, formatDistance } from "@/lib/client/landing";
 import type { FestivalListItem } from "@/lib/data/festivals";
 
@@ -20,7 +21,8 @@ export function FestivalBlock({
   return (
     <Link
       href={`/f/${festival.slug}`}
-      className="relative block overflow-hidden border border-[#2A2A2A] bg-[#111111] transition-[border-color] duration-200 hover:border-[#4A4A4A]"
+      transitionTypes={[NAV_OPEN]}
+      className="tile-press relative block overflow-hidden border border-[#2A2A2A] bg-[#111111] transition-[border-color] duration-200 hover:border-[#4A4A4A]"
       style={{
         height: expanded ? 360 : 180,
         borderRadius: expanded ? 20 : 18,

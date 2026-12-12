@@ -14,10 +14,13 @@ import { ViewTransition, type ReactNode } from "react";
 export const NAV_FORWARD = "nav-forward";
 export const NAV_BACK = "nav-back";
 export const NAV_NONE = "nav-none";
+/** Opening a festival from the landing list: a slower, softer cross-fade with a gentle settle. */
+export const NAV_OPEN = "nav-open";
 
 const BY_TYPE = {
   [NAV_FORWARD]: "page-forward",
   [NAV_BACK]: "page-back",
+  [NAV_OPEN]: "page-open",
   [NAV_NONE]: "none",
   default: "page-fade",
 };

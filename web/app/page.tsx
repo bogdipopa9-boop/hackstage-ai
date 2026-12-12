@@ -31,9 +31,9 @@ async function SignInOrHome({ searchParams }: { searchParams: PageProps<"/">["se
   // `next`: the page a signed-out visitor came from (a festival QR link, /me, ...). Same-site paths only.
   const next = safeNext(typeof sp.next === "string" ? sp.next : null, "/");
   const fan = await getFanState();
-  if (fan.state === "signed_out") return <SignInScreen heroUrl={await heroUrl()} next={next === "/" ? null : next} />;
+  if (fan.state === "signed_out") return <SignInScreen next={next === "/" ? null : next} />;
   // Signed in but never answered (e.g. left during the role step): ask before anything else.
-  if (fan.state === "choose") return <RoleChooser heroUrl={await heroUrl()} next={next === "/" ? null : next} />;
+  if (fan.state === "choose") return <RoleChooser heroUrl={null} next={next === "/" ? null : next} />;
   // Already signed in (e.g. another tab): go straight on. Never back to `/` itself (no loops).
   if (new URL(next, "http://x.invalid").pathname !== "/") redirect(next);
   return (
@@ -44,16 +44,6 @@ async function SignInOrHome({ searchParams }: { searchParams: PageProps<"/">["se
       </Suspense>
     </>
   );
-}
-
-/** Sign-in hero: a crowd photo. There is no stock image in the repo, so use the first festival cover. */
-async function heroUrl(): Promise<string | null> {
-  try {
-    const list = isDemoMode() ? demoFestivalList() : await listPublishedFestivals();
-    return list.find((f) => f.cover_url)?.cover_url ?? null;
-  } catch {
-    return null;
-  }
 }
 
 async function Festivals() {

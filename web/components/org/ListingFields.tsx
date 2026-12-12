@@ -79,7 +79,7 @@ export function ListingFields({
           {err("ends_on")}
         </label>
       </div>
-      <div className="grid grid-cols-[2fr_1fr] gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[2fr_1fr]">
         <ImageSlot
           kind="cover"
           label="Cover photo"

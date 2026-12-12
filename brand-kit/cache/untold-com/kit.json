@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "name": "UNTOLD. 3rd Best Festival in the World",
+  "colorScheme": "dark",
+  "colors": {
+    "background": "#000000",
+    "surface": "#1F1F1F",
+    "text": "#808080",
+    "mutedText": "#646464",
+    "primary": "#F1FF55",
+    "onPrimary": "#000000",
+    "accent": "#FD4148",
+    "palette": [
+      "#F1FF55",
+      "#FD4148",
+      "#03B2CB",
+      "#000000",
+      "#808080"
+    ]
+  },
+  "fonts": {
+    "heading": {
+      "family": "Poppins",
+      "weight": 600,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Poppins"
+    },
+    "body": {
+      "family": "Poppins",
+      "weight": 600,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Poppins"
+    }
+  },
+  "button": {
+    "radius": "999px",
+    "paddingX": "0px",
+    "paddingY": "9px",
+    "borderWidth": "0px",
+    "shadow": "none",
+    "style": "filled"
+  },
+  "cardRadius": "20px",
+  "vibe": [],
+  "tagline": "On 6-9 August 2026, Cluj-Napoca becomes the epicenter of mus",
+  "confidence": {
+    "colors": "high",
+    "fonts": "high",
+    "button": "high"
+  },
+  "notes": "",
+  "source": {
+    "url": "https://untold.com",
+    "extractor": "playwright",
+    "normalizer": "heuristic",
+    "createdAt": "2026-12-08T10:43:57.802Z"
+  },
+  "assets": {
+    "logoUrl": "https://untold.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Flogo_small.0hfhme93ctcwr.png&w=48&q=75",
+    "faviconUrl": "https://untold.com/favicon.ico",
+    "heroImages": [
+      "https://untold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com/90bcfda7-c540-4b4f-9937-509305a8fd1c/0e32f78d-3c61-46d0-8a78-b97b21f81bee.png",
+      "https://untold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com/90bcfda7-c540-4b4f-9937-509305a8fd1c/dfd52bfb-ca73-4c1c-b530-69830443b59a.png",
+      "https://untold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com/90bcfda7-c540-4b4f-9937-509305a8fd1c/44e93fbf-12e8-46eb-b4da-aff7ab8f4e63.png",
+      "https://untold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com/90bcfda7-c540-4b4f-9937-509305a8fd1c/22f47366-51eb-49f7-b342-238587de0f7e.png",
+      "https://untold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com/90bcfda7-c540-4b4f-9937-509305a8fd1c/f27e66c2-d674-4fde-a6d2-acad9cac2939.png",
+      "https://untold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com/90bcfda7-c540-4b4f-9937-509305a8fd1c/7080be05-f916-415a-8780-8772b4b3056e.png"
+    ],
+    "fontFiles": [
+      "https://untold.com/_next/static/media/f595ef078a6ec598-s.p.29kh463pnessh.woff2",
+      "https://untold.com/_next/static/media/043b82ab31bba5a4-s.p.0c6mydv295izq.woff2",
+      "https://untold.com/_next/static/media/c7d9ca68f9942779-s.p.38ww0mi76nb30.woff2",
+      "https://untold.com/_next/static/media/c875c6f5d3e977ac-s.p.1h18_wedhzk4h.woff2",
+      "https://untold.com/_next/static/media/a218039a3287bcfd-s.p.43zbiuwnnoiok.woff2",
+      "https://untold.com/_next/static/media/8e6fa89aa22d24ec-s.p.2o7m9ogm38dql.woff2",
+      "https://untold.com/_next/static/media/e2334d715941921e-s.p.3o_v2fun1jzxk.woff2",
+      "https://untold.com/_next/static/media/47fe1b7cd6e6ed85-s.p.3bh2vc0w-r-ll.woff2",
+      "https://untold.com/_next/static/media/829ba4228c966254-s.p.2mm3nq9i83l-m.woff2",
+      "https://untold.com/_next/static/media/4b766aa38fdaaae3-s.p.11-gljxdt344a.woff2",
+      "https://untold.com/_next/static/media/3fd1b3eda9c5392f-s.p.28efgb-r-zxeb.woff2",
+      "https://untold.com/_next/static/media/SF_Pro_Display_Regular-s.p.20xy-73-675no.otf",
+      "https://untold.com/_next/static/media/SF_Pro_Display_Medium-s.p.1ulpgkjekqxnt.otf",
+      "https://untold.com/_next/static/media/SF_Pro_Display_Bold-s.p.38o12hsqftmij.otf"
+    ],
+    "screenshotDesktop": "/home/user/hackstage-ai/brand-kit/cache/untold-com/screenshot-desktop.png",
+    "screenshotMobile": "/home/user/hackstage-ai/brand-kit/cache/untold-com/screenshot-mobile.png"
+  }
+}

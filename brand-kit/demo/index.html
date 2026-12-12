@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Festival reskin test</title>
+<meta name="claude:search" content="A phone-sized test of a festival app: a black list of festivals, and tapping one opens a page re-skinned in that festival's colors and fonts. The colors and fonts were pulled automatically from each festival's website. A switch compares a full skin with a subtle tint on a neutral black app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Anton:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700;800&family=Barlow+Condensed:wght@400;500;600;700;800&family=Open+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Roboto:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: neutral black app shell; each festival brings its own skin.
+   IDEA: the phone app itself. Tap a festival, the screen re-skins.
+   PICTURE: the festival screen is the picture.
+   COLOUR and TYPE: shell is pure black/white in Space Grotesk; festival screen uses only kit values.
+   LAYOUT: one phone column, max 440px, centered on wide screens. */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#000;color:#fff;font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+.phone{max-width:440px;margin:0 auto;min-height:100vh;position:relative;overflow:hidden;background:#000}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* shell: the black list */
+.list{padding:28px 18px 40px}
+.list h1{font-size:32px;line-height:1.05;margin:8px 0 4px;font-weight:700}
+.list .sub{color:#8a8a8a;margin:0 0 22px;font-size:15px}
+.mode{display:flex;background:#141414;border-radius:14px;padding:4px;margin:0 0 22px}
+.mode button{flex:1;padding:10px 0;border-radius:10px;font-size:14px;color:#9a9a9a;min-height:40px}
+.mode button[aria-pressed=true]{background:#fff;color:#000;font-weight:600}
+.fest{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#0f0f0f;border:1px solid #1d1d1d;border-radius:22px;padding:16px;margin-bottom:12px;min-height:84px}
+.fest:active{transform:scale(.985)}
+.fest .sw{width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;font-size:20px}
+.fest b{display:block;font-size:20px;line-height:1.15}
+.fest small{display:block;color:#8a8a8a;font-size:13px;margin-top:2px}
+.fest .go{margin-left:auto;color:#555;font-size:22px}
+.note{color:#666;font-size:13px;margin-top:18px}
+
+/* festival screen: every value comes from the mapper's CSS variables */
+.screen{position:absolute;inset:0;background:var(--bg);color:var(--text);font-family:var(--body);font-weight:var(--body-w);
+  transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);overflow-y:auto;min-height:100vh}
+.screen.open{transform:none}
+@media (prefers-reduced-motion:reduce){.screen{transition:none}}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px}
+.back{width:44px;height:44px;border-radius:var(--card-r-small);background:var(--surface);display:grid;place-items:center;color:var(--text)}
+.chip{font-size:12px;padding:6px 10px;border-radius:99px;background:var(--surface);color:var(--muted)}
+.hero{padding:18px 22px 8px}
+.hero .when{color:var(--primary-on-bg);font-weight:700;font-size:14px;letter-spacing:.02em}
+.hero h2{font-family:var(--heading);font-weight:var(--heading-w);text-transform:var(--heading-t);font-size:clamp(40px,12vw,56px);line-height:1;margin:10px 0 10px;color:var(--heading-c);text-wrap:balance;overflow-wrap:anywhere}
+.hero p{color:var(--muted);margin:0 0 26px;max-width:34ch}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;background:var(--primary);color:var(--on-primary);
+  border-radius:var(--btn-r);padding:var(--btn-py) var(--btn-px);font-family:var(--body);font-weight:800;font-size:17px;text-transform:var(--btn-t);box-shadow:var(--btn-shadow)}
+.cta svg{width:22px;height:22px}
+.cards{padding:22px;display:grid;gap:12px}
+.card{background:var(--surface);border-radius:var(--card-r);padding:16px 18px}
+.card h3{font-family:var(--heading);font-weight:var(--heading-w);text-transform:var(--heading-t);margin:0 0 6px;font-size:20px;color:var(--heading-c)}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.grid i{aspect-ratio:9/16;border-radius:calc(var(--card-r) / 2);background:linear-gradient(160deg,var(--tile-a),var(--tile-b))}
+.kit{margin:6px 22px 40px;padding:16px;border-radius:var(--card-r);border:1px dashed var(--line);font:13px/1.5 "Space Grotesk",sans-serif;color:var(--muted)}
+.kit b{color:var(--text)}
+.dots{display:flex;gap:6px;margin:8px 0}
+.dots span{width:26px;height:26px;border-radius:8px;border:1px solid var(--line)}
+.warn{margin:0 22px 12px;padding:10px 12px;border-radius:12px;background:#ffcc00;color:#000;font:600 13px/1.4 "Space Grotesk",sans-serif}
+</style>
+</head>
+<body>
+<div class="phone">
+  <section class="list" id="list">
+    <h1>Pick your festival</h1>
+    <p class="sub">Each screen is skinned from the festival's own website.</p>
+    <div class="mode" role="group" aria-label="Skin strength">
+      <button id="m-full" aria-pressed="true">Full skin</button>
+      <button id="m-tint" aria-pressed="false">Subtle tint</button>
+    </div>
+    <div id="fests"></div>
+    <p class="note">Test page. Colors and fonts come from the brand-kit engine's real runs on 8 Dec (rules-only, no AI cleanup yet). Custom fonts show as their closest Google Font.</p>
+  </section>
+  <section class="screen" id="screen" aria-hidden="true"></section>
+  <input type="file" id="picker" accept="video/*,image/*" multiple hidden>
+</div>
+
+<script>
+{
+// KITS:start (generated by demo/build.ts from cache/*/kit.json)
+const KITS = [
+ {
+  "id": "untold",
+  "name": "Untold",
+  "when": "5–8 Aug 2027",
+  "where": "Cluj-Napoca",
+  "source": "https://untold.com",
+  "colors": {
+   "background": "#000000",
+   "surface": "#1F1F1F",
+   "text": "#808080",
+   "mutedText": "#646464",
+   "primary": "#F1FF55",
+   "onPrimary": "#000000",
+   "accent": "#FD4148"
+  },
+  "heading": {
+   "family": "Poppins",
+   "weight": 600,
+   "transform": "none",
+   "google": "Poppins"
+  },
+  "body": {
+   "family": "Poppins",
+   "weight": 600,
+   "google": "Poppins"
+  },
+  "button": {
+   "radius": "999px",
+   "shadow": "none"
+  },
+  "cardRadius": "20px"
+ },
+ {
+  "id": "beach",
+  "name": "Beach, Please!",
+  "when": "7–11 Jul 2027",
+  "where": "Costinești",
+  "source": "https://beach-please.ro",
+  "colors": {
+   "background": "#050505",
+   "surface": "#121212",
+   "text": "#FFFFFF",
+   "mutedText": "#A8A8A8",
+   "primary": "#00FF00",
+   "onPrimary": "#000000",
+   "accent": "#FF6A60"
+  },
+  "heading": {
+   "family": "gravity",
+   "weight": 400,
+   "transform": "uppercase",
+   "google": "Anton"
+  },
+  "body": {
+   "family": "Geist",
+   "weight": 800,
+   "google": "Geist"
+  },
+  "button": {
+   "radius": "999px",
+   "shadow": "rgba(255, 255, 255, 0.5) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.18) 0px -1px 0px 0px inset, rgba(0, 255, 0, 0.55) 0px 10px 24px -12px"
+  },
+  "cardRadius": "20px"
+ },
+ {
+  "id": "tiff",
+  "name": "TIFF",
+  "when": "11–21 Jun 2027",
+  "where": "Cluj-Napoca",
+  "source": "https://tiff.ro/en",
+  "colors": {
+   "background": "#FFFFFF",
+   "surface": "#EBEFF2",
+   "text": "#000000",
+   "mutedText": "#595959",
+   "primary": "#FF260F",
+   "onPrimary": "#000000",
+   "accent": "#A6190A"
+  },
+  "heading": {
+   "family": "Herokid",
+   "weight": 700,
+   "transform": "none",
+   "google": "Barlow Condensed"
+  },
+  "body": {
+   "family": "Herokid",
+   "weight": 600,
+   "google": "Barlow Condensed"
+  },
+  "button": {
+   "radius": "0px",
+   "shadow": "none"
+  },
+  "cardRadius": "0px"
+ },
+ {
+  "id": "bookfest",
+  "name": "Bookfest",
+  "when": "5–8 Nov 2026",
+  "where": "Oradea",
+  "source": "https://bookfest.ro/",
+  "colors": {
+   "background": "#FFFFFF",
+   "surface": "#F5F5F5",
+   "text": "#666666",
+   "mutedText": "#8C8C8C",
+   "primary": "#02218F",
+   "onPrimary": "#FFFFFF",
+   "accent": "#DC3232"
+  },
+  "heading": {
+   "family": "Open Sans",
+   "weight": 600,
+   "transform": "none",
+   "google": "Open Sans"
+  },
+  "body": {
+   "family": "Open Sans",
+   "weight": 400,
+   "google": "Open Sans"
+  },
+  "button": {
+   "radius": "5px",
+   "shadow": "none"
+  },
+  "cardRadius": "5px"
+ },
+ {
+  "id": "ec",
+  "name": "Electric Castle",
+  "when": "14–18 Jul 2027",
+  "where": "Bonțida, Cluj",
+  "source": "https://www.electriccastle.ro/",
+  "colors": {
+   "background": "#FFFFFF",
+   "surface": "#F5F5F5",
+   "text": "#111111",
+   "mutedText": "#646464",
+   "primary": "#41A52A",
+   "onPrimary": "#000000",
+   "accent": "#FF0000"
+  },
+  "heading": {
+   "family": "Sofia-ExtraBold",
+   "weight": 800,
+   "transform": "none",
+   "google": "Outfit"
+  },
+  "body": {
+   "family": "Roboto-Regular",
+   "weight": 400,
+   "google": "Roboto"
+  },
+  "button": {
+   "radius": "0px",
+   "shadow": "none"
+  },
+  "cardRadius": "0px",
+  "warn": "The site showed our test browser an error page, so these colors come from its header and footer, not the real homepage (the real button is square #F1FF00). The AI step is meant to catch this."
+ }
+];
+// KITS:end
+
+// ---- color helpers ----
+const rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const lum = h => { const [r,g,b] = rgb(h).map(v => { v/=255; return v<=.03928 ? v/12.92 : ((v+.055)/1.055)**2.4 }); return .2126*r+.7152*g+.0722*b };
+const contrast = (a,b) => { const [x,y] = [lum(a),lum(b)].sort((p,q)=>q-p); return (x+.05)/(y+.05) };
+const readable = bg => contrast(bg,"#000000") >= contrast(bg,"#FFFFFF") ? "#000000" : "#FFFFFF";
+const mix = (a,b,t) => "#" + rgb(a).map((v,i) => Math.round(v+(rgb(b)[i]-v)*t).toString(16).padStart(2,"0")).join("");
+const fam = f => `"${f.google}", "${f.family}", system-ui, sans-serif`;
+
+// ---- the mapper: kit -> CSS variables. Swap this function to change how much of the brand the app uses. ----
+function mapKit(k, mode){
+  const c = k.colors, tint = mode === "tint";
+  const bg = tint ? "#000000" : c.background;
+  const text = tint ? "#FFFFFF" : c.text;
+  // Headings must pop: if the site's body text is low-contrast (Untold's grey), lift headings to black/white.
+  const headingC = contrast(text,bg) >= 7 ? text : readable(bg);
+  // The brand color as text on the page background, nudged until readable.
+  let pOnBg = c.primary; for (let t=.15; contrast(pOnBg,bg) < 3 && t<=1; t+=.15) pOnBg = mix(c.primary, readable(bg), t);
+  return {
+    "--bg": bg,
+    "--surface": tint ? "#141414" : (c.surface === bg ? mix(bg, readable(bg), .07) : c.surface),
+    "--text": text,
+    "--heading-c": headingC,
+    "--muted": tint ? "#9A9A9A" : c.mutedText,
+    "--line": tint ? "#2a2a2a" : mix(bg, readable(bg), .2),
+    "--primary": c.primary,
+    "--on-primary": contrast(c.onPrimary,c.primary) >= 4.5 ? c.onPrimary : readable(c.primary),
+    "--primary-on-bg": pOnBg,
+    "--heading": fam(k.heading), "--heading-w": k.heading.weight, "--heading-t": k.heading.transform,
+    "--body": tint ? `"Space Grotesk", system-ui, sans-serif` : fam(k.body), "--body-w": tint ? 400 : Math.min(k.body.weight, 500),
+    "--btn-r": k.button.radius, "--btn-py": "16px", "--btn-px": "24px", "--btn-t": k.heading.transform === "uppercase" ? "uppercase" : "none",
+    "--btn-shadow": k.button.shadow,
+    "--card-r": tint ? "22px" : k.cardRadius, "--card-r-small": k.cardRadius === "0px" && !tint ? "0px" : "14px",
+    "--tile-a": mix(c.primary, bg, .55), "--tile-b": mix(c.accent, bg, .75),
+  };
+}
+
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+let mode = "full";
+const list = document.getElementById("fests"), screen = document.getElementById("screen");
+
+function renderList(){
+  list.innerHTML = KITS.map(k => `
+    <button class="fest" data-id="${k.id}">
+      <span class="sw" style="background:${k.colors.primary};color:${readable(k.colors.primary)};border-radius:${k.button.radius==='0px'?'4px':'14px'};font-family:${esc(fam(k.heading))};font-weight:${k.heading.weight}">${esc(k.name[0])}</span>
+      <span><b style="font-family:${esc(fam(k.heading))};font-weight:${k.heading.weight};text-transform:${k.heading.transform}">${esc(k.name)}</b><small>${esc(k.when)} · ${esc(k.where)}</small></span>
+      <span class="go" aria-hidden="true">›</span>
+    </button>`).join("");
+}
+
+function open(id){
+  const k = KITS.find(x => x.id === id); if (!k) return;
+  const vars = mapKit(k, mode);
+  screen.setAttribute("style", Object.entries(vars).map(([p,v]) => `${p}:${v}`).join(";"));
+  screen.innerHTML = `
+    <div class="top"><button class="back" id="back" aria-label="Back to festivals">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="chip">${mode === "tint" ? "Subtle tint" : "Full skin"}</span></div>
+    ${k.warn ? `<div class="warn">${esc(k.warn)}</div>` : ""}
+    <div class="hero">
+      <div class="when">${esc(k.when)} · ${esc(k.where)}</div>
+      <h2>${esc(k.name)}</h2>
+      <p>Film the moments. Your clips go into the official aftermovie, with your name in the credits.</p>
+      <button class="cta" id="cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Add your clips</button>
+    </div>
+    <div class="cards">
+      <div class="card"><h3>Gates open</h3><p>Placeholder hours for the test. Day 1 from 16:00.</p></div>
+      <div class="card"><h3>Latest from the crowd</h3><p>Clips other fans sent.</p><div class="grid"><i></i><i></i><i></i></div></div>
+    </div>
+    <div class="kit"><b>From the kit</b>
+      <div class="dots">${["--bg","--surface","--text","--primary","--on-primary"].map(v => `<span style="background:${vars[v]}" title="${v}"></span>`).join("")}</div>
+      Heading: <b>${esc(k.heading.family)}</b>${k.heading.google !== k.heading.family ? ` (shown as ${esc(k.heading.google)})` : ""} · Body: <b>${esc(mode==="tint" ? "Space Grotesk (app)" : k.body.family)}</b>${mode!=="tint" && k.body.google !== k.body.family ? ` (shown as ${esc(k.body.google)})` : ""}<br>
+      Primary <b>${k.colors.primary}</b> · button radius <b>${esc(k.button.radius)}</b></div>`;
+  screen.scrollTop = 0;
+  screen.classList.add("open"); screen.setAttribute("aria-hidden","false");
+  document.getElementById("back").addEventListener("click", close);
+  document.getElementById("back").focus({preventScroll:true});
+  document.getElementById("cta").addEventListener("click", () => document.getElementById("picker").click());
+  if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+}
+function close(){
+  screen.classList.remove("open"); screen.setAttribute("aria-hidden","true");
+  history.replaceState(null, "", location.pathname + location.search);
+}
+function setMode(m){
+  mode = m;
+  document.getElementById("m-full").setAttribute("aria-pressed", m === "full");
+  document.getElementById("m-tint").setAttribute("aria-pressed", m === "tint");
+}
+
+list.addEventListener("click", e => { const b = e.target.closest(".fest"); if (b) open(b.dataset.id); });
+document.getElementById("m-full").addEventListener("click", () => setMode("full"));
+document.getElementById("m-tint").addEventListener("click", () => setMode("tint"));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && screen.classList.contains("open")) close(); });
+renderList();
+const start = location.hash.slice(1); if (start) open(start);
+}
+</script>
+</body>
+</html>

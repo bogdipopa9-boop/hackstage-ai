@@ -1,0 +1,441 @@
+{
+  "url": "https://untold.com",
+  "finalUrl": "https://untold.com/",
+  "method": "playwright",
+  "ok": true,
+  "extractedAt": "2026-12-08T10:43:24.849Z",
+  "heroImages": [
+    "https://untold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com/90bcfda7-c540-4b4f-9937-509305a8fd1c/0e32f78d-3c61-46d0-8a78-b97b21f81bee.png",
+    "https://untold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com/90bcfda7-c540-4b4f-9937-509305a8fd1c/dfd52bfb-ca73-4c1c-b530-69830443b59a.png",
+    "https://untold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com/90bcfda7-c540-4b4f-9937-509305a8fd1c/44e93fbf-12e8-46eb-b4da-aff7ab8f4e63.png",
+    "https://untold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com/90bcfda7-c540-4b4f-9937-509305a8fd1c/22f47366-51eb-49f7-b342-238587de0f7e.png",
+    "https://untold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com/90bcfda7-c540-4b4f-9937-509305a8fd1c/f27e66c2-d674-4fde-a6d2-acad9cac2939.png",
+    "https://untold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com/90bcfda7-c540-4b4f-9937-509305a8fd1c/7080be05-f916-415a-8780-8772b4b3056e.png"
+  ],
+  "backgroundColors": [
+    {
+      "hex": "#000000",
+      "weight": 0.708
+    },
+    {
+      "hex": "#1F1F1F",
+      "weight": 0.222
+    },
+    {
+      "hex": "#2B2B2B",
+      "weight": 0.036
+    },
+    {
+      "hex": "#1E1E1E",
+      "weight": 0.028
+    },
+    {
+      "hex": "#FFFFFF",
+      "weight": 0.006
+    },
+    {
+      "hex": "#F1FF55",
+      "weight": 0.001
+    },
+    {
+      "hex": "#FD4148",
+      "weight": 0
+    }
+  ],
+  "textColors": [
+    {
+      "hex": "#FFFFFF",
+      "weight": 0.911
+    },
+    {
+      "hex": "#000000",
+      "weight": 0.055
+    },
+    {
+      "hex": "#F1FF55",
+      "weight": 0.034
+    }
+  ],
+  "borderColors": [
+    {
+      "hex": "#1E1E1E",
+      "weight": 0.626
+    },
+    {
+      "hex": "#FFFFFF",
+      "weight": 0.296
+    },
+    {
+      "hex": "#373737",
+      "weight": 0.062
+    },
+    {
+      "hex": "#000000",
+      "weight": 0.015
+    }
+  ],
+  "textStyles": [
+    {
+      "selector": "h2",
+      "fontFamily": "Poppins, \"Poppins Fallback\", \"Noto Sans Arabic\", \"Noto Sans Arabic Fallback\", sans-serif",
+      "fontWeight": "600",
+      "fontSize": "36px",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "color": "#FFFFFF"
+    },
+    {
+      "selector": "h3",
+      "fontFamily": "Poppins, \"Poppins Fallback\", \"Noto Sans Arabic\", \"Noto Sans Arabic Fallback\", sans-serif",
+      "fontWeight": "400",
+      "fontSize": "16px",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "color": "#FFFFFF"
+    },
+    {
+      "selector": "p",
+      "fontFamily": "Poppins, \"Poppins Fallback\", \"Noto Sans Arabic\", \"Noto Sans Arabic Fallback\", sans-serif",
+      "fontWeight": "600",
+      "fontSize": "14px",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "color": "#FFFFFF"
+    },
+    {
+      "selector": "body",
+      "fontFamily": "Poppins, \"Poppins Fallback\", \"Noto Sans Arabic\", \"Noto Sans Arabic Fallback\", sans-serif",
+      "fontWeight": "400",
+      "fontSize": "16px",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "color": "#000000"
+    }
+  ],
+  "fontUsage": [
+    {
+      "family": "Poppins",
+      "weight": 400
+    },
+    {
+      "family": "Poppins",
+      "weight": 600
+    },
+    {
+      "family": "Poppins",
+      "weight": 500
+    },
+    {
+      "family": "Poppins",
+      "weight": 700
+    }
+  ],
+  "fontFaces": [
+    {
+      "family": "Archivo Narrow",
+      "weight": "400 700",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/22ffef498a8b8586-s.3hwvy1dyatl1h.woff2"
+    },
+    {
+      "family": "Archivo Narrow",
+      "weight": "400 700",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/20f894e0b805fdc3-s.1nnzfjmctkjj-.woff2"
+    },
+    {
+      "family": "Archivo Narrow",
+      "weight": "400 700",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/f595ef078a6ec598-s.p.29kh463pnessh.woff2"
+    },
+    {
+      "family": "Archivo Narrow Fallback"
+    },
+    {
+      "family": "Poppins",
+      "weight": "100",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/1e589d51b18335ae-s.0jbyjvirgi_is.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "100",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/274673a632e02dc6-s.21o-yi5uux27e.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "100",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/043b82ab31bba5a4-s.p.0c6mydv295izq.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "200",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/f802f963cba79871-s.307wqmh2h-smv.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "200",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/b30f401cf94fe4f8-s.26_gzu1aioc-4.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "200",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/c7d9ca68f9942779-s.p.38ww0mi76nb30.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "300",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/7e832ad540183e91-s.280oih_b74u9j.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "300",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/2094fb60fd9c8287-s.3qxy1tqak831c.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "300",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/c875c6f5d3e977ac-s.p.1h18_wedhzk4h.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "400",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/41e95f694c5c4549-s.2b_sldcwg6mn_.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "400",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/6c55a692938ebbbc-s.1emuuracu50qd.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "400",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/a218039a3287bcfd-s.p.43zbiuwnnoiok.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "500",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/bdc7e24a509eb931-s.0ynx40_3oa9rk.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "500",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/0da9c7f357bd9d4d-s.1975l3y3401x_.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "500",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/8e6fa89aa22d24ec-s.p.2o7m9ogm38dql.woff2"
+    },
+    {
+      "family": "Poppins",
+      "weight": "600",
+      "style": "normal",
+      "src": "https://untold.com/_next/static/media/0a7740363b4d4863-s.3ji57o093q1kd.woff2"
+    }
+  ],
+  "fontFiles": [
+    "https://untold.com/_next/static/media/f595ef078a6ec598-s.p.29kh463pnessh.woff2",
+    "https://untold.com/_next/static/media/043b82ab31bba5a4-s.p.0c6mydv295izq.woff2",
+    "https://untold.com/_next/static/media/c7d9ca68f9942779-s.p.38ww0mi76nb30.woff2",
+    "https://untold.com/_next/static/media/c875c6f5d3e977ac-s.p.1h18_wedhzk4h.woff2",
+    "https://untold.com/_next/static/media/a218039a3287bcfd-s.p.43zbiuwnnoiok.woff2",
+    "https://untold.com/_next/static/media/8e6fa89aa22d24ec-s.p.2o7m9ogm38dql.woff2",
+    "https://untold.com/_next/static/media/e2334d715941921e-s.p.3o_v2fun1jzxk.woff2",
+    "https://untold.com/_next/static/media/47fe1b7cd6e6ed85-s.p.3bh2vc0w-r-ll.woff2",
+    "https://untold.com/_next/static/media/829ba4228c966254-s.p.2mm3nq9i83l-m.woff2",
+    "https://untold.com/_next/static/media/4b766aa38fdaaae3-s.p.11-gljxdt344a.woff2",
+    "https://untold.com/_next/static/media/3fd1b3eda9c5392f-s.p.28efgb-r-zxeb.woff2",
+    "https://untold.com/_next/static/media/SF_Pro_Display_Regular-s.p.20xy-73-675no.otf",
+    "https://untold.com/_next/static/media/SF_Pro_Display_Medium-s.p.1ulpgkjekqxnt.otf",
+    "https://untold.com/_next/static/media/SF_Pro_Display_Bold-s.p.38o12hsqftmij.otf"
+  ],
+  "ctas": [
+    {
+      "text": "Get Now",
+      "tag": "button",
+      "background": "#F1FF55",
+      "color": "#000000",
+      "borderRadius": "60px",
+      "paddingX": "0px",
+      "paddingY": "9px",
+      "border": "0px none #000000",
+      "boxShadow": "none",
+      "fontFamily": "Poppins, \"Poppins Fallback\", \"Noto Sans Arabic\", \"Noto Sans Arabic Fallback\", sans-serif",
+      "fontWeight": "500",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "width": 120,
+      "height": 38,
+      "top": 2930,
+      "score": 7.23
+    },
+    {
+      "text": "Log In",
+      "tag": "button",
+      "background": "#FFFFFF",
+      "color": "#000000",
+      "borderRadius": "31px",
+      "paddingX": "20px",
+      "paddingY": "5px",
+      "border": "1px solid #000000",
+      "boxShadow": "rgba(0, 0, 0, 0.5) 0px 4px 80px 0px",
+      "fontFamily": "Poppins, \"Poppins Fallback\", \"Noto Sans Arabic\", \"Noto Sans Arabic Fallback\", sans-serif",
+      "fontWeight": "500",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "width": 94,
+      "height": 50,
+      "top": 28,
+      "score": 5.24
+    },
+    {
+      "text": "GET YOUR PASS FOR UNTOLD 2027 • STAR EDI",
+      "tag": "button",
+      "background": "transparent",
+      "color": "#FFFFFF",
+      "borderRadius": "31px",
+      "paddingX": "30px",
+      "paddingY": "0px",
+      "border": "1px solid #FFFFFF",
+      "boxShadow": "rgba(0, 0, 0, 0.5) 0px 4px 80px 0px",
+      "fontFamily": "Poppins, \"Poppins Fallback\", \"Noto Sans Arabic\", \"Noto Sans Arabic Fallback\", sans-serif",
+      "fontWeight": "500",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "width": 400,
+      "height": 50,
+      "top": 464,
+      "score": 5
+    },
+    {
+      "text": "Book Official Accommodation",
+      "tag": "button",
+      "background": "transparent",
+      "color": "#FFFFFF",
+      "borderRadius": "31px",
+      "paddingX": "30px",
+      "paddingY": "0px",
+      "border": "1px solid #FFFFFF",
+      "boxShadow": "rgba(0, 0, 0, 0.5) 0px 4px 80px 0px",
+      "fontFamily": "Poppins, \"Poppins Fallback\", \"Noto Sans Arabic\", \"Noto Sans Arabic Fallback\", sans-serif",
+      "fontWeight": "500",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "width": 272,
+      "height": 50,
+      "top": 529,
+      "score": 4.68
+    },
+    {
+      "text": "Subscribe Now",
+      "tag": "button",
+      "background": "#000000",
+      "color": "#FFFFFF",
+      "borderRadius": "31px",
+      "paddingX": "36px",
+      "paddingY": "15px",
+      "border": "1px solid #FFFFFF",
+      "boxShadow": "rgba(0, 0, 0, 0.5) 0px 4px 80px 0px",
+      "fontFamily": "Poppins, \"Poppins Fallback\", \"Noto Sans Arabic\", \"Noto Sans Arabic Fallback\", sans-serif",
+      "fontWeight": "500",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "width": 191,
+      "height": 50,
+      "top": 2458,
+      "score": 2.48
+    },
+    {
+      "text": "Get Your Passes",
+      "tag": "button",
+      "background": "transparent",
+      "color": "#FFFFFF",
+      "borderRadius": "31px",
+      "paddingX": "0px",
+      "paddingY": "0px",
+      "border": "1px solid #FFFFFF",
+      "boxShadow": "rgba(0, 0, 0, 0.5) 0px 4px 80px 0px",
+      "fontFamily": "Poppins, \"Poppins Fallback\", \"Noto Sans Arabic\", \"Noto Sans Arabic Fallback\", sans-serif",
+      "fontWeight": "500",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "width": 190,
+      "height": 50,
+      "top": 930,
+      "score": 2.48
+    },
+    {
+      "text": "Get Your Passes",
+      "tag": "button",
+      "background": "#000000",
+      "color": "#FFFFFF",
+      "borderRadius": "31px",
+      "paddingX": "0px",
+      "paddingY": "0px",
+      "border": "1px solid #FFFFFF",
+      "boxShadow": "rgba(0, 0, 0, 0.5) 0px 4px 80px 0px",
+      "fontFamily": "Poppins, \"Poppins Fallback\", \"Noto Sans Arabic\", \"Noto Sans Arabic Fallback\", sans-serif",
+      "fontWeight": "500",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "width": 170,
+      "height": 50,
+      "top": 5162,
+      "score": 2.42
+    },
+    {
+      "text": "Sign Up",
+      "tag": "button",
+      "background": "transparent",
+      "color": "#FFFFFF",
+      "borderRadius": "31px",
+      "paddingX": "20px",
+      "paddingY": "5px",
+      "border": "1px solid #FFFFFF",
+      "boxShadow": "rgba(0, 0, 0, 0.5) 0px 4px 80px 0px",
+      "fontFamily": "Poppins, \"Poppins Fallback\", \"Noto Sans Arabic\", \"Noto Sans Arabic Fallback\", sans-serif",
+      "fontWeight": "500",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "width": 96,
+      "height": 50,
+      "top": 28,
+      "score": 2.24
+    }
+  ],
+  "cssVariables": {
+    "--PhoneInput-color--focus": "#03b2cb",
+    "--PhoneInputCountryFlag-borderColor": "#00000080",
+    "--PhoneInputCountryFlag-backgroundColor--loading": "#0000001a",
+    "--swiper-theme-color": "#007aff"
+  },
+  "screenshots": {
+    "desktop": "/home/user/hackstage-ai/brand-kit/cache/untold-com/screenshot-desktop.png",
+    "mobile": "/home/user/hackstage-ai/brand-kit/cache/untold-com/screenshot-mobile.png"
+  },
+  "title": "UNTOLD. 3rd Best Festival in the World",
+  "description": "On 6-9 August 2026, Cluj-Napoca becomes the epicenter of music, hosting the greatest UNTOLD experience ever crafted: UNTOLD ONE.",
+  "favicon": "https://untold.com/favicon.ico",
+  "logo": {
+    "src": "https://untold.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Flogo_small.0hfhme93ctcwr.png&w=48&q=75",
+    "alt": ""
+  },
+  "bodyBackground": "#000000",
+  "bodyColor": "#000000"
+}

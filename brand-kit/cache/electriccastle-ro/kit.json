@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "name": "14-18 July 2027, Banffy Castle, Cluj, Romania",
+  "colorScheme": "light",
+  "colors": {
+    "background": "#FFFFFF",
+    "surface": "#F5F5F5",
+    "text": "#111111",
+    "mutedText": "#646464",
+    "primary": "#41A52A",
+    "onPrimary": "#000000",
+    "accent": "#FF0000",
+    "palette": [
+      "#41A52A",
+      "#FF0000",
+      "#FFFFFF",
+      "#111111"
+    ]
+  },
+  "fonts": {
+    "heading": {
+      "family": "Sofia-ExtraBold",
+      "weight": 500,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Inter"
+    },
+    "body": {
+      "family": "Roboto-Regular",
+      "weight": 400,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Inter"
+    }
+  },
+  "button": {
+    "radius": "0px",
+    "paddingX": "10px",
+    "paddingY": "6px",
+    "borderWidth": "1px",
+    "shadow": "none",
+    "style": "filled"
+  },
+  "cardRadius": "0px",
+  "vibe": [],
+  "tagline": "Electric Castle is a Romanian music festival that takes plac",
+  "confidence": {
+    "colors": "high",
+    "fonts": "high",
+    "button": "high"
+  },
+  "notes": "Main button is neutral (#000000); primary is the page's most used brand color.",
+  "source": {
+    "url": "https://www.electriccastle.ro/",
+    "extractor": "playwright",
+    "normalizer": "heuristic",
+    "createdAt": "2026-12-08T10:44:41.590Z"
+  },
+  "assets": {
+    "logoUrl": "https://electriccastle.ro/assets/img/logo-header-10.svg",
+    "faviconUrl": "https://electriccastle.ro/assets/img/app-icon.jpg",
+    "ogImageUrl": "https://electriccastle.ro/assets/img/meta/ec13.jpg",
+    "heroImages": [],
+    "fontFiles": [
+      "https://electriccastle.ro/fonts/Roboto/Roboto-Bold.ttf",
+      "https://electriccastle.ro/fonts/Roboto/Roboto-Regular.ttf",
+      "https://electriccastle.ro/fonts/SofiaSans/SofiaSansCondensed-ExtraBold.ttf",
+      "https://electriccastle.ro/fonts/ITC-Franklin/ITC-Franklin-Gothic-LT-Demi-Compressed.ttf",
+      "https://electriccastle.ro/fonts/SofiaSans/SofiaSansExtraCondensed-Black.ttf",
+      "https://electriccastle.ro/fonts/ITC-Franklin/ITC-Franklin-Gothic-LT-Book-Compressed.ttf"
+    ],
+    "screenshotDesktop": "/home/user/hackstage-ai/brand-kit/cache/electriccastle-ro/screenshot-desktop.png",
+    "screenshotMobile": "/home/user/hackstage-ai/brand-kit/cache/electriccastle-ro/screenshot-mobile.png"
+  }
+}

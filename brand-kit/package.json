@@ -1,0 +1,24 @@
+{
+  "name": "festival-brand-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Turns a festival website (or an uploaded logo + banner) into a normalized brand kit JSON. Extractor + kit only, no UI mapping.",
+  "type": "module",
+  "scripts": {
+    "kit": "tsx src/cli.ts",
+    "demo": "tsx src/cli.ts https://untold.com https://electriccastle.ro https://beach-please.ro",
+    "test:fixtures": "tsx test/run-fixtures.ts",
+    "demo:build": "tsx demo/build.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "playwright": "1.63.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.6.0"
+  }
+}

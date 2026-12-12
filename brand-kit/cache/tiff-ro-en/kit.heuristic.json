@@ -1,0 +1,52 @@
+{
+  "name": "TIFF Transilvania International Film Festival",
+  "colorScheme": "light",
+  "colors": {
+    "background": "#FFFFFF",
+    "surface": "#EBEFF2",
+    "text": "#000000",
+    "mutedText": "#595959",
+    "primary": "#FF260F",
+    "onPrimary": "#000000",
+    "accent": "#A6190A",
+    "palette": [
+      "#FF260F",
+      "#A6190A",
+      "#FFFFFF",
+      "#000000"
+    ]
+  },
+  "fonts": {
+    "heading": {
+      "family": "Herokid",
+      "weight": 500,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Inter"
+    },
+    "body": {
+      "family": "Herokid",
+      "weight": 600,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Inter"
+    }
+  },
+  "button": {
+    "radius": "0px",
+    "paddingX": "24px",
+    "paddingY": "12px",
+    "borderWidth": "0px",
+    "shadow": "none",
+    "style": "filled"
+  },
+  "cardRadius": "0px",
+  "vibe": [],
+  "tagline": "Transilvania TIFF International Film Festival is the first a",
+  "confidence": {
+    "colors": "medium",
+    "fonts": "high",
+    "button": "low"
+  },
+  "notes": "No filled CTA found; primary picked from the palette."
+}

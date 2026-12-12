@@ -1,0 +1,53 @@
+{
+  "name": "UNTOLD. 3rd Best Festival in the World",
+  "colorScheme": "dark",
+  "colors": {
+    "background": "#000000",
+    "surface": "#1F1F1F",
+    "text": "#808080",
+    "mutedText": "#646464",
+    "primary": "#F1FF55",
+    "onPrimary": "#000000",
+    "accent": "#FD4148",
+    "palette": [
+      "#F1FF55",
+      "#FD4148",
+      "#03B2CB",
+      "#000000",
+      "#808080"
+    ]
+  },
+  "fonts": {
+    "heading": {
+      "family": "Poppins",
+      "weight": 600,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Poppins"
+    },
+    "body": {
+      "family": "Poppins",
+      "weight": 600,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Poppins"
+    }
+  },
+  "button": {
+    "radius": "999px",
+    "paddingX": "0px",
+    "paddingY": "9px",
+    "borderWidth": "0px",
+    "shadow": "none",
+    "style": "filled"
+  },
+  "cardRadius": "20px",
+  "vibe": [],
+  "tagline": "On 6-9 August 2026, Cluj-Napoca becomes the epicenter of mus",
+  "confidence": {
+    "colors": "high",
+    "fonts": "high",
+    "button": "high"
+  },
+  "notes": ""
+}

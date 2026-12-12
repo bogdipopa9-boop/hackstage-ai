@@ -1,0 +1,517 @@
+{
+  "url": "https://beach-please.ro",
+  "finalUrl": "https://beach-please.ro/",
+  "method": "playwright",
+  "ok": true,
+  "extractedAt": "2026-12-08T10:44:02.447Z",
+  "heroImages": [
+    "https://beachpleaseapp.b-cdn.net/site/hero27/ab/hero-normal-poster.webp"
+  ],
+  "backgroundColors": [
+    {
+      "hex": "#050505",
+      "weight": 0.743
+    },
+    {
+      "hex": "#020302",
+      "weight": 0.119
+    },
+    {
+      "hex": "#000000",
+      "weight": 0.062
+    },
+    {
+      "hex": "#0C0D0C",
+      "weight": 0.057
+    },
+    {
+      "hex": "#0C0E0C",
+      "weight": 0.006
+    },
+    {
+      "hex": "#121412",
+      "weight": 0.006
+    },
+    {
+      "hex": "#00FF00",
+      "weight": 0.004
+    },
+    {
+      "hex": "#191B19",
+      "weight": 0.002
+    },
+    {
+      "hex": "#161816",
+      "weight": 0.001
+    },
+    {
+      "hex": "#141614",
+      "weight": 0
+    },
+    {
+      "hex": "#232523",
+      "weight": 0
+    }
+  ],
+  "textColors": [
+    {
+      "hex": "#FFFFFF",
+      "weight": 0.879
+    },
+    {
+      "hex": "#000000",
+      "weight": 0.05
+    },
+    {
+      "hex": "#00FF00",
+      "weight": 0.044
+    },
+    {
+      "hex": "#FFB4AD",
+      "weight": 0.012
+    },
+    {
+      "hex": "#AAFFAA",
+      "weight": 0.007
+    },
+    {
+      "hex": "#FF6A60",
+      "weight": 0.004
+    },
+    {
+      "hex": "#96FF96",
+      "weight": 0.002
+    },
+    {
+      "hex": "#FF8C82",
+      "weight": 0.002
+    }
+  ],
+  "borderColors": [],
+  "textStyles": [
+    {
+      "selector": "h1",
+      "fontFamily": "gravity, \"gravity Fallback\", Impact, \"Arial Narrow\", sans-serif, Impact, \"Arial Narrow\", sans-serif",
+      "fontWeight": "400",
+      "fontSize": "136px",
+      "textTransform": "uppercase",
+      "letterSpacing": "normal",
+      "color": "#FFFFFF"
+    },
+    {
+      "selector": "h2",
+      "fontFamily": "gravity, \"gravity Fallback\", Impact, \"Arial Narrow\", sans-serif, Impact, \"Arial Narrow\", sans-serif",
+      "fontWeight": "400",
+      "fontSize": "68px",
+      "textTransform": "uppercase",
+      "letterSpacing": "normal",
+      "color": "#FFFFFF"
+    },
+    {
+      "selector": "h3",
+      "fontFamily": "gravity, \"gravity Fallback\", Impact, \"Arial Narrow\", sans-serif, Impact, \"Arial Narrow\", sans-serif",
+      "fontWeight": "400",
+      "fontSize": "30px",
+      "textTransform": "uppercase",
+      "letterSpacing": "normal",
+      "color": "#FFFFFF"
+    },
+    {
+      "selector": "nav a",
+      "fontFamily": "Geist, \"Geist Fallback\", sans-serif",
+      "fontWeight": "700",
+      "fontSize": "13px",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "color": "#FFFFFF"
+    },
+    {
+      "selector": "p",
+      "fontFamily": "Geist, \"Geist Fallback\", sans-serif",
+      "fontWeight": "800",
+      "fontSize": "12px",
+      "textTransform": "uppercase",
+      "letterSpacing": "1.2px",
+      "color": "#00FF00"
+    },
+    {
+      "selector": "body",
+      "fontFamily": "Geist, \"Geist Fallback\"",
+      "fontWeight": "400",
+      "fontSize": "16px",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "color": "#FFFFFF"
+    }
+  ],
+  "fontUsage": [
+    {
+      "family": "Geist",
+      "weight": 500
+    },
+    {
+      "family": "Geist",
+      "weight": 600
+    },
+    {
+      "family": "gravity",
+      "weight": 400
+    },
+    {
+      "family": "Geist",
+      "weight": 700
+    },
+    {
+      "family": "Geist",
+      "weight": 800
+    },
+    {
+      "family": "Geist",
+      "weight": 400
+    }
+  ],
+  "fontFaces": [
+    {
+      "family": "Montserrat",
+      "weight": "400",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/8298327da6d5bcce-s.fb2d5852.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "400",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/44fac91e6f2d2b1b-s.0a39a854.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "400",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/2b402d8aebffd579-s.ec7e94a5.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "400",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/a88409fdd7dc121c-s.62b55a98.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "400",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/e8f2fbee2754df70-s.p.9b7a96b4.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "500",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/8298327da6d5bcce-s.fb2d5852.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "500",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/44fac91e6f2d2b1b-s.0a39a854.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "500",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/2b402d8aebffd579-s.ec7e94a5.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "500",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/a88409fdd7dc121c-s.62b55a98.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "500",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/e8f2fbee2754df70-s.p.9b7a96b4.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "600",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/8298327da6d5bcce-s.fb2d5852.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "600",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/44fac91e6f2d2b1b-s.0a39a854.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "600",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/2b402d8aebffd579-s.ec7e94a5.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "600",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/a88409fdd7dc121c-s.62b55a98.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "600",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/e8f2fbee2754df70-s.p.9b7a96b4.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "700",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/8298327da6d5bcce-s.fb2d5852.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "700",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/44fac91e6f2d2b1b-s.0a39a854.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "700",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/2b402d8aebffd579-s.ec7e94a5.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "700",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/a88409fdd7dc121c-s.62b55a98.woff2"
+    },
+    {
+      "family": "Montserrat",
+      "weight": "700",
+      "style": "normal",
+      "src": "https://beach-please.ro/_next/static/media/e8f2fbee2754df70-s.p.9b7a96b4.woff2"
+    }
+  ],
+  "fontFiles": [
+    "https://beach-please.ro/_next/static/media/caa3a2e1cccd8315-s.p.3b6cae6d.woff2",
+    "https://beach-please.ro/_next/static/media/gravity-s.p.f477bede.woff2",
+    "https://beach-please.ro/_next/static/media/e8f2fbee2754df70-s.p.9b7a96b4.woff2",
+    "https://beach-please.ro/_next/static/media/7178b3e590c64307-s.55554cd0.woff2"
+  ],
+  "ctas": [
+    {
+      "text": "GET TICKETS · FROM €179",
+      "tag": "a",
+      "background": "#00FF00",
+      "color": "#000000",
+      "borderRadius": "999px",
+      "paddingX": "26px",
+      "paddingY": "0px",
+      "border": "0px none #000000",
+      "boxShadow": "rgba(255, 255, 255, 0.5) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.18) 0px -1px 0px 0px inset, rgba(0, 255, 0, 0.55) 0px 10px 24px -12px",
+      "fontFamily": "Geist, \"Geist Fallback\", sans-serif",
+      "fontWeight": "800",
+      "textTransform": "uppercase",
+      "letterSpacing": "0.7px",
+      "width": 247,
+      "height": 52,
+      "top": 784,
+      "score": 10.64
+    },
+    {
+      "text": "TICKETS",
+      "tag": "a",
+      "background": "#00FF00",
+      "color": "#000000",
+      "borderRadius": "999px",
+      "paddingX": "14px",
+      "paddingY": "0px",
+      "border": "0px none #000000",
+      "boxShadow": "rgba(255, 255, 255, 0.5) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.18) 0px -1px 0px 0px inset, rgba(0, 255, 0, 0.55) 0px 10px 24px -12px",
+      "fontFamily": "Geist, \"Geist Fallback\", sans-serif",
+      "fontWeight": "800",
+      "textTransform": "uppercase",
+      "letterSpacing": "0.6px",
+      "width": 83,
+      "height": 34,
+      "top": 23,
+      "score": 10.14
+    },
+    {
+      "text": "SEE THE PASSES",
+      "tag": "a",
+      "background": "#00FF00",
+      "color": "#000000",
+      "borderRadius": "999px",
+      "paddingX": "26px",
+      "paddingY": "0px",
+      "border": "0px none #000000",
+      "boxShadow": "rgba(255, 255, 255, 0.5) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.18) 0px -1px 0px 0px inset, rgba(0, 255, 0, 0.55) 0px 10px 24px -12px",
+      "fontFamily": "Geist, \"Geist Fallback\", sans-serif",
+      "fontWeight": "800",
+      "textTransform": "uppercase",
+      "letterSpacing": "0.7px",
+      "width": 404,
+      "height": 52,
+      "top": 714,
+      "score": 9
+    },
+    {
+      "text": "GET VIP TICKETS",
+      "tag": "a",
+      "background": "#00FF00",
+      "color": "#000000",
+      "borderRadius": "999px",
+      "paddingX": "26px",
+      "paddingY": "0px",
+      "border": "0px none #000000",
+      "boxShadow": "rgba(255, 255, 255, 0.5) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.18) 0px -1px 0px 0px inset, rgba(0, 255, 0, 0.55) 0px 10px 24px -12px",
+      "fontFamily": "Geist, \"Geist Fallback\", sans-serif",
+      "fontWeight": "800",
+      "textTransform": "uppercase",
+      "letterSpacing": "0.7px",
+      "width": 180,
+      "height": 52,
+      "top": 6181,
+      "score": 8.47
+    },
+    {
+      "text": "ACCEPT ALL",
+      "tag": "button",
+      "background": "#00FF00",
+      "color": "#000000",
+      "borderRadius": "999px",
+      "paddingX": "14px",
+      "paddingY": "0px",
+      "border": "0px none #000000",
+      "boxShadow": "rgba(255, 255, 255, 0.5) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.18) 0px -1px 0px 0px inset, rgba(0, 255, 0, 0.55) 0px 10px 24px -12px",
+      "fontFamily": "Geist, \"Geist Fallback\", sans-serif",
+      "fontWeight": "800",
+      "textTransform": "uppercase",
+      "letterSpacing": "0.6px",
+      "width": 109,
+      "height": 34,
+      "top": 830,
+      "score": 8.18
+    },
+    {
+      "text": "CHOOSE PASS",
+      "tag": "a",
+      "background": "#00FF00",
+      "color": "#000000",
+      "borderRadius": "999px",
+      "paddingX": "26px",
+      "paddingY": "0px",
+      "border": "0px none #000000",
+      "boxShadow": "rgba(255, 255, 255, 0.5) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.18) 0px -1px 0px 0px inset, rgba(0, 255, 0, 0.55) 0px 10px 24px -12px",
+      "fontFamily": "Geist, \"Geist Fallback\", sans-serif",
+      "fontWeight": "800",
+      "textTransform": "uppercase",
+      "letterSpacing": "0.7px",
+      "width": 347,
+      "height": 52,
+      "top": 3391,
+      "score": 6.9
+    },
+    {
+      "text": "REJECT",
+      "tag": "button",
+      "background": "#191B19",
+      "color": "#FFFFFF",
+      "borderRadius": "999px",
+      "paddingX": "14px",
+      "paddingY": "0px",
+      "border": "0px none #FFFFFF",
+      "boxShadow": "rgba(255, 255, 255, 0.14) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.45) 0px -1px 0px 0px inset, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.55) 0px 1px 2px 0px, rgba(0, 0, 0, 0.9) 0px 10px 22px -12px",
+      "fontFamily": "Geist, \"Geist Fallback\", sans-serif",
+      "fontWeight": "800",
+      "textTransform": "uppercase",
+      "letterSpacing": "0.6px",
+      "width": 79,
+      "height": 34,
+      "top": 830,
+      "score": 5.16
+    },
+    {
+      "text": "Need to know",
+      "tag": "button",
+      "background": "transparent",
+      "color": "#FFFFFF",
+      "borderRadius": "999px",
+      "paddingX": "12px",
+      "paddingY": "0px",
+      "border": "0px none #FFFFFF",
+      "boxShadow": "none",
+      "fontFamily": "Geist, \"Geist Fallback\", sans-serif",
+      "fontWeight": "700",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "width": 129,
+      "height": 36,
+      "top": 22,
+      "score": 4.23
+    }
+  ],
+  "cssVariables": {
+    "--background": "#fff",
+    "--foreground": "#0a0a0a",
+    "--card": "#fff",
+    "--card-foreground": "#0a0a0a",
+    "--popover": "#fff",
+    "--popover-foreground": "#0a0a0a",
+    "--primary": "#171717",
+    "--primary-foreground": "#fafafa",
+    "--secondary": "#f5f5f5",
+    "--secondary-foreground": "#171717",
+    "--muted": "#f5f5f5",
+    "--muted-foreground": "#737373",
+    "--accent": "#f5f5f5",
+    "--accent-foreground": "#171717",
+    "--destructive": "#e40014",
+    "--border": "#e5e5e5",
+    "--input": "#e5e5e5",
+    "--ring": "#a1a1a1",
+    "--chart-1": "#d4d4d4",
+    "--chart-2": "#737373",
+    "--chart-3": "#525252",
+    "--chart-4": "#404040",
+    "--chart-5": "#262626",
+    "--sidebar": "#fafafa",
+    "--sidebar-foreground": "#0a0a0a",
+    "--sidebar-primary": "#171717",
+    "--sidebar-primary-foreground": "#fafafa",
+    "--sidebar-accent": "#f5f5f5",
+    "--sidebar-accent-foreground": "#171717",
+    "--sidebar-border": "#e5e5e5",
+    "--sidebar-ring": "#a1a1a1",
+    "--bp-bg": "#050505",
+    "--bp-surface": "#0c0d0c",
+    "--bp-surface-2": "#161816",
+    "--bp-surface-3": "#232523",
+    "--bp-label": "#fff",
+    "--bp-label-2": "#ffffffa8",
+    "--bp-label-3": "#ffffff7a",
+    "--bp-edge": "#ffffff17",
+    "--bp-edge-2": "#ffffff24",
+    "--bp-green": "#0f0",
+    "--bp-red": "#ff453a",
+    "--bp-gold": "#ffc94d",
+    "--bp-magenta": "#e24cf8",
+    "--bp-material": "#0e100ec7"
+  },
+  "screenshots": {
+    "desktop": "/home/user/hackstage-ai/brand-kit/cache/beach-please-ro/screenshot-desktop.png",
+    "mobile": "/home/user/hackstage-ai/brand-kit/cache/beach-please-ro/screenshot-mobile.png"
+  },
+  "title": "Beach, Please! 2027 – Hip-Hop Festival in Romania, 7–11 July",
+  "description": "The world’s largest hip-hop festival: 7–11 July 2027 at Nibiru, Costinești, Romania. Swae Lee, Lil Uzi Vert and more. 5-day passes from €179.",
+  "themeColor": "#05070A",
+  "ogImage": "https://beach-please.ro/images/home/hero.webp",
+  "favicon": "https://beachpleaseapp.b-cdn.net/site/bplogo.svg",
+  "logo": {
+    "src": "https://beach-please.ro/_next/image?url=https%3A%2F%2Fbeachpleaseapp.b-cdn.net%2Fsite%2Flogo.webp&w=48&q=75",
+    "alt": "Beach, Please!"
+  },
+  "bodyBackground": "#000000",
+  "bodyColor": "#FFFFFF"
+}

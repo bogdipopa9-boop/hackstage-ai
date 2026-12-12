@@ -1,0 +1,56 @@
+{
+  "name": "Beach, Please! 2027",
+  "colorScheme": "dark",
+  "colors": {
+    "background": "#050505",
+    "surface": "#000000",
+    "text": "#FFFFFF",
+    "mutedText": "#A8A8A8",
+    "primary": "#00FF00",
+    "onPrimary": "#000000",
+    "accent": "#FF6A60",
+    "palette": [
+      "#00FF00",
+      "#FF6A60",
+      "#96FF96",
+      "#FF8C82",
+      "#E40014",
+      "#FF453A",
+      "#FFC94D",
+      "#E24CF8"
+    ]
+  },
+  "fonts": {
+    "heading": {
+      "family": "gravity",
+      "weight": 400,
+      "transform": "uppercase",
+      "letterSpacing": "0px",
+      "googleFont": "Inter"
+    },
+    "body": {
+      "family": "Geist",
+      "weight": 800,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Geist"
+    }
+  },
+  "button": {
+    "radius": "999px",
+    "paddingX": "26px",
+    "paddingY": "0px",
+    "borderWidth": "0px",
+    "shadow": "rgba(255, 255, 255, 0.5) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.18) 0px -1px 0px 0px inset, rgba(0, 255, 0, 0.55) 0px 10px 24px -12px",
+    "style": "filled"
+  },
+  "cardRadius": "20px",
+  "vibe": [],
+  "tagline": "The world’s largest hip-hop festival: 7–11 July 2027 at Nibi",
+  "confidence": {
+    "colors": "high",
+    "fonts": "high",
+    "button": "high"
+  },
+  "notes": ""
+}

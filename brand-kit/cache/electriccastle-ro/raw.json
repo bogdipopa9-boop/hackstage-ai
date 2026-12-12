@@ -1,0 +1,256 @@
+{
+  "url": "https://www.electriccastle.ro/",
+  "finalUrl": "https://electriccastle.ro/not-available",
+  "method": "playwright",
+  "ok": true,
+  "extractedAt": "2026-12-08T10:44:36.676Z",
+  "heroImages": [],
+  "backgroundColors": [
+    {
+      "hex": "#FFFFFF",
+      "weight": 0.392
+    },
+    {
+      "hex": "#000000",
+      "weight": 0.31
+    },
+    {
+      "hex": "#090909",
+      "weight": 0.174
+    },
+    {
+      "hex": "#41A52A",
+      "weight": 0.088
+    },
+    {
+      "hex": "#FF0000",
+      "weight": 0.036
+    }
+  ],
+  "textColors": [
+    {
+      "hex": "#FFFFFF",
+      "weight": 0.585
+    },
+    {
+      "hex": "#EAE4E7",
+      "weight": 0.12
+    },
+    {
+      "hex": "#111111",
+      "weight": 0.08
+    },
+    {
+      "hex": "#000000",
+      "weight": 0.072
+    },
+    {
+      "hex": "#999999",
+      "weight": 0.042
+    },
+    {
+      "hex": "#777777",
+      "weight": 0.042
+    },
+    {
+      "hex": "#F7F8F8",
+      "weight": 0.033
+    },
+    {
+      "hex": "#333333",
+      "weight": 0.026
+    }
+  ],
+  "borderColors": [
+    {
+      "hex": "#999999",
+      "weight": 1
+    }
+  ],
+  "textStyles": [
+    {
+      "selector": "h1",
+      "fontFamily": "Sofia-ExtraBold, Helvetica, Arial, sans-serif",
+      "fontWeight": "500",
+      "fontSize": "44px",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "color": "#000000"
+    },
+    {
+      "selector": "h2",
+      "fontFamily": "Sofia-ExtraBold, Helvetica, Arial, sans-serif",
+      "fontWeight": "500",
+      "fontSize": "28px",
+      "textTransform": "uppercase",
+      "letterSpacing": "normal",
+      "color": "#777777"
+    },
+    {
+      "selector": "nav a",
+      "fontFamily": "Roboto-Regular, Arial, sans-serif",
+      "fontWeight": "400",
+      "fontSize": "15px",
+      "textTransform": "uppercase",
+      "letterSpacing": "normal",
+      "color": "#FFFFFF"
+    },
+    {
+      "selector": "p",
+      "fontFamily": "Roboto-Regular, Arial, sans-serif",
+      "fontWeight": "400",
+      "fontSize": "0px",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "color": "#111111"
+    },
+    {
+      "selector": "body",
+      "fontFamily": "Roboto-Regular, Arial, sans-serif",
+      "fontWeight": "400",
+      "fontSize": "14px",
+      "textTransform": "none",
+      "letterSpacing": "normal",
+      "color": "#111111"
+    }
+  ],
+  "fontUsage": [
+    {
+      "family": "Roboto-Regular",
+      "weight": 400
+    },
+    {
+      "family": "EB-Garamond-Regular",
+      "weight": 400
+    },
+    {
+      "family": "Sofia-ExtraBold",
+      "weight": 500
+    },
+    {
+      "family": "Roboto-Bold",
+      "weight": 400
+    },
+    {
+      "family": "Franklin-Book-Compressed",
+      "weight": 400
+    }
+  ],
+  "fontFaces": [
+    {
+      "family": "Glyphicons Halflings",
+      "src": "https://electriccastle.ro/fonts/glyphicons-halflings-regular.woff2"
+    },
+    {
+      "family": "lg",
+      "weight": "400",
+      "style": "normal",
+      "src": "https://electriccastle.ro/fonts/lg.woff?n1z373"
+    },
+    {
+      "family": "FontAwesome",
+      "weight": "400",
+      "style": "normal",
+      "src": "https://electriccastle.ro/fonts/fontawesome-webfont.woff2?v=4.5.0"
+    },
+    {
+      "family": "Sofia-ExtraBold",
+      "src": "https://electriccastle.ro/fonts/SofiaSans/SofiaSansCondensed-ExtraBold.ttf"
+    },
+    {
+      "family": "Sofia-Black",
+      "src": "https://electriccastle.ro/fonts/SofiaSans/SofiaSansExtraCondensed-Black.ttf"
+    },
+    {
+      "family": "Franklin-Book-Compressed",
+      "src": "https://electriccastle.ro/fonts/ITC-Franklin/ITC-Franklin-Gothic-LT-Book-Compressed.ttf"
+    },
+    {
+      "family": "Franklin-Demi-Compressed",
+      "src": "https://electriccastle.ro/fonts/ITC-Franklin/ITC-Franklin-Gothic-LT-Demi-Compressed.ttf"
+    },
+    {
+      "family": "Franklin-Demi-Extra-Compressed",
+      "src": "https://electriccastle.ro/fonts/ITC-Franklin/ITC-Franklin-Gothic-LT-Demi-Extra-Compressed.ttf"
+    },
+    {
+      "family": "EB-Garamond-Regular",
+      "src": "https://electriccastle.ro/fonts/EB_Garamond/EBGaramond-Regular.ttf"
+    },
+    {
+      "family": "EB-Garamond-RegularItalic",
+      "src": "https://electriccastle.ro/fonts/EB_Garamond/EBGaramond-RegularItalic.ttf"
+    },
+    {
+      "family": "Roboto-Regular",
+      "src": "https://electriccastle.ro/fonts/Roboto/Roboto-Regular.ttf"
+    },
+    {
+      "family": "Roboto-Bold",
+      "src": "https://electriccastle.ro/fonts/Roboto/Roboto-Bold.ttf"
+    }
+  ],
+  "fontFiles": [
+    "https://electriccastle.ro/fonts/Roboto/Roboto-Bold.ttf",
+    "https://electriccastle.ro/fonts/Roboto/Roboto-Regular.ttf",
+    "https://electriccastle.ro/fonts/SofiaSans/SofiaSansCondensed-ExtraBold.ttf",
+    "https://electriccastle.ro/fonts/ITC-Franklin/ITC-Franklin-Gothic-LT-Demi-Compressed.ttf",
+    "https://electriccastle.ro/fonts/SofiaSans/SofiaSansExtraCondensed-Black.ttf",
+    "https://electriccastle.ro/fonts/ITC-Franklin/ITC-Franklin-Gothic-LT-Book-Compressed.ttf"
+  ],
+  "ctas": [
+    {
+      "text": "SUBSCRIBE",
+      "tag": "button",
+      "background": "#000000",
+      "color": "#FFFFFF",
+      "borderRadius": "0px",
+      "paddingX": "10px",
+      "paddingY": "6px",
+      "border": "1px solid #999999",
+      "boxShadow": "none",
+      "fontFamily": "Franklin-Book-Compressed, Arial, sans-serif",
+      "fontWeight": "400",
+      "textTransform": "uppercase",
+      "letterSpacing": "normal",
+      "width": 131,
+      "height": 40,
+      "top": 979,
+      "score": 3.26
+    },
+    {
+      "text": "MENU",
+      "tag": "button",
+      "background": "transparent",
+      "color": "#000000",
+      "borderRadius": "0px",
+      "paddingX": "0px",
+      "paddingY": "0px",
+      "border": "0px none #000000",
+      "boxShadow": "none",
+      "fontFamily": "Roboto-Regular, Arial, sans-serif",
+      "fontWeight": "400",
+      "textTransform": "uppercase",
+      "letterSpacing": "normal",
+      "width": 89,
+      "height": 60,
+      "top": 0,
+      "score": 2.27
+    }
+  ],
+  "cssVariables": {},
+  "screenshots": {
+    "desktop": "/home/user/hackstage-ai/brand-kit/cache/electriccastle-ro/screenshot-desktop.png",
+    "mobile": "/home/user/hackstage-ai/brand-kit/cache/electriccastle-ro/screenshot-mobile.png"
+  },
+  "title": "14-18 July 2027, Banffy Castle, Cluj, Romania | Electric Castle",
+  "description": "Electric Castle is a Romanian music festival that takes place every year on the Transylvanian spectacular domain of Banffy Castle, near Cluj-Napoca.",
+  "ogImage": "https://electriccastle.ro/assets/img/meta/ec13.jpg",
+  "favicon": "https://electriccastle.ro/assets/img/app-icon.jpg",
+  "logo": {
+    "src": "https://electriccastle.ro/assets/img/logo-header-10.svg",
+    "alt": "Electric Castle Logo"
+  },
+  "bodyBackground": "#090909",
+  "bodyColor": "#111111"
+}

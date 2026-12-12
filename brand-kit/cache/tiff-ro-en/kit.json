@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "name": "TIFF Transilvania International Film Festival",
+  "colorScheme": "light",
+  "colors": {
+    "background": "#FFFFFF",
+    "surface": "#EBEFF2",
+    "text": "#000000",
+    "mutedText": "#595959",
+    "primary": "#FF260F",
+    "onPrimary": "#000000",
+    "accent": "#A6190A",
+    "palette": [
+      "#FF260F",
+      "#A6190A",
+      "#FFFFFF",
+      "#000000"
+    ]
+  },
+  "fonts": {
+    "heading": {
+      "family": "Herokid",
+      "weight": 500,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Inter"
+    },
+    "body": {
+      "family": "Herokid",
+      "weight": 600,
+      "transform": "none",
+      "letterSpacing": "0px",
+      "googleFont": "Inter"
+    }
+  },
+  "button": {
+    "radius": "0px",
+    "paddingX": "24px",
+    "paddingY": "12px",
+    "borderWidth": "0px",
+    "shadow": "none",
+    "style": "filled"
+  },
+  "cardRadius": "0px",
+  "vibe": [],
+  "tagline": "Transilvania TIFF International Film Festival is the first a",
+  "confidence": {
+    "colors": "medium",
+    "fonts": "high",
+    "button": "low"
+  },
+  "notes": "No filled CTA found; primary picked from the palette.",
+  "source": {
+    "url": "https://tiff.ro/en",
+    "extractor": "playwright",
+    "normalizer": "heuristic",
+    "createdAt": "2026-12-08T10:38:16.040Z"
+  },
+  "assets": {
+    "logoUrl": "https://tiff.ro/themes/custom/tiff/images/logo-2026-part-1.svg",
+    "faviconUrl": "https://tiff.ro/themes/custom/tiff/favicon.ico",
+    "heroImages": [
+      "https://tiff.ro/sites/default/files/styles/slider_xl/public/paragraph/slider_item/2026-10/Piata_Unirii%20-%20Gala_deschidere%20-%202025.06.13%20-%20289_NIC_6415%20%C2%A9%20Nicu%20Cherciu_web.jpg?itok=2axr4Yu2",
+      "https://tiff.ro/sites/default/files/styles/slider_xl/public/paragraph/slider_item/2026-06/Gala%20de%20deschidere%20TIFF.25.jpeg?itok=mZJMdTw2",
+      "https://tiff.ro/sites/default/files/styles/news_carousel_md_xl/public/img/ct/article/2026-11/smart-7-madrid.jpg?itok=iL3QYjjO",
+      "https://tiff.ro/sites/default/files/styles/news_carousel_md_xl/public/img/ct/article/2026-11/Main%20photo_The%20Visitor.jpg?itok=9N___bwq",
+      "https://tiff.ro/sites/default/files/styles/news_carousel_md_xl/public/img/ct/article/2026-10/TIFF-flag-3840x2160.webp?itok=R62NuNTJ",
+      "https://tiff.ro/sites/default/files/styles/news_carousel_md_xl/public/img/ct/article/2026-06/image_2026-06-24_122544262.png?itok=v52WzGFJ"
+    ],
+    "fontFiles": [
+      "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_regular.woff",
+      "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_bold_narrow.woff",
+      "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_semi_bold.woff",
+      "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_semi_bold_narrow.woff",
+      "https://tiff.ro/themes/custom/tiff/libraries/fonts/font/herokid_regular_narrow.woff"
+    ],
+    "screenshotDesktop": "/home/user/hackstage-ai/brand-kit/cache/tiff-ro-en/screenshot-desktop.png",
+    "screenshotMobile": "/home/user/hackstage-ai/brand-kit/cache/tiff-ro-en/screenshot-mobile.png"
+  }
+}

@@ -5,16 +5,22 @@ import { useState, type FormEvent } from "react";
 import { api, ApiClientError, errorText } from "@/lib/client/api";
 import { EMPTY_LISTING, listingBody, validateListing, type ListingDraft, type ListingErrors } from "@/lib/client/listing";
 import type { Festival } from "@/lib/types/db";
+import { useBrandPreview, WebsitePreview } from "./BrandPreview";
 import { ListingFields } from "./ListingFields";
 import { ListingPreview } from "./ListingPreview";
 import { BTN_PRIMARY, ERROR_TEXT } from "./styles";
 
-/** /org/festivals/new (OrgCreate): POST /api/festivals, then the "Building your look" screen. */
+/**
+ * /org/festivals/new (OrgCreate): the listing form with a live "FROM YOUR WEBSITE" preview (logo +
+ * brand colour read from the typed website), POST /api/festivals, then the setup screen.
+ */
 export function CreateListing() {
   const router = useRouter();
   const [draft, setDraft] = useState<ListingDraft>(EMPTY_LISTING);
   const [errors, setErrors] = useState<ListingErrors>({});
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const brand = useBrandPreview(draft.website_url);
   const [uploading, setUploading] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +60,7 @@ export function CreateListing() {
         <div>
           <h1 className="m-0 text-[32px] font-bold sm:text-[36px]">List your festival</h1>
           <p className="mb-0 mt-2 text-[15px] text-[#9A9A9A]">
-            Attendees find you on the home list. Your website link lets us build your festival&rsquo;s own look.
+            Attendees find you on the home list. Your website link lets us take your logo and brand colour.
           </p>
         </div>
         <ListingFields
@@ -64,6 +70,8 @@ export function CreateListing() {
           logoUrl={null}
           onChange={change}
           onCoverPreview={setCoverPreview}
+          onLogoPreview={setLogoPreview}
+          onWebsiteBlur={brand.check}
           onUploading={(b) => setUploading((n) => Math.max(0, n + (b ? 1 : -1)))}
         />
         {error ? (
@@ -72,10 +80,11 @@ export function CreateListing() {
           </p>
         ) : null}
         <button type="submit" disabled={busy || uploading > 0} className={`${BTN_PRIMARY} mt-2`}>
-          {busy ? "Creating…" : uploading > 0 ? "Uploading…" : "Create and build my festival's look"}
+          {busy ? "Creating…" : uploading > 0 ? "Uploading…" : "Create my festival page"}
         </button>
       </form>
-      <div className="flex-[0_1_360px]">
+      <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-10 md:max-w-[360px]">
+        <WebsitePreview state={brand.state} name={draft.name} uploadedLogo={logoPreview} />
         <ListingPreview
           name={draft.name}
           city={draft.city}

@@ -1,7 +1,10 @@
 // Listing form (spec 05 Create listing / dashboard Listing tab): draft, validation, request body.
 
 import type { CreateFestivalInput, UpdateFestivalInput } from "@/lib/validation/festivals";
+import { normalizeWebsite } from "@/lib/validation/website";
 import { findCity, foldName } from "./cities";
+
+export { normalizeWebsite };
 
 export type ListingDraft = {
   name: string;
@@ -17,20 +20,6 @@ export type ListingDraft = {
 export type ListingErrors = Partial<Record<"name" | "website_url" | "city" | "starts_on" | "ends_on", string>>;
 
 export const EMPTY_LISTING: ListingDraft = { name: "", website_url: "", city: "", starts_on: "", ends_on: "" };
-
-/** "beach-please.ro" -> "https://beach-please.ro"; invalid -> null. */
-export function normalizeWebsite(raw: string): string | null {
-  const v = raw.trim();
-  if (!v) return null;
-  const withScheme = /^https?:\/\//i.test(v) ? v : `https://${v}`;
-  try {
-    const u = new URL(withScheme);
-    if (!u.hostname.includes(".")) return null;
-    return u.toString();
-  } catch {
-    return null;
-  }
-}
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 

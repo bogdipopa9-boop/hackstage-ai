@@ -20,7 +20,7 @@ export async function patchFestival(id: string, body: Record<string, unknown>): 
 
 /**
  * Own festival state for the setup screen and the dashboard: polls every 3 s while the theme is in
- * one of `pollWhile` (default: generating), and (re)generates the look with an optional hint.
+ * one of `pollWhile` (default: generating), and (re)fetches the logo and colour from the website (optional hint for the LLM colour fallback).
  */
 export function useOwnFestival(initial: OwnFestival, pollWhile: readonly ThemeStatus[] = ["generating"]) {
   const [festival, setFestival] = useState(initial);
@@ -56,7 +56,7 @@ export function useOwnFestival(initial: OwnFestival, pollWhile: readonly ThemeSt
         });
         setFestival((f) => ({ ...f, theme_status: res.theme_status, theme: res.theme ?? f.theme }));
       } catch (err) {
-        setGenerateError(errorText(err, "Couldn't start a new look. Try again."));
+        setGenerateError(errorText(err, "Couldn't re-fetch from your website. Try again."));
         await refresh().catch(() => null);
       }
     },

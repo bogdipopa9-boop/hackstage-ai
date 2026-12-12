@@ -1,5 +1,5 @@
 /**
- * Grey phone screen while the look is built (OrgThemeGen): the cover fades in (blurred) once the
+ * Grey phone screen while the logo and colour are fetched (OrgThemeGen): the cover fades in (blurred) once the
  * photo is "found", the rest stays skeleton until the theme is ready. Rendered at 390x844.
  */
 export function SetupSkeleton({ step, coverUrl }: { step: number; coverUrl: string | null }) {

@@ -14,6 +14,8 @@ export function ListingFields({
   onChange,
   onUploading,
   onCoverPreview,
+  onLogoPreview,
+  onWebsiteBlur,
 }: {
   draft: ListingDraft;
   errors: ListingErrors;
@@ -23,6 +25,10 @@ export function ListingFields({
   onUploading?: (busy: boolean) => void;
   /** Local preview of a newly picked cover (for the home-list preview). */
   onCoverPreview?: (url: string) => void;
+  /** Local preview of a newly picked logo (for the camera page preview). */
+  onLogoPreview?: (url: string) => void;
+  /** The website field lost focus (Create listing reads the site at once). */
+  onWebsiteBlur?: () => void;
 }) {
   const err = (k: keyof ListingErrors) =>
     errors[k] ? <span className={ERROR_TEXT}>{errors[k]}</span> : null;
@@ -47,6 +53,7 @@ export function ListingFields({
           inputMode="url"
           autoComplete="url"
           onChange={(e) => onChange({ website_url: e.target.value })}
+          onBlur={onWebsiteBlur}
           placeholder="https://beach-please.ro"
           aria-invalid={!!errors.website_url}
           className={INPUT}
@@ -94,7 +101,10 @@ export function ListingFields({
           kind="logo"
           label="Logo"
           currentUrl={logoUrl}
-          onUploaded={(logo_path) => onChange({ logo_path })}
+          onUploaded={(logo_path, url) => {
+            onChange({ logo_path });
+            onLogoPreview?.(url);
+          }}
           onBusy={onUploading}
         />
       </div>

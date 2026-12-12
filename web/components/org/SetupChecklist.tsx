@@ -1,9 +1,9 @@
 export type ChecklistItem = { title: string; detail: string };
 
-/** Ticks as the look is built (OrgThemeGen): done rows white, the current one bright, the rest dim. */
+/** Ticks while the logo and colour are fetched (OrgThemeGen): done rows white, the current one bright, the rest dim. */
 export function SetupChecklist({ items, done }: { items: ChecklistItem[]; done: number }) {
   return (
-    <ol className="m-0 flex list-none flex-col p-0" aria-label="Building your look">
+    <ol className="m-0 flex list-none flex-col p-0" aria-label="Getting your logo and colour">
       {items.map((it, i) => {
         const ok = i < done;
         const now = i === done;

@@ -7,8 +7,8 @@ export { festivalHref };
 
 function statusText(f: OwnFestival): string {
   if (f.is_published) return "Published";
-  if (f.theme_status === "generating") return "Draft · building your look";
-  if (f.theme_status === "failed") return "Draft · look needs attention";
+  if (f.theme_status === "generating") return "Draft · getting your logo and colour";
+  if (f.theme_status === "failed") return "Draft · add your logo and colour";
   return "Draft";
 }
 

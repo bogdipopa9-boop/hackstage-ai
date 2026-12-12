@@ -11,7 +11,8 @@
     "test": "vitest run",
     "seed": "node --env-file-if-exists=.env.local scripts/seed.mjs",
     "dev:phone": "sh scripts/dev-phone.sh",
-    "start:phone": "sh scripts/dev-phone.sh prod"
+    "start:phone": "sh scripts/dev-phone.sh prod",
+    "supabase:setup": "sh scripts/supabase-setup.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

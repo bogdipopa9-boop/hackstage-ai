@@ -1,0 +1,28 @@
+# CROWDCUT Supabase config. `npm run supabase:setup` pushes this to the hosted project
+# (supabase config push). Only the properties declared here are changed remotely, so this file
+# deliberately declares just the auth settings the app needs.
+project_id = "crowdcut"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+# Exact URLs auth may redirect to. Add new origins here, then run `npm run supabase:setup` again.
+additional_redirect_urls = [
+  "http://localhost:3000/auth/callback",
+  "http://localhost:3000/**",
+  "https://crowdcut.dialoger.ai/auth/callback",
+  "https://crowdcut.dialoger.ai/**",
+]
+enable_signup = true
+enable_anonymous_sign_ins = true
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+# Sign-up returns a session at once, no verification email.
+enable_confirmations = false
+
+[auth.rate_limit]
+# Anonymous sign-ins per hour per IP address (crowd demo).
+anonymous_users = 300
+sign_in_sign_ups = 60

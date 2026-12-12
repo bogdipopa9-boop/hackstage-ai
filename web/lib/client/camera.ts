@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MAX_VIDEO_SECONDS } from "@/lib/limits";
-import { canRecordCanvas, startCanvasFeed, waitForFrame, type CanvasFeed } from "./capture-canvas";
+import { canRecordCanvas, waitForFrame, type CanvasFeed, type CanvasPreview } from "./capture-canvas";
 
 // In-app camera (Global Constraint 7 + demo-size uploads): at most 1080p, 5 Mbit/s,
 // prefer video/mp4 else video/webm, auto-stop at 60 s.
@@ -58,8 +58,22 @@ export type RecordSource = {
   video: HTMLVideoElement | null;
   videoTrack: MediaStreamTrack | null;
   audioTrack: MediaStreamTrack | null;
+  /** The preview canvas while it draws the camera: recordings capture it. Null: record `videoTrack` ("raw"). */
+  canvas: CanvasPreview | null;
   /** True while the camera is switching (no good frames). */
   isSwitching: () => boolean;
+};
+
+/** What CameraPreview needs from the camera (stable identity). */
+export type CameraView = {
+  /** Ref callback for the hidden <video> the camera plays in. */
+  setVideo: (el: HTMLVideoElement | null) => void;
+  /** CameraPreview hands over its drawing canvas (null when it stops drawing), so recordings can capture it. */
+  setCanvas: (canvas: CanvasPreview | null) => void;
+  /** True while the camera is switching: draw nothing, hold the last frame. */
+  isSwitching: () => boolean;
+  /** The frames the video shows now are the front camera's (preview mirrored). */
+  isMirrored: () => boolean;
 };
 
 async function openVideoTrack(facing: Facing): Promise<MediaStreamTrack> {
@@ -77,7 +91,8 @@ async function openVideoTrack(facing: Facing): Promise<MediaStreamTrack> {
  *
  * One permission prompt, then independent tracks: the first start asks for video + audio together; the audio
  * track is kept for the whole session and a flip replaces only the video track (on iOS a second audio
- * capture mutes the first). The preview <video> plays a stream holding just the current video track.
+ * capture mutes the first). The <video> plays a stream holding just the current video track; it is not shown:
+ * CameraPreview draws it into a canvas (`view`), which is also what a recording captures.
  */
 export function useCamera(enabled: boolean) {
   const [status, setStatus] = useState<CameraStatus>("idle");
@@ -87,6 +102,7 @@ export function useCamera(enabled: boolean) {
   const audioTrackRef = useRef<MediaStreamTrack | null>(null);
   const previewRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<CanvasPreview | null>(null);
   const switchingRef = useRef(false);
   const flippingRef = useRef(false);
   const aliveRef = useRef(true);
@@ -252,18 +268,31 @@ export function useCamera(enabled: boolean) {
 
   const isSwitching = useCallback(() => switchingRef.current, []);
 
+  const setCanvas = useCallback((canvas: CanvasPreview | null) => {
+    canvasRef.current = canvas;
+  }, []);
+
+  // facingRef changes before the new camera's first frame can be drawn (frames are held while switching).
+  const mirroredNow = useCallback(() => isMirrored(facingRef.current), []);
+
+  const view = useMemo<CameraView>(
+    () => ({ setVideo, setCanvas, isSwitching, isMirrored: mirroredNow }),
+    [setVideo, setCanvas, isSwitching, mirroredNow],
+  );
+
   /** Read in event handlers only (it reads refs). */
   const source = useCallback(
     (): RecordSource => ({
       video: videoRef.current,
       videoTrack: videoTrackRef.current,
       audioTrack: audioTrackRef.current,
+      canvas: canvasRef.current,
       isSwitching,
     }),
     [isSwitching],
   );
 
-  return { status, facing, start, flip, setVideo, source };
+  return { status, facing, start, flip, view, source };
 }
 
 export type Recording = { file: File; durationS: number };
@@ -288,10 +317,13 @@ export function useRecorder(onAutoStop: () => void) {
     tick.current = null;
   };
 
-  /** Starts recording; returns how, or null if this browser can't record. */
+  /**
+   * Starts recording; returns how, or null if this browser can't record. "canvas" records the preview canvas
+   * (drawn at `getZoom()` while recording); without one, or without canvas.captureStream, the camera track.
+   */
   const start = useCallback(
     (src: RecordSource, getZoom: () => number): RecordMode | null => {
-      const feed = canRecordCanvas() && src.video ? startCanvasFeed(src.video, getZoom, src.isSwitching) : null;
+      const feed = canRecordCanvas() && src.canvas ? src.canvas.capture(getZoom) : null;
       const videoTrack = feed?.track ?? src.videoTrack;
       if (!videoTrack) return null;
       const stream = new MediaStream(src.audioTrack ? [videoTrack, src.audioTrack] : [videoTrack]);

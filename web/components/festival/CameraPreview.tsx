@@ -1,81 +1,88 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { CameraView } from "@/lib/client/camera";
+import { context2d, startCanvasPreview } from "@/lib/client/capture-canvas";
 
 /**
- * Full-bleed live camera preview. The <video> is sized in pixels to cover its box (computed from the
- * camera's real frame size) instead of relying on `object-fit: cover`: on iPhone Safari the camera layer
- * was seen fitted small in the middle of the screen (Razvan, 12 Dec). Resizing the element whenever the
- * frame size changes (first frame, rotation, camera flip) also makes Safari lay the camera layer out again.
- * Until the first frame is known it falls back to plain object-fit.
+ * Full-bleed live camera. What the fan sees is a canvas the camera is drawn into on every camera frame (cover fit,
+ * the recording's zoom; mirrored for the front camera with a CSS transform the drawing loop sets), and that same
+ * canvas is what a recording captures. Safari's own camera layer is not shown: on iPhone it painted the camera
+ * small in the middle of the screen once a recording started, although the <video> box was right (Razvan, 12 Dec).
+ *
+ * The <video> only feeds the canvas. It stays rendered at full size under the canvas with opacity 0.01: iOS stops
+ * delivering frames to a display:none video and pauses muted autoplay videos it considers invisible (no box,
+ * visibility:hidden or outside the viewport); opacity is not one of those checks, and the tiny non-zero value keeps
+ * the layer composited too. The opaque canvas covers it completely. If the canvas can't draw (no 2D context, or
+ * drawing keeps failing), the <video> is shown instead, as before.
  */
 export function CameraPreview({
-  setVideo,
+  view,
   live,
   mirrored,
-  zoom,
 }: {
-  setVideo: (el: HTMLVideoElement | null) => void;
-  /** Camera is delivering frames: fade the preview in. */
+  view: CameraView;
+  /** Camera is on: fade the preview in. */
   live: boolean;
+  /** Front camera, for the fallback <video> (the canvas mirrors itself, in step with its frames). */
   mirrored: boolean;
-  /** Same zoom as the recorded canvas (centre crop), shown with a CSS scale. */
-  zoom: number;
 }) {
-  const boxRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const [video, setVideoEl] = useState<HTMLVideoElement | null>(null);
+  const [canvas, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
+  const [failed, setFailed] = useState(false);
 
-  const measure = useCallback(() => {
-    const box = boxRef.current;
-    const v = videoRef.current;
-    if (!box || !v || !v.videoWidth || !v.videoHeight) return;
-    const bw = box.clientWidth;
-    const bh = box.clientHeight;
-    if (!bw || !bh) return;
-    const s = Math.max(bw / v.videoWidth, bh / v.videoHeight);
-    const w = Math.ceil(v.videoWidth * s);
-    const h = Math.ceil(v.videoHeight * s);
-    setSize((cur) => (cur && cur.w === w && cur.h === h ? cur : { w, h }));
-  }, []);
-
-  const attach = useCallback(
+  const attachVideo = useCallback(
     (el: HTMLVideoElement | null) => {
-      videoRef.current = el;
-      setVideo(el);
+      view.setVideo(el);
+      setVideoEl(el);
     },
-    [setVideo],
+    [view],
   );
 
-  useEffect(() => {
-    const box = boxRef.current;
-    if (!box || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => measure());
-    ro.observe(box);
-    return () => ro.disconnect();
-  }, [measure]);
+  const attachCanvas = useCallback((el: HTMLCanvasElement | null) => {
+    if (el && !context2d(el)) {
+      setFailed(true);
+      setCanvasEl(null);
+      return;
+    }
+    setCanvasEl(el);
+  }, []);
 
-  const transform = `translate(-50%, -50%)${mirrored ? " scaleX(-1)" : ""}${zoom > 1 ? ` scale(${zoom})` : ""}`;
+  useEffect(() => {
+    if (!live || !video || !canvas || failed) return;
+    const preview = startCanvasPreview(video, canvas, {
+      isFrozen: view.isSwitching,
+      isMirrored: view.isMirrored,
+      onFail: () => setFailed(true),
+    });
+    if (!preview) return;
+    view.setCanvas(preview);
+    return () => {
+      view.setCanvas(null);
+      preview.stop();
+    };
+  }, [live, video, canvas, failed, view]);
 
   return (
-    <div ref={boxRef} aria-hidden="true" className="absolute inset-0 overflow-hidden">
+    <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
       <video
-        ref={attach}
+        ref={attachVideo}
         autoPlay
         muted
         playsInline
-        onLoadedMetadata={measure}
-        onLoadedData={measure}
-        onResize={measure}
-        onPlaying={measure}
-        className="absolute left-1/2 top-1/2 max-w-none object-cover transition-opacity duration-300"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
         style={{
-          width: size ? size.w : "100%",
-          height: size ? size.h : "100%",
-          opacity: live ? 1 : 0,
-          transform,
+          opacity: failed ? (live ? 1 : 0) : 0.01,
+          transform: failed && mirrored ? "scaleX(-1)" : undefined,
         }}
       />
+      {!failed ? (
+        <canvas
+          ref={attachCanvas}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
+          style={{ opacity: live ? 1 : 0 }}
+        />
+      ) : null}
     </div>
   );
 }

@@ -61,7 +61,7 @@ export function FestivalCapture({
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [filming, setFilming] = useState<FilmingState | null>(null);
-  const { status: cameraStatus, facing, start: startCamera, flip, setVideo, source } = useCamera(!preview && !ended);
+  const { status: cameraStatus, facing, start: startCamera, flip, view, source } = useCamera(!preview && !ended);
   const { zoom, getZoom, setZoom } = useZoom();
   const processing = useMediaStore((s) => s.processing);
   const reviewHref = `/f/${festival.slug}/review`;
@@ -126,7 +126,7 @@ export function FestivalCapture({
     >
       <FestivalFonts theme={theme} />
 
-      {!preview ? <CameraPreview setVideo={setVideo} live={live} mirrored={isMirrored(facing)} zoom={zoom} /> : null}
+      {!preview ? <CameraPreview view={view} live={live} mirrored={isMirrored(facing)} /> : null}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-300 ease-out"

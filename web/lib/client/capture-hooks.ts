@@ -2,8 +2,9 @@ import { useCallback, useRef, useState, type PointerEvent } from "react";
 import { asTap, isDoubleTap, zoomDragMove, zoomDragStart, type Press, type Tap, type ZoomDrag } from "./capture-gestures";
 
 /**
- * Zoom level shared by the preview (CSS scale), the label and the canvas recorder. The recorder reads
- * `getZoom()` every frame, so the ref holds the exact value; the state (for rendering) is rounded.
+ * Zoom level shared by the label and the camera canvas (preview and recording are one canvas, drawn at
+ * `getZoom()` while recording). The canvas reads `getZoom()` every frame, so the ref holds the exact value;
+ * the state (for rendering) is rounded.
  */
 export function useZoom() {
   const [zoom, setZoomState] = useState(1);

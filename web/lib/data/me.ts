@@ -1,10 +1,11 @@
 import { ApiError } from "@/lib/api/http";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fanSettingsFrom, type FanSettings } from "@/lib/fan-settings";
 import { publicUrl, removeObjects, signedUrl } from "@/lib/storage";
-import type { Festival, Media, Profile, Submission, VideoOutput } from "@/lib/types/db";
+import type { Festival, Media, Profile, Submission, VideoJob, VideoOutput } from "@/lib/types/db";
 import type { UpdateMeInput } from "@/lib/validation/me";
 
-export type Me = {
+export type Me = FanSettings & {
   id: string;
   kind: Profile["kind"];
   display_name: string | null;
@@ -26,6 +27,7 @@ function toMe(p: Profile): Me {
     role: p.role,
     onboarded: p.onboarded_at !== null,
     kind_chosen: p.kind_chosen_at !== null,
+    ...fanSettingsFrom(p),
   };
 }
 
@@ -97,10 +99,57 @@ export type CreditedVideo = {
   duration_s: number | null;
 };
 
-/** Own clips grouped by festival, plus public videos the user is credited in. */
+/** A finished video the fan is part of (see `videosImIn`), for the profile's "You're in" list. */
+export type MyVideo = {
+  id: string;
+  festival: { id: string; slug: string; name: string };
+  kind: VideoOutput["kind"];
+  url: string;
+  thumbnail_url: string | null;
+  duration_s: number | null;
+  created_at: string;
+  /** True: on the end card (credited_ids). False: made from a job that one of the fan's clips was sent to. */
+  credited: boolean;
+};
+
+type OutputRow = Pick<VideoOutput, "id" | "job_id" | "festival_id" | "credited_ids" | "is_public" | "created_at">;
+
+/**
+ * Which videos a fan is part of. A video counts when it is public, its festival is published (so
+ * `/v/:id` opens), and either
+ *  - the fan is in its `credited_ids` (the engine's end card: kept even after the fan removed clips), or
+ *  - one of the fan's clips is in the `media_ids` of the job that made it (the clips sent to the engine).
+ * The app doesn't store the engine's `used_media_ids`, so the second case means "made from clips that
+ * include yours", not "your shot is on screen". Newest first, one entry per video.
+ */
+export function videosImIn<T extends OutputRow>(input: {
+  userId: string;
+  outputs: readonly T[];
+  jobs: readonly Pick<VideoJob, "id" | "media_ids">[];
+  myMediaIds: readonly string[];
+  publishedFestivalIds: ReadonlySet<string>;
+}): { output: T; credited: boolean }[] {
+  const mine = new Set(input.myMediaIds);
+  const jobsWithMyClips = new Set(input.jobs.filter((j) => j.media_ids.some((id) => mine.has(id))).map((j) => j.id));
+  const seen = new Set<string>();
+  const out: { output: T; credited: boolean }[] = [];
+  for (const o of [...input.outputs].sort((a, b) => b.created_at.localeCompare(a.created_at))) {
+    if (seen.has(o.id) || !o.is_public || !input.publishedFestivalIds.has(o.festival_id)) continue;
+    const credited = o.credited_ids.includes(input.userId);
+    if (!credited && !jobsWithMyClips.has(o.job_id)) continue;
+    seen.add(o.id);
+    out.push({ output: o, credited });
+  }
+  return out;
+}
+
+/**
+ * Own clips grouped by festival, the videos the user is part of (`videos`, see `videosImIn`) and, for
+ * the bell and /me/notifications, the subset they are credited in (`credited_videos`).
+ */
 export async function listMySubmissions(
   userId: string,
-): Promise<{ festivals: MySubmissionGroup[]; credited_videos: CreditedVideo[] }> {
+): Promise<{ festivals: MySubmissionGroup[]; credited_videos: CreditedVideo[]; videos: MyVideo[] }> {
   const db = createAdminClient();
   const [subs, media, outs] = await Promise.all([
     db.from("submissions").select("*").eq("contributor_id", userId).order("created_at", { ascending: false }),
@@ -123,15 +172,32 @@ export async function listMySubmissions(
 
   const submissions = (subs.data ?? []) as Submission[];
   const mediaRows = (media.data ?? []) as Media[];
-  const outputs = (outs.data ?? []) as VideoOutput[];
+  const creditedOutputs = (outs.data ?? []) as VideoOutput[];
 
-  const festivalIds = [...new Set(submissions.map((s) => s.festival_id))];
+  // Videos made from the user's clips: finished jobs at the festivals they sent to, matched in code
+  // (a few jobs per festival; filtering media_ids by hundreds of ids in the URL would be the bigger cost).
+  const sentFestivalIds = [...new Set(submissions.map((s) => s.festival_id))];
+  const jRes = sentFestivalIds.length && mediaRows.length
+    ? await db.from("video_jobs").select("id, media_ids").in("festival_id", sentFestivalIds).eq("status", "done")
+    : { data: [], error: null };
+  if (jRes.error) throw jRes.error;
+  const jobs = (jRes.data ?? []) as Pick<VideoJob, "id" | "media_ids">[];
+  const myMediaIds = mediaRows.map((m) => m.id);
+  const myIds = new Set(myMediaIds);
+  const jobIds = jobs.filter((j) => j.media_ids.some((id) => myIds.has(id))).map((j) => j.id);
+  const oRes = jobIds.length
+    ? await db.from("video_outputs").select("*").in("job_id", jobIds).eq("is_public", true)
+    : { data: [], error: null };
+  if (oRes.error) throw oRes.error;
+  const outputs = [...creditedOutputs, ...((oRes.data ?? []) as VideoOutput[])];
+
+  const festivalIds = [...new Set([...sentFestivalIds, ...outputs.map((o) => o.festival_id)])];
   const fRes = festivalIds.length
-    ? await db.from("festivals").select("id, slug, name, cover_path").in("id", festivalIds)
+    ? await db.from("festivals").select("id, slug, name, cover_path, is_published").in("id", festivalIds)
     : { data: [], error: null };
   if (fRes.error) throw fRes.error;
   const festivals = new Map(
-    ((fRes.data ?? []) as Pick<Festival, "id" | "slug" | "name" | "cover_path">[]).map((f) => [f.id, f]),
+    ((fRes.data ?? []) as Pick<Festival, "id" | "slug" | "name" | "cover_path" | "is_published">[]).map((f) => [f.id, f]),
   );
 
   const clips = new Map<string, MyClip[]>();
@@ -168,17 +234,34 @@ export async function listMySubmissions(
     groups.set(f.id, g);
   }
 
-  const credited_videos = await Promise.all(
-    outputs.map(async (o) => ({
-      id: o.id,
-      festival_id: o.festival_id,
-      kind: o.kind,
-      url: await signedUrl("outputs", o.storage_path, 3600),
-      thumbnail_url: o.thumbnail_path ? await signedUrl("outputs", o.thumbnail_path, 3600) : null,
-      duration_s: o.duration_s,
-    })),
+  const published = new Set([...festivals.values()].filter((f) => f.is_published).map((f) => f.id));
+  const picked = videosImIn({ userId, outputs, jobs, myMediaIds, publishedFestivalIds: published });
+  const videos: MyVideo[] = await Promise.all(
+    picked.map(async ({ output: o, credited }) => {
+      const f = festivals.get(o.festival_id)!; // published ⊂ festivals
+      return {
+        id: o.id,
+        festival: { id: f.id, slug: f.slug, name: f.name },
+        kind: o.kind,
+        url: await signedUrl("outputs", o.storage_path, 3600),
+        thumbnail_url: o.thumbnail_path ? await signedUrl("outputs", o.thumbnail_path, 3600) : null,
+        duration_s: o.duration_s === null ? null : Number(o.duration_s),
+        created_at: o.created_at,
+        credited,
+      };
+    }),
   );
-  return { festivals: [...groups.values()], credited_videos };
+  const credited_videos: CreditedVideo[] = videos
+    .filter((v) => v.credited)
+    .map((v) => ({
+      id: v.id,
+      festival_id: v.festival.id,
+      kind: v.kind,
+      url: v.url,
+      thumbnail_url: v.thumbnail_url,
+      duration_s: v.duration_s,
+    }));
+  return { festivals: [...groups.values()], credited_videos, videos };
 }
 
 /** Removes all own media (storage objects, rows) and the now-empty submissions. Rendered videos live in `outputs` and are untouched. */

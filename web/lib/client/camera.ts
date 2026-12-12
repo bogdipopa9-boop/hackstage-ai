@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MAX_VIDEO_SECONDS } from "@/lib/limits";
+import { canRecordCanvas, startCanvasFeed, waitForFrame, type CanvasFeed } from "./capture-canvas";
 
 // In-app camera (Global Constraint 7 + demo-size uploads): at most 1080p, 5 Mbit/s,
-// prefer video/mp4 else video/webm, recording while the button is held, auto-stop at 60 s.
+// prefer video/mp4 else video/webm, auto-stop at 60 s.
 
 export type CameraStatus = "idle" | "requesting" | "ready" | "denied" | "unavailable";
 
@@ -40,6 +41,11 @@ function cameraSupported(): boolean {
   );
 }
 
+const isDenied = (err: unknown) => {
+  const name = (err as DOMException)?.name;
+  return name === "NotAllowedError" || name === "SecurityError";
+};
+
 export type Facing = "user" | "environment";
 
 /** Front camera previews mirrored, like a selfie (the recorded file itself is never mirrored). */
@@ -47,74 +53,168 @@ export const isMirrored = (facing: Facing) => facing === "user";
 
 export const otherFacing = (facing: Facing): Facing => (facing === "user" ? "environment" : "user");
 
+/** What the recorder reads from the live camera. */
+export type RecordSource = {
+  video: HTMLVideoElement | null;
+  videoTrack: MediaStreamTrack | null;
+  audioTrack: MediaStreamTrack | null;
+  /** True while the camera is switching (no good frames). */
+  isSwitching: () => boolean;
+};
+
+async function openVideoTrack(facing: Facing): Promise<MediaStreamTrack> {
+  const stream = await navigator.mediaDevices.getUserMedia({ video: CAMERA_CONSTRAINTS(facing).video });
+  const track = stream.getVideoTracks()[0];
+  if (!track) throw new DOMException("No video track", "NotReadableError");
+  return track;
+}
+
 /**
- * Live camera stream. Starts on its own only if permission was already granted (no prompt on load);
- * otherwise `start()` is called on user intent (first press of the hold button or the flip button).
+ * Live camera. Starts as soon as the screen opens, which shows the browser's permission prompt on a first
+ * visit (Razvan, 12 Dec: don't wait for a button). `start()` is also called on user intent (hold button,
+ * double tap, flip) so a dismissed prompt can be asked again.
  * Starts on the back camera (filming the stage); `flip()` switches to the other one.
+ *
+ * One permission prompt, then independent tracks: the first start asks for video + audio together; the audio
+ * track is kept for the whole session and a flip replaces only the video track (on iOS a second audio
+ * capture mutes the first). The preview <video> plays a stream holding just the current video track.
  */
 export function useCamera(enabled: boolean) {
   const [status, setStatus] = useState<CameraStatus>("idle");
   const [facing, setFacing] = useState<Facing>("environment");
   const facingRef = useRef<Facing>("environment");
-  const streamRef = useRef<MediaStream | null>(null);
+  const videoTrackRef = useRef<MediaStreamTrack | null>(null);
+  const audioTrackRef = useRef<MediaStreamTrack | null>(null);
+  const previewRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const startingRef = useRef<Promise<MediaStream | null> | null>(null);
+  const switchingRef = useRef(false);
+  const flippingRef = useRef(false);
+  const aliveRef = useRef(true);
+  /** Opening and switching run one after another, never interleaved. */
+  const queueRef = useRef<Promise<unknown>>(Promise.resolve());
+
+  const serial = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
+    const run = queueRef.current.then(task, task);
+    queueRef.current = run.catch(() => {});
+    return run;
+  }, []);
 
   const attach = useCallback(() => {
     const v = videoRef.current;
-    if (v && streamRef.current && v.srcObject !== streamRef.current) {
-      v.srcObject = streamRef.current;
-      void v.play().catch(() => {});
+    if (v && v.srcObject !== previewRef.current) {
+      v.srcObject = previewRef.current;
+      if (previewRef.current) void v.play().catch(() => {});
     }
   }, []);
 
-  const open = useCallback(async (): Promise<MediaStream | null> => {
+  const showTrack = useCallback(
+    (track: MediaStreamTrack | null) => {
+      videoTrackRef.current = track;
+      previewRef.current = track ? new MediaStream([track]) : null;
+      attach();
+    },
+    [attach],
+  );
+
+  const open = useCallback(async (): Promise<boolean> => {
     if (!cameraSupported()) {
       setStatus("unavailable");
-      return null;
+      return false;
     }
     setStatus("requesting");
-    const constraints = CAMERA_CONSTRAINTS(facingRef.current);
+    const { video } = CAMERA_CONSTRAINTS(facingRef.current);
+    // Audio only if we don't hold a track already: it is never asked for twice.
+    const audio = !audioTrackRef.current;
     try {
       let stream: MediaStream;
       try {
-        stream = await navigator.mediaDevices.getUserMedia(constraints);
+        stream = await navigator.mediaDevices.getUserMedia({ video, audio });
       } catch (err) {
-        const name = (err as DOMException)?.name;
-        if (name === "NotAllowedError" || name === "SecurityError") throw err;
+        if (isDenied(err) || !audio) throw err;
         // No microphone or constraints not satisfiable: try video only.
-        stream = await navigator.mediaDevices.getUserMedia({ video: constraints.video });
+        stream = await navigator.mediaDevices.getUserMedia({ video });
       }
-      streamRef.current = stream;
+      if (!aliveRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return false;
+      }
+      audioTrackRef.current ??= stream.getAudioTracks()[0] ?? null;
+      showTrack(stream.getVideoTracks()[0] ?? null);
       setStatus("ready");
-      attach();
-      return stream;
+      await waitForFrame(videoRef.current);
+      return true;
     } catch (err) {
-      const name = (err as DOMException)?.name;
-      setStatus(name === "NotAllowedError" || name === "SecurityError" ? "denied" : "unavailable");
-      return null;
+      setStatus(isDenied(err) ? "denied" : "unavailable");
+      return false;
     }
-  }, [attach]);
+  }, [showTrack]);
 
-  const start = useCallback((): Promise<MediaStream | null> => {
-    if (streamRef.current) return Promise.resolve(streamRef.current);
-    // One request at a time (a press during the permission prompt reuses it).
-    startingRef.current ??= open().finally(() => {
-      startingRef.current = null;
-    });
-    return startingRef.current;
-  }, [open]);
+  /** Resolves true once the camera shows frames (asking for permission if needed). */
+  const start = useCallback(
+    (): Promise<boolean> => serial(async () => (videoTrackRef.current?.readyState === "live" ? true : open())),
+    [serial, open],
+  );
 
-  /** Switches front/back. Stops the old stream first: many phones can't open both cameras at once. */
+  /**
+   * Switches front/back. Stops only the old video track first (many phones can't open both cameras at once),
+   * keeps the audio track. Safe while recording through the canvas: the clip holds the last frame meanwhile.
+   * Taps while a switch is running are ignored.
+   */
   const flip = useCallback(async (): Promise<void> => {
-    if (startingRef.current) await startingRef.current;
-    const next = otherFacing(facingRef.current);
-    facingRef.current = next;
-    setFacing(next);
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-    await start();
-  }, [start]);
+    if (flippingRef.current) return;
+    flippingRef.current = true;
+    try {
+      await serial(async () => {
+        const next = otherFacing(facingRef.current);
+        const old = videoTrackRef.current;
+        if (!old) {
+          // Camera not on yet: open it on the other side.
+          facingRef.current = next;
+          setFacing(next);
+          await open();
+          return;
+        }
+        switchingRef.current = true;
+        old.stop();
+        try {
+          const track = await openVideoTrack(next);
+          if (!aliveRef.current) {
+            track.stop();
+            return;
+          }
+          facingRef.current = next;
+          showTrack(track);
+          setFacing(next);
+          await waitForFrame(videoRef.current);
+        } catch {
+          // The other camera failed: go back to the one we had.
+          try {
+            showTrack(await openVideoTrack(facingRef.current));
+            await waitForFrame(videoRef.current);
+          } catch {
+            showTrack(null);
+            setStatus("unavailable");
+          }
+        } finally {
+          switchingRef.current = false;
+        }
+      });
+    } finally {
+      flippingRef.current = false;
+    }
+  }, [serial, open, showTrack]);
+
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+      videoTrackRef.current?.stop();
+      audioTrackRef.current?.stop();
+      videoTrackRef.current = null;
+      audioTrackRef.current = null;
+      previewRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     if (!enabled) return;
@@ -125,27 +225,22 @@ export function useCamera(enabled: boolean) {
         if (!cancelled) setStatus("unavailable");
         return;
       }
+      // Ask as soon as the screen opens (the fan came here to film), unless the answer is already no.
+      let denied = false;
       try {
         const p = await navigator.permissions?.query({ name: "camera" as PermissionName });
-        if (cancelled || !p) return;
-        if (p.state === "granted") void start();
-        else if (p.state === "denied") setStatus("denied");
+        denied = p?.state === "denied";
       } catch {
-        // Permissions API without "camera" (Firefox, older Safari): wait for user intent.
+        // Permissions API without "camera" (Firefox, older Safari): just ask.
       }
+      if (cancelled) return;
+      if (denied) setStatus("denied");
+      else void start();
     })();
     return () => {
       cancelled = true;
     };
   }, [enabled, start]);
-
-  useEffect(
-    () => () => {
-      streamRef.current?.getTracks().forEach((t) => t.stop());
-      streamRef.current = null;
-    },
-    [],
-  );
 
   const setVideo = useCallback(
     (el: HTMLVideoElement | null) => {
@@ -155,14 +250,31 @@ export function useCamera(enabled: boolean) {
     [attach],
   );
 
-  return { status, facing, start, flip, setVideo };
+  const isSwitching = useCallback(() => switchingRef.current, []);
+
+  /** Read in event handlers only (it reads refs). */
+  const source = useCallback(
+    (): RecordSource => ({
+      video: videoRef.current,
+      videoTrack: videoTrackRef.current,
+      audioTrack: audioTrackRef.current,
+      isSwitching,
+    }),
+    [isSwitching],
+  );
+
+  return { status, facing, start, flip, setVideo, source };
 }
 
 export type Recording = { file: File; durationS: number };
 
-/** MediaRecorder wrapper: start(stream) then stop() resolves with the clip. */
+/** "canvas": recorded through a canvas (flip and zoom work while filming). "raw": the camera track itself. */
+export type RecordMode = "canvas" | "raw";
+
+/** MediaRecorder wrapper: start(source) then stop() resolves with the clip. */
 export function useRecorder(onAutoStop: () => void) {
   const recRef = useRef<MediaRecorder | null>(null);
+  const feedRef = useRef<CanvasFeed | null>(null);
   const chunks = useRef<Blob[]>([]);
   const startedAt = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -176,37 +288,51 @@ export function useRecorder(onAutoStop: () => void) {
     tick.current = null;
   };
 
+  /** Starts recording; returns how, or null if this browser can't record. */
   const start = useCallback(
-    (stream: MediaStream): boolean => {
+    (src: RecordSource, getZoom: () => number): RecordMode | null => {
+      const feed = canRecordCanvas() && src.video ? startCanvasFeed(src.video, getZoom, src.isSwitching) : null;
+      const videoTrack = feed?.track ?? src.videoTrack;
+      if (!videoTrack) return null;
+      const stream = new MediaStream(src.audioTrack ? [videoTrack, src.audioTrack] : [videoTrack]);
       const mimeType = pickRecorderMime((m) => MediaRecorder.isTypeSupported(m));
       let rec: MediaRecorder;
       try {
         rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: VIDEO_BITS_PER_SECOND });
+        chunks.current = [];
+        rec.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
+        rec.start(1000);
       } catch {
-        return false;
+        feed?.stop();
+        return null;
       }
-      chunks.current = [];
-      rec.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
-      rec.start(1000);
       recRef.current = rec;
+      feedRef.current = feed;
       startedAt.current = performance.now();
       setElapsed(0);
       tick.current = setInterval(() => setElapsed((performance.now() - startedAt.current) / 1000), 250);
       // A little under the limit, so the file never measures over 60 s.
       timer.current = setTimeout(onAutoStop, (MAX_VIDEO_SECONDS - 0.2) * 1000);
-      return true;
+      return feed ? "canvas" : "raw";
     },
     [onAutoStop],
   );
 
   const stop = useCallback((): Promise<Recording | null> => {
     const rec = recRef.current;
+    const feed = feedRef.current;
     clearTimers();
     recRef.current = null;
-    if (!rec || rec.state === "inactive") return Promise.resolve(null);
+    feedRef.current = null;
+    if (!rec || rec.state === "inactive") {
+      feed?.stop();
+      return Promise.resolve(null);
+    }
     const durationS = Math.min(MAX_VIDEO_SECONDS, (performance.now() - startedAt.current) / 1000);
     return new Promise((resolve) => {
       rec.onstop = () => {
+        // The canvas track ends only now, so the recorder gets every frame.
+        feed?.stop();
         const type = (rec.mimeType || "video/webm").split(";")[0];
         const ext = type === "video/mp4" ? "mp4" : "webm";
         const blob = new Blob(chunks.current, { type });
@@ -221,6 +347,9 @@ export function useRecorder(onAutoStop: () => void) {
     () => () => {
       clearTimers();
       if (recRef.current && recRef.current.state !== "inactive") recRef.current.stop();
+      feedRef.current?.stop();
+      recRef.current = null;
+      feedRef.current = null;
     },
     [],
   );

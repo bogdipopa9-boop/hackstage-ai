@@ -1,3 +1,4 @@
+import { isDemoMode } from "@/lib/demo/festivals";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publicUrl, signedUrl } from "@/lib/storage";
 import type { Media, MediaStatus, MediaType, Profile } from "@/lib/types/db";
@@ -30,6 +31,7 @@ export async function listFestivalMedia(
   festivalId: string,
   filters: MediaFilters = {},
 ): Promise<{ items: FestivalMediaItem[]; next_cursor: string | null }> {
+  if (isDemoMode()) return { items: [], next_cursor: null }; // demo festivals have no clips
   const limit = filters.limit ?? MEDIA_PAGE_SIZE;
   const db = createAdminClient();
   let q = db.from("media").select("*").eq("festival_id", festivalId);

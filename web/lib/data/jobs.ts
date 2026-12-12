@@ -1,4 +1,5 @@
 import { ApiError } from "@/lib/api/http";
+import { isDemoMode } from "@/lib/demo/festivals";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Festival, Media, VideoJob } from "@/lib/types/db";
 import type { CreateVideoJobInput } from "@/lib/validation/jobs";
@@ -61,6 +62,7 @@ export async function createJob(festival: Festival, input: CreateVideoJobInput):
 }
 
 export async function getJobRow(jobId: string): Promise<VideoJob | null> {
+  if (isDemoMode()) return null; // demo festivals have no jobs
   const { data, error } = await createAdminClient().from("video_jobs").select("*").eq("id", jobId).maybeSingle();
   if (error) throw error;
   return (data as VideoJob | null) ?? null;
@@ -72,6 +74,7 @@ export async function getJob(jobId: string): Promise<JobWithOutputs | null> {
 }
 
 export async function listJobs(festivalId: string): Promise<JobWithOutputs[]> {
+  if (isDemoMode()) return [];
   const { data, error } = await createAdminClient()
     .from("video_jobs")
     .select("*")

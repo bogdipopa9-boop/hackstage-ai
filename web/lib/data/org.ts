@@ -1,24 +1,31 @@
 import { cache } from "react";
-import { isSupabaseConfigured } from "@/lib/env";
 import { isUuid } from "@/lib/api/paths";
+import { isDemoMode } from "@/lib/demo/festivals";
+import { DEMO_ORG_USER_ID, demoOrgMe, readDemoEmail } from "@/lib/demo/org-session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { publicUrl } from "@/lib/storage";
 import type { Festival, Media } from "@/lib/types/db";
-import { summarizeMedia, type MediaStats } from "@/lib/client/media-filter";
-import type { OwnFestival } from "./festivals";
+import { EMPTY_STATS, summarizeMedia, type MediaStats } from "@/lib/client/media-filter";
+import { listOwnFestivals, type OwnFestival } from "./festivals";
 import { getMe, type Me } from "./me";
 import { todayISO } from "./dates";
 
 export type OrgSession =
-  | { state: "unconfigured" }
   | { state: "signed_out" }
   | { state: "attendee" }
   | { state: "ok"; userId: string; email: string | null; me: Me };
 
-/** Who is looking at /org/* (read once per request; layouts and pages share it). */
+/**
+ * Who is looking at /org/* (read once per request; layouts and pages share it). Demo mode (no
+ * Supabase): the cc_demo_org cookie from POST /api/demo/login is the session.
+ */
 export const getOrgSession = cache(async (): Promise<OrgSession> => {
-  if (!isSupabaseConfigured()) return { state: "unconfigured" };
+  if (isDemoMode()) {
+    const email = await readDemoEmail();
+    if (!email) return { state: "signed_out" };
+    return { state: "ok", userId: DEMO_ORG_USER_ID, email, me: demoOrgMe(email) };
+  }
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) return { state: "signed_out" };
@@ -34,6 +41,7 @@ export const getOrgSession = cache(async (): Promise<OrgSession> => {
 
 /** The caller's festival (published or not), or null if missing / not theirs. */
 export async function getOwnFestival(userId: string, festivalId: string): Promise<OwnFestival | null> {
+  if (isDemoMode()) return (await listOwnFestivals(userId)).find((f) => f.id === festivalId) ?? null;
   if (!isUuid(festivalId)) return null;
   const { data, error } = await createAdminClient()
     .from("festivals")
@@ -53,6 +61,7 @@ export async function getOwnFestival(userId: string, festivalId: string): Promis
 
 /** Media inbox header counts (spec 05: total clips, contributors, new today, chip counts). Caller verified ownership. */
 export async function getMediaStats(festivalId: string): Promise<MediaStats> {
+  if (isDemoMode()) return EMPTY_STATS;
   const { data, error } = await createAdminClient()
     .from("media")
     .select("type, status, contributor_id, created_at")

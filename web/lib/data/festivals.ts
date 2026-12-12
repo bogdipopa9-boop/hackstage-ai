@@ -1,6 +1,8 @@
 import { ApiError } from "@/lib/api/http";
 import { parseArtists, type Artist } from "@/lib/artists";
 import { isUuid } from "@/lib/api/paths";
+import { demoOwnFestivals, isDemoMode } from "@/lib/demo/festivals";
+import { DEMO_ORG_USER_ID } from "@/lib/demo/org-session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publicUrl } from "@/lib/storage";
 import { uniqueSlug } from "@/lib/slug";
@@ -88,6 +90,8 @@ export async function getPublicFestival(idOrSlug: string): Promise<PublicFestiva
 export type OwnFestival = Festival & { cover_url: string | null; logo_url: string | null };
 
 export async function listOwnFestivals(userId: string): Promise<OwnFestival[]> {
+  // Demo mode: the demo organizer owns the built-in festivals.
+  if (isDemoMode()) return userId === DEMO_ORG_USER_ID ? demoOwnFestivals(userId) : [];
   const { data, error } = await createAdminClient()
     .from("festivals")
     .select("*")

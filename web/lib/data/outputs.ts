@@ -1,3 +1,4 @@
+import { isDemoMode } from "@/lib/demo/festivals";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publicUrl, signedUrl } from "@/lib/storage";
 import type { Festival, OutputKind, Profile, VideoOutput } from "@/lib/types/db";
@@ -76,6 +77,7 @@ async function toItems(rows: VideoOutput[]): Promise<OutputItem[]> {
 
 /** Owner view. Caller must have verified ownership. */
 export async function listFestivalOutputs(festivalId: string): Promise<OutputItem[]> {
+  if (isDemoMode()) return []; // demo festivals have no videos
   const { data, error } = await createAdminClient()
     .from("video_outputs")
     .select("*")
@@ -88,7 +90,7 @@ export async function listFestivalOutputs(festivalId: string): Promise<OutputIte
 /** Outputs of the given jobs, grouped by job id. */
 export async function listOutputsForJobs(jobIds: string[]): Promise<Map<string, OutputItem[]>> {
   const out = new Map<string, OutputItem[]>();
-  if (jobIds.length === 0) return out;
+  if (jobIds.length === 0 || isDemoMode()) return out;
   const { data, error } = await createAdminClient()
     .from("video_outputs")
     .select("*")
@@ -102,6 +104,7 @@ export async function listOutputsForJobs(jobIds: string[]): Promise<Map<string, 
 }
 
 export async function getOutputRow(outputId: string): Promise<VideoOutput | null> {
+  if (isDemoMode()) return null;
   const { data, error } = await createAdminClient()
     .from("video_outputs")
     .select("*")

@@ -18,7 +18,7 @@ export function FestivalBlock({
   festival: FestivalListItem;
   expanded?: boolean;
   distanceKm?: number | null;
-  /** Home deck card (StackedFestivals): fills its slot (the deck sets the height), large type, arrow always, festival logo top-right. */
+  /** Home deck card (StackedFestivals): fills its slot (height from --card-h), large type, arrow always. */
   card?: boolean;
 }) {
   if (card) expanded = true;
@@ -28,7 +28,7 @@ export function FestivalBlock({
       transitionTypes={[NAV_OPEN]}
       className="tile-press relative block overflow-hidden border border-[#2A2A2A] bg-[#111111] transition-[border-color] duration-200 hover:border-[#4A4A4A]"
       style={{
-        height: card ? "100%" : expanded ? 360 : 180,
+        height: card ? "var(--card-h)" : expanded ? 360 : 180,
         borderRadius: card ? 28 : expanded ? 20 : 18,
       }}
     >
@@ -59,23 +59,6 @@ export function FestivalBlock({
           <span className="h-1.5 w-1.5 rounded-full bg-white" />
           Closest to you · {formatDistance(distanceKm)}
         </div>
-      ) : null}
-      {card && festival.brand_logo_url ? (
-        <img
-          src={festival.brand_logo_url}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className="pointer-events-none absolute right-3.5 top-3.5 object-contain object-right-top"
-          style={{
-            height: 104,
-            maxWidth: "38%",
-            filter: "drop-shadow(0 2px 10px rgba(0,0,0,0.55))",
-          }}
-          onError={(e) => {
-            e.currentTarget.style.display = "none";
-          }}
-        />
       ) : null}
       <div
         className="absolute flex items-end justify-end gap-3"

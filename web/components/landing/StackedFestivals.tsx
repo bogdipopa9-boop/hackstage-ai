@@ -2,33 +2,24 @@
 
 import { useEffect, useRef } from "react";
 import type { FestivalListItem } from "@/lib/data/festivals";
-import { FestivalBlock } from "./FestivalBlock";
+import { DECK_CARD_H, DeckCard } from "./DeckCard";
 
 /** Bottom of the sticky home header (LandingList): --top + 40 px row + 14 px padding. */
 const STACK_TOP = "calc(var(--top) + 54px)";
-/** Full card height on the deck. */
-const CARD_H = "min(64svh, 520px)";
 /** How much of each card stays visible above the one stacked on it. */
 const PEEK = 12;
-/** Space between waiting cards. */
+/** Space between cards that are not on the deck yet (gap-4). */
 const GAP = 16;
-/** Shrink and darkening per card stacked on top (scroll-linked). */
-const SCALE_STEP = 0.05;
-const DIM_STEP = 0.32;
-/** Covered cards stop shrinking after this many cards on top of them. */
-const MAX_DEPTH = 4;
-
-const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+/** Page padding under the deck (LandingList pb-10). */
+const PAGE_PAD = 40;
+/** Darkening per card on top. */
+const DIM_STEP = 0.35;
 
 /**
- * Home deck, like a deck of cards: every card is full size. The first one sits under the header and does
- * not move; the others wait below it and scrolling slides the next one up onto the deck until only a PEEK of
- * the card under it shows. Covered cards shrink a little and darken. Scrolling back takes the cards off the
- * deck the same way.
- *
- * The page scrolls normally: the deck is a sticky stage inside a box that is one card's travel taller per
- * card, and every card's place comes from how far that box has scrolled. The first paint (server, no JS yet)
- * is the not-scrolled layout in CSS.
+ * Home deck, like a deck of cards. Every card is sticky, one PEEK lower than the last: the first one sits
+ * under the header and does not move, each next card scrolls up over it and stops with a PEEK of the card
+ * under it showing. The browser does the stacking (CSS sticky), so it moves exactly with the finger; the
+ * only script darkens covered cards, which can trail the scroll by a frame without anyone seeing it.
  */
 export function StackedFestivals({
   festivals,
@@ -39,48 +30,26 @@ export function StackedFestivals({
   closestId: string | null;
   distanceKm: number | null;
 }) {
-  const box = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  const sizer = useRef<HTMLDivElement>(null);
   const slots = useRef<(HTMLDivElement | null)[]>([]);
-  const faces = useRef<(HTMLDivElement | null)[]>([]);
   const shades = useRef<(HTMLDivElement | null)[]>([]);
   const n = festivals.length;
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame = 0;
     const update = () => {
       frame = 0;
-      if (!box.current || !stage.current || !sizer.current) return;
-      const cardH = sizer.current.offsetHeight;
-      // Scroll distance that brings one card from its place below the deck onto the deck.
-      const travel = cardH + GAP - PEEK;
-      const scrolled = Math.max(0, stage.current.getBoundingClientRect().top - box.current.getBoundingClientRect().top);
-
-      // t[i]: how far card i has come onto the deck (the first card is there from the start).
-      const t = Array.from({ length: n }, (_, i) => (i === 0 ? 1 : clamp01((scrolled - (i - 1) * travel) / travel)));
-      let prevY = 0;
-      for (let i = 0; i < n; i++) {
-        let y: number;
-        if (i === 0) y = 0;
-        // On its way: from just below the deck (PEEK * (i - 1) + cardH + GAP) up to its stop (PEEK * i).
-        else if (t[i] > 0) y = PEEK * (i - 1) + cardH + GAP - t[i] * travel;
-        // Waiting: queued under the card before it.
-        else y = prevY + cardH + GAP;
-        prevY = y;
-        const slot = slots.current[i];
-        if (slot) slot.style.transform = `translate3d(0, ${y}px, 0)`;
-      }
-      // depth: how many cards (fractions while one slides in) lie on top of card i.
+      const rects = slots.current.slice(0, n).map((el) => el?.getBoundingClientRect() ?? null);
+      // How far each card has slid over the one before it (0..1).
+      const cover = rects.map((r, i) => {
+        const next = rects[i + 1];
+        if (!r || !next || r.height <= PEEK) return 0;
+        return Math.min(1, Math.max(0, (r.bottom - next.top) / (r.height - PEEK)));
+      });
       let depth = 0;
       for (let i = n - 1; i >= 0; i--) {
-        const d = Math.min(MAX_DEPTH, depth);
-        const face = faces.current[i];
+        depth = cover[i] > 0 ? depth + cover[i] : 0;
         const shade = shades.current[i];
-        if (face) face.style.transform = reduce || d === 0 ? "" : `scale(${1 - SCALE_STEP * d})`;
-        if (shade) shade.style.opacity = String(Math.min(0.75, DIM_STEP * d));
-        depth += i > 0 ? t[i] : 0;
+        if (shade) shade.style.opacity = String(Math.min(0.7, DIM_STEP * depth));
       }
     };
     const onScroll = () => {
@@ -96,55 +65,41 @@ export function StackedFestivals({
     };
   }, [festivals, n]);
 
-  // The page keeps 40 px of padding under the deck (LandingList pb-10): the stage leaves room for it, so it is
-  // still pinned under the header at the very bottom of the page.
-  const stageH = `calc(100svh - ${STACK_TOP} - 40px)`;
   return (
-    <div
-      ref={box}
-      className="relative"
-      // One card's travel of extra scroll per card after the first.
-      style={{ height: n > 1 ? `calc(${stageH} + ${n - 1} * (${CARD_H} + ${GAP - PEEK}px))` : CARD_H }}
-    >
-      <div
-        ref={stage}
-        className="sticky"
-        style={{ top: STACK_TOP, height: n > 1 ? stageH : CARD_H, overflow: "clip", overflowClipMargin: 4 }}
-      >
-        <div ref={sizer} aria-hidden="true" className="pointer-events-none invisible absolute w-0" style={{ height: CARD_H }} />
-        {festivals.map((f, i) => (
+    // Inline-size container: the cards size their 16:9 banner from the deck width (cqw).
+    <div className="flex flex-col" style={{ gap: GAP, containerType: "inline-size" }}>
+      {festivals.map((f, i) => (
+        <div
+          key={f.id}
+          ref={(el) => {
+            slots.current[i] = el;
+          }}
+          className="sticky rounded-[24px]"
+          style={{
+            top: `calc(${STACK_TOP} + ${i * PEEK}px)`,
+            zIndex: i + 1,
+            boxShadow: i > 0 ? "0 -6px 18px rgba(0,0,0,0.55)" : undefined,
+          }}
+        >
+          <DeckCard festival={f} distanceKm={f.id === closestId ? distanceKm : null} />
           <div
-            key={f.id}
             ref={(el) => {
-              slots.current[i] = el;
+              shades.current[i] = el;
             }}
-            className="absolute inset-x-0 top-0 will-change-transform"
-            // Not scrolled yet: the cards one under the other.
-            style={{
-              zIndex: i + 1,
-              height: CARD_H,
-              transform: i === 0 ? undefined : `translateY(calc(${i} * (${CARD_H} + ${GAP}px)))`,
-            }}
-          >
-            <div
-              ref={(el) => {
-                faces.current[i] = el;
-              }}
-              className="relative h-full origin-top will-change-transform"
-            >
-              <FestivalBlock festival={f} card distanceKm={f.id === closestId ? distanceKm : null} />
-              <div
-                ref={(el) => {
-                  shades.current[i] = el;
-                }}
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-black opacity-0"
-                style={{ borderRadius: 28 }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-[24px] bg-black opacity-0"
+          />
+        </div>
+      ))}
+      {/* Room under the last card so it can reach its stop with the whole deck still on screen (lvh: also with the browser bars hidden). */}
+      {n > 1 ? (
+        <div
+          aria-hidden="true"
+          style={{
+            height: `max(0px, calc(100lvh - ${STACK_TOP} - ${(n - 1) * PEEK}px - ${DECK_CARD_H} - ${GAP + PAGE_PAD}px))`,
+          }}
+        />
+      ) : null}
     </div>
   );
 }

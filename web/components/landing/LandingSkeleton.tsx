@@ -8,7 +8,10 @@ export function LandingSkeleton() {
         <span className="h-10 w-10 rounded-full border border-[#2A2A2A] bg-[#141414]" />
         <span className="h-[38px] w-[38px] rounded-full border border-[#2A2A2A] bg-[#141414]" />
       </div>
-      <div className="h-[min(64svh,520px)] rounded-[28px] border border-[#1F1F1F] bg-[#111111]" />
+      <div className="overflow-hidden rounded-[24px] border border-[#1F1F1F] bg-[#111111]">
+        <div className="aspect-video bg-[#161616]" />
+        <div className="h-[76px]" />
+      </div>
     </div>
   );
 }

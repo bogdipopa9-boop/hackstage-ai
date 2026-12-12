@@ -2,22 +2,39 @@
 
 import type { Theme } from "@/lib/theme/schema";
 import { PHONE_TABS, phoneTabFor, type DashboardTab } from "@/lib/client/dashboard-tabs";
+import type { SwitcherFestival } from "@/lib/client/festival-switcher";
 import { FestivalLogoMark } from "./FestivalBadge";
+import { FestivalSwitcher } from "./FestivalSwitcher";
+import { ChevronDown } from "./icons";
 
-/** Phone header (OrgPhone): festival logo + name + Live / Draft. */
+/** Phone header (OrgPhone): festival logo + name + Live / Draft; tap it to switch festival. */
 export function PhoneHeader({
   festival,
   theme,
+  festivals,
+  current,
+  tab,
 }: {
   festival: { name: string; logo_url: string | null; is_published: boolean };
   theme: Theme | null;
+  festivals: readonly SwitcherFestival[];
+  current: SwitcherFestival;
+  tab: DashboardTab;
 }) {
   return (
-    <div className="mb-5 flex items-center gap-2.5 md:hidden">
-      <FestivalLogoMark theme={theme} logoUrl={festival.logo_url} name={festival.name} size={36} />
-      <span className="min-w-0 flex-1 truncate text-[17px] font-bold">{festival.name}</span>
-      <span className="text-xs text-[#8A8A8A]">{festival.is_published ? "Live" : "Draft"}</span>
-      <span className={`h-[7px] w-[7px] rounded-full ${festival.is_published ? "bg-white" : "border border-[#5A5A5A]"}`} />
+    <div className="mb-5 md:hidden">
+      <FestivalSwitcher
+        festivals={festivals}
+        current={current}
+        tab={tab}
+        className="-mx-1 flex w-[calc(100%+0.5rem)] items-center gap-2.5 rounded-[12px] p-1 text-left active:bg-[#111]"
+      >
+        <FestivalLogoMark theme={theme} logoUrl={festival.logo_url} name={festival.name} size={36} />
+        <span className="min-w-0 flex-1 truncate text-[17px] font-bold">{festival.name}</span>
+        <span className="text-xs text-[#8A8A8A]">{festival.is_published ? "Live" : "Draft"}</span>
+        <span className={`h-[7px] w-[7px] rounded-full ${festival.is_published ? "bg-white" : "border border-[#5A5A5A]"}`} />
+        <ChevronDown />
+      </FestivalSwitcher>
     </div>
   );
 }

@@ -1,12 +1,9 @@
 import Link from "next/link";
 import type { OwnFestival } from "@/lib/data/festivals";
 import { formatDateRange } from "@/lib/client/landing";
+import { festivalHref } from "@/lib/client/festival-switcher";
 
-/** Where a festival row leads: the setup screen until the first look is done, then the dashboard. */
-export function festivalHref(f: Pick<OwnFestival, "id" | "is_published" | "theme_status">): string {
-  const settingUp = !f.is_published && f.theme_status !== "ready";
-  return settingUp ? `/org/festivals/${f.id}/setup` : `/org/festivals/${f.id}`;
-}
+export { festivalHref };
 
 function statusText(f: OwnFestival): string {
   if (f.is_published) return "Published";

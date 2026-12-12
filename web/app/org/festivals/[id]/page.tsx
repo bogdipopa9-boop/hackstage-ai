@@ -4,6 +4,8 @@ import { orgGate } from "@/components/org/gate";
 import { Dashboard } from "@/components/org/dashboard/Dashboard";
 import { parseTab } from "@/lib/client/dashboard-tabs";
 import { EMPTY_STATS, type MediaStats } from "@/lib/client/media-filter";
+import { toSwitcherFestival, type SwitcherFestival } from "@/lib/client/festival-switcher";
+import { listOwnFestivals } from "@/lib/data/festivals";
 import { getMediaStats, getOwnFestival } from "@/lib/data/org";
 
 type Props = PageProps<"/org/festivals/[id]">;
@@ -34,15 +36,24 @@ async function FestivalDashboard({ params, searchParams }: Pick<Props, "params" 
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const festival = await getOwnFestival(gate.session.userId, id);
   if (!festival) notFound();
-  let stats: MediaStats = EMPTY_STATS;
-  try {
-    stats = await getMediaStats(festival.id);
-  } catch (err) {
-    console.error("media stats failed", err);
-  }
+  // The switcher list is a nice-to-have: if it fails the switcher still shows the current festival.
+  const [stats, festivals] = await Promise.all([
+    getMediaStats(festival.id).catch((err): MediaStats => {
+      console.error("media stats failed", err);
+      return EMPTY_STATS;
+    }),
+    listOwnFestivals(gate.session.userId)
+      .then((all) => all.map(toSwitcherFestival))
+      .catch((err): SwitcherFestival[] => {
+        console.error("festival list failed", err);
+        return [];
+      }),
+  ]);
   return (
     <Dashboard
+      key={festival.id}
       initialFestival={festival}
+      festivals={festivals}
       me={gate.session.me}
       email={gate.session.email}
       stats={stats}

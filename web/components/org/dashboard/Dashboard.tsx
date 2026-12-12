@@ -7,6 +7,7 @@ import { parseTheme } from "@/lib/theme/v2";
 import type { MediaStatus, MediaType } from "@/lib/types/db";
 import type { DashboardTab } from "@/lib/client/dashboard-tabs";
 import { applyStatusChange, type MediaStats } from "@/lib/client/media-filter";
+import { toSwitcherFestival, type SwitcherFestival } from "@/lib/client/festival-switcher";
 import { patchFestival, useOwnFestival } from "@/lib/client/org-festival";
 import { useVideoJobs } from "@/lib/client/video-jobs";
 import { AccountTab } from "./AccountTab";
@@ -24,12 +25,15 @@ import { VideosTab } from "./VideosTab";
  */
 export function Dashboard({
   initialFestival,
+  festivals,
   me: initialMe,
   email,
   stats: initialStats,
   initialTab,
 }: {
   initialFestival: OwnFestival;
+  /** All the organizer's festivals, for the switcher (spec 05). */
+  festivals: readonly SwitcherFestival[];
   me: Me;
   email: string | null;
   stats: MediaStats;
@@ -37,6 +41,7 @@ export function Dashboard({
 }) {
   const { festival, update, refresh, regenerate, generateError } = useOwnFestival(initialFestival);
   const theme = useMemo(() => parseTheme(festival.theme), [festival.theme]);
+  const current = useMemo(() => toSwitcherFestival(festival), [festival]);
   const [tab, setTab] = useState<DashboardTab>(initialTab);
   const [me, setMe] = useState(initialMe);
   const [stats, setStats] = useState(initialStats);
@@ -69,6 +74,8 @@ export function Dashboard({
       <Sidebar
         festival={festival}
         theme={theme}
+        festivals={festivals}
+        current={current}
         tab={tab}
         counts={{ videos: videos.jobs.length, inbox: stats.total }}
         me={me}
@@ -76,7 +83,7 @@ export function Dashboard({
         onTab={go}
       />
       <main className="min-w-0 flex-1 px-4 pb-[calc(max(16px,var(--safe-bottom))+128px)] pt-[var(--top)] md:px-9 md:pb-10 md:pt-7">
-        <PhoneHeader festival={festival} theme={theme} />
+        <PhoneHeader festival={festival} theme={theme} festivals={festivals} current={current} tab={tab} />
         {tab === "videos" ? (
           <VideosTab
             festival={festival}

@@ -21,6 +21,11 @@ create table profiles (
   notify_email  text,                    -- optional, attendee: "ping me when my video drops"
   role          text,                    -- festival accounts: 'organizer' | 'marketing' | 'content' | 'other'
   onboarded_at  timestamptz,             -- set when the onboarding screens are done
+  -- 0008 (12 Dec), the /me/settings toggles:
+  notify_festival_start boolean not null default true,   -- "Festival is starting" (stored; nothing sends it yet)
+  notify_nearby         boolean not null default false,  -- "New festivals near you" (stored; nothing sends it yet)
+  credit_name           boolean not null default true,   -- false: the credits say "a fan"
+  credit_photo          boolean not null default true,   -- false: no picture in the credits
   created_at    timestamptz not null default now()
 );
 

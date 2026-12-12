@@ -91,6 +91,8 @@ On `done` the app downloads each `video_url` (and thumbnail) into bucket `output
 
 The engine renders the end card with names and profile pictures, using `contributors` from the job. The app only stores who was credited.
 
+Since 12 Dec a fan can turn off "Show my name" / "Show my photo" in `/me/settings`: the app then sends `display_name: "a fan"` and/or `avatar_url: null` for them (draw the initial on a plain circle when there is no picture). Nothing changes in the request shape.
+
 ## Mock engine
 
 Build a mock so the app works end to end without Razvan's service:

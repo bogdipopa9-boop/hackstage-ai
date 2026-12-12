@@ -7,6 +7,11 @@ export const updateMeSchema = z.object({
   notify_email: z.string().trim().email().nullable().optional(),
   role: z.enum(["organizer", "marketing", "content", "other"]).optional(),
   onboarded: z.literal(true).optional(),
+  // Fan settings toggles (/me/settings, 0008_fan_settings.sql).
+  notify_festival_start: z.boolean().optional(),
+  notify_nearby: z.boolean().optional(),
+  credit_name: z.boolean().optional(),
+  credit_photo: z.boolean().optional(),
 });
 export type UpdateMeInput = z.infer<typeof updateMeSchema>;
 

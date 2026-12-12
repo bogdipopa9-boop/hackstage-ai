@@ -1,4 +1,5 @@
 import { isDemoMode } from "@/lib/demo/festivals";
+import { creditedAs } from "@/lib/fan-settings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publicUrl, signedUrl } from "@/lib/storage";
 import type { Festival, OutputKind, Profile, VideoOutput } from "@/lib/types/db";
@@ -41,15 +42,15 @@ async function creditedMap(rows: VideoOutput[]): Promise<Map<string, Credited>> 
   const ids = [...new Set(rows.flatMap((r) => r.credited_ids))];
   const map = new Map<string, Credited>();
   if (ids.length === 0) return map;
-  const { data, error } = await createAdminClient()
-    .from("profiles")
-    .select("id, display_name, avatar_path")
-    .in("id", ids);
+  // "*" rather than a column list: credit_name / credit_photo (0008) read as "shown" until that migration runs.
+  const { data, error } = await createAdminClient().from("profiles").select("*").in("id", ids);
   if (error) throw error;
-  for (const p of (data ?? []) as Pick<Profile, "id" | "display_name" | "avatar_path">[]) {
+  for (const p of (data ?? []) as Profile[]) {
+    // "Show my name" / "Show my photo" off (/me/settings): "a fan", no picture.
+    const shown = creditedAs(p);
     map.set(p.id, {
-      display_name: p.display_name,
-      avatar_url: p.avatar_path ? publicUrl("avatars", p.avatar_path) : null,
+      display_name: shown.display_name,
+      avatar_url: shown.avatar_path ? publicUrl("avatars", shown.avatar_path) : null,
     });
   }
   return map;

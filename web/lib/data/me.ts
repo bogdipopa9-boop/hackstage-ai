@@ -1,10 +1,11 @@
 import { ApiError } from "@/lib/api/http";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fanSettingsFrom, type FanSettings } from "@/lib/fan-settings";
 import { publicUrl, removeObjects, signedUrl } from "@/lib/storage";
 import type { Festival, Media, Profile, Submission, VideoJob, VideoOutput } from "@/lib/types/db";
 import type { UpdateMeInput } from "@/lib/validation/me";
 
-export type Me = {
+export type Me = FanSettings & {
   id: string;
   kind: Profile["kind"];
   display_name: string | null;
@@ -26,6 +27,7 @@ function toMe(p: Profile): Me {
     role: p.role,
     onboarded: p.onboarded_at !== null,
     kind_chosen: p.kind_chosen_at !== null,
+    ...fanSettingsFrom(p),
   };
 }
 

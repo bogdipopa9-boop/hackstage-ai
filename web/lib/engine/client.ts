@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { appUrl, videoEngineUrl } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { creditedAs } from "@/lib/fan-settings";
 import { publicUrl, signedUrl } from "@/lib/storage";
 import type { Festival, Media, Profile, VideoJob } from "@/lib/types/db";
 import { acceptJob, runMock } from "./mock";
@@ -83,10 +84,12 @@ export async function buildJobRequest(job: VideoJob): Promise<JobRequest> {
     media: mediaOut,
     contributors: contributorIds.map((id) => {
       const pr = profiles.find((x) => x.id === id);
+      // "Show my name" / "Show my photo" off (/me/settings): "a fan", no picture.
+      const shown = pr ? creditedAs(pr) : null;
       return {
         contributor_id: id,
-        display_name: pr?.display_name ?? "Anonymous",
-        avatar_url: pr?.avatar_path ? publicUrl("avatars", pr.avatar_path) : null,
+        display_name: shown?.display_name ?? "Anonymous",
+        avatar_url: shown?.avatar_path ? publicUrl("avatars", shown.avatar_path) : null,
       };
     }),
     ...(job.options ? { options: job.options } : {}),

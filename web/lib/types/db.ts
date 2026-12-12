@@ -15,6 +15,11 @@ export type Profile = {
   onboarded_at: string | null;
   /** Set once the person picked attendee or festival after sign-in (0007_kind_chosen.sql). */
   kind_chosen_at: string | null;
+  /** Fan settings toggles (0008_fan_settings.sql). Missing when that migration is not applied yet. */
+  notify_festival_start?: boolean;
+  notify_nearby?: boolean;
+  credit_name?: boolean;
+  credit_photo?: boolean;
   created_at: string;
 };
 

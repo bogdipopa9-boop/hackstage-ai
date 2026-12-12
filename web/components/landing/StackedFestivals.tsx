@@ -12,8 +12,6 @@ const CARD_H = "min(64svh, 520px)";
 const PEEK = 12;
 /** Space between waiting cards. */
 const GAP = 16;
-/** Height of a card while it waits below the deck. */
-const COMPACT_H = 180;
 /** Shrink and darkening per card stacked on top (scroll-linked). */
 const SCALE_STEP = 0.05;
 const DIM_STEP = 0.32;
@@ -23,14 +21,14 @@ const MAX_DEPTH = 4;
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 /**
- * Home deck, like a deck of cards: the first card sits full size under the header and does not move. The
- * others wait below it as short cards; scrolling slides the next one up onto the deck, growing it to full
- * size on the way, until only a PEEK of the card under it shows. Covered cards shrink a little and darken.
- * Scrolling back takes the cards off the deck the same way.
+ * Home deck, like a deck of cards: every card is full size. The first one sits under the header and does
+ * not move; the others wait below it and scrolling slides the next one up onto the deck until only a PEEK of
+ * the card under it shows. Covered cards shrink a little and darken. Scrolling back takes the cards off the
+ * deck the same way.
  *
  * The page scrolls normally: the deck is a sticky stage inside a box that is one card's travel taller per
- * card, and every card's place, height and --grow (0..1, read by FestivalBlock for type and logo) come from
- * how far that box has scrolled. The first paint (server, no JS yet) is the not-scrolled layout in CSS.
+ * card, and every card's place comes from how far that box has scrolled. The first paint (server, no JS yet)
+ * is the not-scrolled layout in CSS.
  */
 export function StackedFestivals({
   festivals,
@@ -63,30 +61,16 @@ export function StackedFestivals({
       // t[i]: how far card i has come onto the deck (the first card is there from the start).
       const t = Array.from({ length: n }, (_, i) => (i === 0 ? 1 : clamp01((scrolled - (i - 1) * travel) / travel)));
       let prevY = 0;
-      let prevH = cardH;
       for (let i = 0; i < n; i++) {
         let y: number;
-        let h: number;
-        if (i === 0) {
-          y = 0;
-          h = cardH;
-        } else if (t[i] > 0) {
-          // On its way: from just below the deck (PEEK * (i - 1) + cardH + GAP) up to its stop (PEEK * i).
-          y = PEEK * (i - 1) + cardH + GAP - t[i] * travel;
-          h = COMPACT_H + (cardH - COMPACT_H) * t[i];
-        } else {
-          // Waiting: queued under the card before it.
-          y = prevY + prevH + GAP;
-          h = COMPACT_H;
-        }
+        if (i === 0) y = 0;
+        // On its way: from just below the deck (PEEK * (i - 1) + cardH + GAP) up to its stop (PEEK * i).
+        else if (t[i] > 0) y = PEEK * (i - 1) + cardH + GAP - t[i] * travel;
+        // Waiting: queued under the card before it.
+        else y = prevY + cardH + GAP;
         prevY = y;
-        prevH = h;
         const slot = slots.current[i];
-        if (slot) {
-          slot.style.transform = `translate3d(0, ${y}px, 0)`;
-          slot.style.height = `${h}px`;
-          slot.style.setProperty("--grow", String(t[i]));
-        }
+        if (slot) slot.style.transform = `translate3d(0, ${y}px, 0)`;
       }
       // depth: how many cards (fractions while one slides in) lie on top of card i.
       let depth = 0;
@@ -135,13 +119,11 @@ export function StackedFestivals({
               slots.current[i] = el;
             }}
             className="absolute inset-x-0 top-0 will-change-transform"
-            // Not scrolled yet: first card full size, the others queued short below it.
+            // Not scrolled yet: the cards one under the other.
             style={{
               zIndex: i + 1,
-              height: i === 0 ? CARD_H : COMPACT_H,
-              transform:
-                i === 0 ? undefined : `translateY(calc(${CARD_H} + ${GAP}px + ${(i - 1) * (COMPACT_H + GAP)}px))`,
-              ["--grow" as string]: i === 0 ? 1 : 0,
+              height: CARD_H,
+              transform: i === 0 ? undefined : `translateY(calc(${i} * (${CARD_H} + ${GAP}px)))`,
             }}
           >
             <div

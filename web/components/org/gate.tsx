@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { getOrgSession, type OrgSession } from "@/lib/data/org";
 import { NotConfigured } from "@/components/NotConfigured";
@@ -13,6 +14,8 @@ export type OrgOk = Extract<OrgSession, { state: "ok" }>;
 export async function orgGate(
   { onboarded = true }: { onboarded?: boolean } = {},
 ): Promise<{ ok: true; session: OrgOk } | { ok: false; node: ReactNode }> {
+  // Always request-time, also when built without Supabase env (no static "not configured" page).
+  await connection();
   const s = await getOrgSession();
   if (s.state === "unconfigured") {
     return { ok: false, node: <NotConfigured what="The festival dashboard" /> };

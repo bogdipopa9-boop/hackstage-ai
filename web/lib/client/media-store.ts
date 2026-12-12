@@ -8,6 +8,7 @@ import {
   VIDEO_MIME_TYPES,
 } from "@/lib/limits";
 import type { MediaType } from "@/lib/types/db";
+import { clampTrim, isTrimmed, roundTrim } from "@/lib/trim";
 import { downscaleImage } from "./downscale";
 import { measureImage, measureVideo } from "./measure";
 
@@ -119,7 +120,26 @@ export type MediaItem = {
   issue: MediaIssue | null;
   /** True when it came from the in-app camera. */
   recorded?: boolean;
+  /** Trim as metadata (videos only), seconds rounded to 0.01; unset = whole clip. */
+  trim_start_s?: number;
+  trim_end_s?: number;
 };
+
+/** The kept part of an item: its trim, or the whole clip. */
+export function itemTrim(it: Pick<MediaItem, "duration" | "trim_start_s" | "trim_end_s">): { start: number; end: number } {
+  const d = it.duration ?? 0;
+  return { start: it.trim_start_s ?? 0, end: it.trim_end_s ?? d };
+}
+
+/** Item with a new trim: clamped to the clip (min 0.1 of it), rounded, cleared when it keeps everything. */
+export function withTrim<T extends MediaItem>(it: T, trim: { start: number; end: number } | null, moving?: "start" | "end"): T {
+  const d = it.duration;
+  if (it.type !== "video" || !d || !trim) return { ...it, trim_start_s: undefined, trim_end_s: undefined };
+  const c = clampTrim(trim, d, moving);
+  const t = { start: roundTrim(c.start), end: roundTrim(Math.min(c.end, d)) };
+  if (!isTrimmed(t, d)) return { ...it, trim_start_s: undefined, trim_end_s: undefined };
+  return { ...it, trim_start_s: t.start, trim_end_s: t.end };
+}
 
 type MediaState = {
   slug: string | null;
@@ -130,6 +150,8 @@ type MediaState = {
   addFiles: (files: File[]) => Promise<void>;
   addRecorded: (file: File, durationS: number) => Promise<void>;
   remove: (id: string) => void;
+  /** Sets (or with null clears) one clip's trim; photos are left alone. */
+  setTrim: (id: string, trim: { start: number; end: number } | null, moving?: "start" | "end") => void;
   removeInvalid: () => void;
   /** Hands the items to the uploader without revoking their preview URLs. */
   take: () => MediaItem[];
@@ -214,6 +236,9 @@ export const useMediaStore = create<MediaState>((set, get) => ({
     const it = get().items.find((i) => i.id === id);
     if (it) URL.revokeObjectURL(it.url);
     set((s) => ({ items: s.items.filter((i) => i.id !== id) }));
+  },
+  setTrim: (id, trim, moving) => {
+    set((s) => ({ items: s.items.map((i) => (i.id === id && i.type === "video" ? withTrim(i, trim, moving) : i)) }));
   },
   removeInvalid: () => {
     const annotated = applyCountLimit(get().items);

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { MediaType } from "@/lib/types/db";
+import { trimFields } from "@/lib/trim";
 import { api } from "./api";
 import type { MediaItem } from "./media-store";
 import { isOnline, waitOnline } from "./online";
@@ -20,6 +21,8 @@ export type UploadFile = {
   duration?: number;
   width?: number;
   height?: number;
+  trim_start_s?: number;
+  trim_end_s?: number;
   status: TaskStatus;
   progress: number;
   error?: string;
@@ -67,6 +70,12 @@ function storageUploader(): Uploader<{ file: UploadFile; target: Target }> {
   };
 }
 
+/** Trim fields for one video (null when untrimmed); photos send none. */
+function uploadTrim(f: Pick<UploadFile, "duration" | "trim_start_s" | "trim_end_s">) {
+  const trim = f.trim_start_s !== undefined && f.trim_end_s !== undefined ? { start: f.trim_start_s, end: f.trim_end_s } : null;
+  return trimFields(trim, f.duration);
+}
+
 async function sendBatch(
   festivalId: string,
   consentText: string,
@@ -89,6 +98,7 @@ async function sendBatch(
         duration_s: f.duration !== undefined ? Math.round(f.duration * 100) / 100 : undefined,
         width: f.width ? Math.round(f.width) : undefined,
         height: f.height ? Math.round(f.height) : undefined,
+        ...(f.type === "video" ? uploadTrim(f) : {}),
       })),
     },
   });
@@ -154,6 +164,8 @@ export const useUploads = create<UploadState>((set, get) => {
           duration: i.duration,
           width: i.width,
           height: i.height,
+          trim_start_s: i.trim_start_s,
+          trim_end_s: i.trim_end_s,
           status: "queued",
           progress: 0,
         }));

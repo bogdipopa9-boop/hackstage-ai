@@ -14,12 +14,16 @@ import {
   applyCountLimit,
   checkLimits,
   issueSummary,
+  itemTrim,
   mediaTypeOf,
   normalizeMime,
+  useMediaStore,
   type MediaIssue,
+  type MediaItem,
 } from "@/lib/client/media-store";
+import { thumbnailTimes } from "@/lib/client/thumbnails";
 import { overallProgress, runQueue } from "@/lib/client/upload-queue";
-import { formatDuration } from "@/lib/client/format";
+import { formatDuration, formatTenths } from "@/lib/client/format";
 import { festivalVars, isSquareTheme, parseTheme } from "@/lib/theme/v2";
 import { DEFAULT_THEME } from "@/lib/theme/schema";
 
@@ -254,5 +258,72 @@ describe("formatting and v2 theme mapping", () => {
     expect(festivalVars(DEFAULT_THEME)["--c-primary"]).toBe("#FFFFFF");
     expect(parseTheme({ nope: true })).toBeNull();
     expect(parseTheme(DEFAULT_THEME)).not.toBeNull();
+  });
+});
+
+describe("trim per clip in the media store", () => {
+  const item = (id: string, o: Partial<MediaItem> = {}): MediaItem => ({
+    id,
+    file: new File([], `${id}.mp4`),
+    url: `blob:${id}`,
+    type: "video",
+    mime: "video/mp4",
+    size: 1000,
+    duration: 10,
+    issue: null,
+    ...o,
+  });
+
+  it("keeps a separate, rounded trim for each clip", () => {
+    useMediaStore.setState({ items: [item("a"), item("b", { duration: 6.9 })] });
+    const { setTrim } = useMediaStore.getState();
+    setTrim("a", { start: 1.234, end: 7.891 });
+    setTrim("b", { start: 0, end: 3.456 });
+    const [a, b] = useMediaStore.getState().items;
+    expect([a.trim_start_s, a.trim_end_s]).toEqual([1.23, 7.89]);
+    expect([b.trim_start_s, b.trim_end_s]).toEqual([0, 3.46]);
+    expect(itemTrim(a)).toEqual({ start: 1.23, end: 7.89 });
+  });
+
+  it("clamps to the clip with a minimum of 0.1 of it, and clears a full-length or null trim", () => {
+    useMediaStore.setState({ items: [item("a")] });
+    const { setTrim } = useMediaStore.getState();
+    setTrim("a", { start: 4, end: 4.2 }, "end");
+    expect(itemTrim(useMediaStore.getState().items[0])).toEqual({ start: 4, end: 5 });
+    setTrim("a", { start: -3, end: 12 });
+    expect(useMediaStore.getState().items[0].trim_start_s).toBeUndefined();
+    expect(itemTrim(useMediaStore.getState().items[0])).toEqual({ start: 0, end: 10 });
+    setTrim("a", { start: 2, end: 5 });
+    setTrim("a", null);
+    expect(useMediaStore.getState().items[0].trim_end_s).toBeUndefined();
+  });
+
+  it("never trims photos or clips without a duration", () => {
+    useMediaStore.setState({
+      items: [item("p", { type: "image", mime: "image/jpeg", duration: undefined }), item("v", { duration: undefined })],
+    });
+    useMediaStore.getState().setTrim("p", { start: 0, end: 1 });
+    useMediaStore.getState().setTrim("v", { start: 1, end: 2 });
+    for (const it of useMediaStore.getState().items) expect(it.trim_start_s).toBeUndefined();
+    useMediaStore.setState({ items: [] });
+  });
+});
+
+describe("thumbnail times and trim tooltip", () => {
+  it("spreads frames evenly, one in the middle of each slice", () => {
+    expect(thumbnailTimes(10)).toEqual([0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5]);
+    expect(thumbnailTimes(6, 3)).toEqual([1, 3, 5]);
+    expect(thumbnailTimes(0)).toEqual([]);
+    expect(thumbnailTimes(Infinity)).toEqual([]);
+    const t = thumbnailTimes(60);
+    expect(t).toHaveLength(10);
+    expect(Math.max(...t)).toBeLessThan(60);
+  });
+
+  it("formats the tooltip in tenths", () => {
+    expect(formatTenths(1.27)).toBe("0:01.2");
+    expect(formatTenths(65.4)).toBe("1:05.4");
+    expect(formatTenths(6.9)).toBe("0:06.9");
+    expect(formatTenths(-1)).toBe("0:00.0");
   });
 });

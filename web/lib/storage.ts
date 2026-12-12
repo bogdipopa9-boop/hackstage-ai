@@ -35,3 +35,20 @@ export async function createSignedUpload(
   if (error || !data) throw new Error(`createSignedUpload failed: ${error?.message ?? "unknown"}`);
   return { path: data.path, signed_url: data.signedUrl, token: data.token };
 }
+
+/** Removes objects in batches of 100. Paths that are already gone are fine (Storage ignores them). */
+export async function removeObjects(bucket: Bucket, paths: readonly string[]): Promise<void> {
+  const db = createAdminClient();
+  for (let i = 0; i < paths.length; i += 100) {
+    const { error } = await db.storage.from(bucket).remove(paths.slice(i, i + 100));
+    if (error) throw error;
+  }
+}
+
+/** File paths directly inside a folder (one level, no subfolders). */
+export async function listFolder(bucket: Bucket, folder: string): Promise<string[]> {
+  const { data, error } = await createAdminClient().storage.from(bucket).list(folder, { limit: 1000 });
+  if (error) throw error;
+  // Subfolders come back with a null id.
+  return (data ?? []).filter((o) => o.id !== null).map((o) => `${folder}/${o.name}`);
+}

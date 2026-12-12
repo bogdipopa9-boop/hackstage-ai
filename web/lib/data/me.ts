@@ -1,6 +1,6 @@
 import { ApiError } from "@/lib/api/http";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { publicUrl, signedUrl } from "@/lib/storage";
+import { publicUrl, removeObjects, signedUrl } from "@/lib/storage";
 import type { Festival, Media, Profile, Submission, VideoOutput } from "@/lib/types/db";
 import type { UpdateMeInput } from "@/lib/validation/me";
 
@@ -179,14 +179,6 @@ export async function listMySubmissions(
     })),
   );
   return { festivals: [...groups.values()], credited_videos };
-}
-
-async function removeObjects(bucket: "media" | "avatars", paths: string[]) {
-  const db = createAdminClient();
-  for (let i = 0; i < paths.length; i += 100) {
-    const { error } = await db.storage.from(bucket).remove(paths.slice(i, i + 100));
-    if (error) throw error;
-  }
 }
 
 /** Removes all own media (storage objects, rows) and the now-empty submissions. Rendered videos live in `outputs` and are untouched. */

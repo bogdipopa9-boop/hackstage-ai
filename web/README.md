@@ -22,7 +22,11 @@ On a festival page the camera, flip, hold-to-film, review and trim all work for 
 **Sign-in first:** opening the app signed out shows the sign-in screen at `/` (Create account: name, email,
 password; or Sign in). In demo mode any email and a password of 8+ characters works: the name and email
 stay in this browser and a `cc_demo_fan` flag cookie says "signed in". Fan pages (`/f/:slug`, `/me`) send a
-signed-out visitor to `/?next=<page>` and come back after sign-in. Log out returns to `/`.
+signed-out visitor to `/?next=<page>` and come back after sign-in. Right after sign-in or sign-up, an
+account that never chose sees "How are you using CrowdCut?": "I'm going to a festival" (home) or "I run a
+festival" (`/org`; in demo mode this also signs in to the demo dashboard). The answer is saved once
+(`profiles.kind` + `kind_chosen_at` via `POST /api/me/role`; demo mode: the profile in this browser and a
+`cc_demo_role` cookie), and later sign-ins go straight to home or `/org`. Log out returns to `/`.
 
 **Organizer side in demo mode:** `/org/login` signs in with any email and a password of 8+ characters: `POST
 /api/demo/login` sets an httpOnly `cc_demo_org` cookie for 7 days, and the demo organizer owns the three
@@ -39,8 +43,9 @@ makes a throwaway self-signed certificate in `.certs/` (nothing goes into the ke
 ## Full setup (real uploads, organizer dashboard)
 
 1. Create a Supabase project. In the SQL editor run, in order, every file in
-   [`supabase/migrations/`](supabase/migrations/) (`0001` … `0006`; `0005_artists.sql` adds the festival
-   line-up and the artist each clip shows; `0006_signup_profile.sql` copies the sign-up name into the profile).
+   [`supabase/migrations/`](supabase/migrations/) (`0001` … `0007`; `0005_artists.sql` adds the festival
+   line-up and the artist each clip shows; `0006_signup_profile.sql` copies the sign-up name into the profile;
+   `0007_kind_chosen.sql` marks whether the account answered "How are you using CrowdCut?").
 2. Auth settings:
    - **Email provider: on, "Confirm email": off** (fans and organizers sign in with email + password;
      sign-up signs in straight away). Anonymous sign-ins are not used since 12 Dec.

@@ -4,16 +4,18 @@ import { useEffect, useRef } from "react";
 import type { FestivalListItem } from "@/lib/data/festivals";
 import { FestivalBlock } from "./FestivalBlock";
 
-/** Height of the sticky home header (LandingList): --top + 40 px row + 14 px gap. */
-const STACK_TOP = "calc(var(--top) + 56px)";
+/** Bottom of the sticky home header (LandingList): --top + 40 px row + 14 px padding. */
+const STACK_TOP = "calc(var(--top) + 54px)";
 /** How much of each card stays visible above the one stacked on it. */
 const PEEK = 12;
 /** Shrink and darkening per card stacked on top (scroll-linked). */
 const SCALE_STEP = 0.05;
 const DIM_STEP = 0.32;
+/** Height of every card after the first (FestivalBlock compact size). */
+const COMPACT_H = 180;
 
 /**
- * Home deck: every festival card is sticky, one PEEK lower than the last, so scrolling slides the next
+ * Home deck: the first card is tall, the rest keep the compact 180 px block. Every card is sticky, one PEEK lower than the last, so scrolling slides the next
  * card up from the bottom until it stops just under the previous one. Covered cards shrink a little and
  * darken in step with the scroll; scrolling back unstacks them the same way.
  */
@@ -40,8 +42,9 @@ export function StackedFestivals({
       const overlap = rects.map((r, i) => {
         const next = rects[i + 1];
         if (!r || !next) return 0;
-        const travel = r.height - PEEK;
-        return Math.min(1, Math.max(0, (r.bottom - next.top) / travel));
+        // Only the bottom COMPACT_H px of a card are left on screen once it is stuck (all of a compact one).
+        const h = Math.min(r.height, COMPACT_H);
+        return Math.min(1, Math.max(0, (r.bottom - next.top) / (h - PEEK)));
       });
       let depth = 0;
       for (let i = rects.length - 1; i >= 0; i--) {
@@ -78,21 +81,27 @@ export function StackedFestivals({
             slots.current[i] = el;
           }}
           className="sticky"
-          style={{ top: `calc(${STACK_TOP} + ${i * PEEK}px)`, zIndex: i + 1 }}
+          // The tall first card slides up until only its last COMPACT_H px show, so the next compact card
+          // lands on it exactly like on any other card.
+          style={{
+            top: i === 0 && n > 1 ? `calc(${STACK_TOP} - var(--card-h) + ${COMPACT_H}px)` : `calc(${STACK_TOP} + ${i * PEEK}px)`,
+            zIndex: i + 1,
+          }}
         >
           <div
             ref={(el) => {
               faces.current[i] = el;
             }}
-            className="relative origin-top will-change-transform"
+            className={`relative will-change-transform ${i === 0 ? "origin-bottom" : "origin-top"}`}
           >
-            <FestivalBlock festival={f} card distanceKm={f.id === closestId ? distanceKm : null} />
+            <FestivalBlock festival={f} card={i === 0} distanceKm={f.id === closestId ? distanceKm : null} />
             <div
               ref={(el) => {
                 shades.current[i] = el;
               }}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-[28px] bg-black opacity-0"
+              className="pointer-events-none absolute inset-0 bg-black opacity-0"
+              style={{ borderRadius: i === 0 ? 28 : 18 }}
             />
           </div>
         </div>
@@ -100,7 +109,7 @@ export function StackedFestivals({
       {/* Room under the last card so it can reach its stop and the deck stays on screen. */}
       <div
         aria-hidden="true"
-        style={{ height: `max(24px, calc(100svh - ${STACK_TOP} - ${(n - 1) * PEEK}px - var(--card-h) - 16px))` }}
+        style={{ height: `max(24px, calc(100svh - ${STACK_TOP} - ${(n - 1) * PEEK}px - ${n > 1 ? `${COMPACT_H}px` : "var(--card-h)"} - 16px))` }}
       />
     </div>
   );

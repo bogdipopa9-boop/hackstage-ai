@@ -40,7 +40,7 @@ export function LandingList({
 
   return (
     <div className="mx-auto flex w-full max-w-[560px] flex-col gap-3.5 px-4 pb-10">
-      <div className="sticky top-0 z-50 -mx-4 bg-black px-4 pb-0.5 pt-[var(--top)]">
+      <div className="sticky top-0 z-50 -mx-4 -mb-3.5 bg-black px-4 pb-3.5 pt-[var(--top)]">
         <LandingHeader query={query} onQueryChange={setQuery} />
       </div>
 

@@ -46,7 +46,10 @@ export function FestivalBlock({
       <div
         className="absolute inset-0"
         style={{
-          background: expanded
+          // Card: the fade sits in the bottom 180 px only, so the strip that peeks out of the home deck shows the photo.
+          background: card
+            ? "linear-gradient(0deg, #000 0px, rgba(0,0,0,0.85) 70px, rgba(0,0,0,0) 190px)"
+            : expanded
             ? "linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.85) 70%, #000 100%)"
             : "linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,0.85) 70%, #000 100%)",
         }}

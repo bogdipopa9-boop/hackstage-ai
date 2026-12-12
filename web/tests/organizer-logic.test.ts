@@ -1,0 +1,262 @@
+import { describe, expect, it } from "vitest";
+import { safeNext } from "@/lib/client/safe-next";
+import { findCity, searchCities } from "@/lib/client/cities";
+import {
+  ALL_DAYS,
+  STEPS,
+  buildJobRequest,
+  canAdvance,
+  currentStep,
+  dayOptions,
+  initialWizard,
+  summaryRows,
+  videoTitle,
+  wizardReducer,
+  type WizardAction,
+  type WizardState,
+} from "@/lib/client/video-wizard";
+import { creditedNames, isUnfinished, jobFormatLine, jobRowState, jobTitle, shortError } from "@/lib/client/job-status";
+import {
+  EMPTY_STATS,
+  applyStatusChange,
+  filterToQuery,
+  matchesFilter,
+  summarizeMedia,
+} from "@/lib/client/media-filter";
+import { buttonShape, siteHost, withButtonShape } from "@/lib/client/theme-edit";
+import { videoFileName, withDownload } from "@/lib/client/share";
+import { DEFAULT_THEME } from "@/lib/theme/schema";
+
+const run = (actions: WizardAction[], start: WizardState = initialWizard()) => actions.reduce(wizardReducer, start);
+
+describe("safeNext", () => {
+  it("keeps same-origin relative paths", () => {
+    expect(safeNext("/org")).toBe("/org");
+    expect(safeNext("/org/festivals/abc?tab=theme#x")).toBe("/org/festivals/abc?tab=theme#x");
+  });
+  it("falls back for empty, absolute, protocol-relative and tricky values", () => {
+    expect(safeNext(null)).toBe("/org");
+    expect(safeNext("")).toBe("/org");
+    expect(safeNext("https://evil.example/org")).toBe("/org");
+    expect(safeNext("//evil.example")).toBe("/org");
+    expect(safeNext("/\\evil.example")).toBe("/org");
+    expect(safeNext("/\t/evil.example")).toBe("/org");
+    expect(safeNext("javascript:alert(1)")).toBe("/org");
+    expect(safeNext("org")).toBe("/org");
+  });
+  it("uses the given fallback", () => {
+    expect(safeNext("https://x.y", "/")).toBe("/");
+  });
+});
+
+describe("city picker", () => {
+  it("finds cities ignoring case, diacritics and dashes", () => {
+    expect(findCity("Costinești")?.lat).toBeCloseTo(43.95, 1);
+    expect(findCity("costinesti")?.name).toBe("Costinești");
+    expect(findCity("cluj napoca")?.name).toBe("Cluj-Napoca");
+    expect(findCity("  CONSTANTA ")?.name).toBe("Constanța");
+    expect(findCity("Bontida")?.name).toBe("Bonțida");
+    expect(findCity("Atlantis")).toBeNull();
+    expect(findCity("")).toBeNull();
+  });
+  it("searches with prefix matches first", () => {
+    const names = searchCities("ra").map((c) => c.name);
+    expect(names[0]).toBe("Râșnov");
+    expect(searchCities("").length).toBeGreaterThan(10);
+    expect(searchCities("zzz")).toEqual([]);
+  });
+  it("covers the festival cities from the brief", () => {
+    for (const c of ["Cluj-Napoca", "Bucharest", "Constanța", "Timișoara", "Iași", "Brașov", "Sibiu", "Oradea", "Mamaia", "Costinești", "Bonțida", "Râșnov"]) {
+      expect(findCity(c), c).not.toBeNull();
+    }
+  });
+});
+
+describe("new video wizard", () => {
+  it("has six steps in spec order", () => {
+    expect(STEPS).toEqual(["format", "days", "length", "vibe", "extras", "summary"]);
+    const s = run([{ type: "next" }, { type: "next" }, { type: "next" }, { type: "next" }, { type: "next" }, { type: "next" }]);
+    expect(currentStep(s)).toBe("summary");
+    expect(s.step).toBe(5);
+    expect(currentStep(run([{ type: "back" }]))).toBe("format");
+    expect(currentStep(run([{ type: "next" }, { type: "back" }]))).toBe("format");
+  });
+  it("defaults: reel, all days, 30 s, hype, credits on", () => {
+    const s = initialWizard();
+    expect(s).toMatchObject({ step: 0, format: "reel", days: [ALL_DAYS], lengthS: 30, vibe: "hype" });
+    expect(s.extras.credits).toBe(true);
+  });
+  it("switches lengths with the format", () => {
+    const after = run([{ type: "format", format: "aftermovie" }]);
+    expect(after.lengthS).toBe(120);
+    expect(run([{ type: "length", lengthS: 15 }], after).lengthS).toBe(120); // not offered for aftermovies
+    const back = run([{ type: "format", format: "teaser" }], after);
+    expect(back.lengthS).toBe(30);
+    expect(run([{ type: "length", lengthS: 60 }, { type: "format", format: "teaser" }]).lengthS).toBe(60);
+  });
+  it("days: All is exclusive and an empty choice blocks Next", () => {
+    let s = run([{ type: "next" }]);
+    s = run([{ type: "day", day: "day-1" }], s);
+    expect(s.days).toEqual(["day-1"]);
+    s = run([{ type: "day", day: "day-3" }], s);
+    expect(s.days).toEqual(["day-1", "day-3"]);
+    s = run([{ type: "day", day: ALL_DAYS }], s);
+    expect(s.days).toEqual([ALL_DAYS]);
+    s = run([{ type: "day", day: ALL_DAYS }], s);
+    expect(s.days).toEqual([]);
+    expect(canAdvance(s)).toBe(false);
+    expect(run([{ type: "next" }], s).step).toBe(1);
+  });
+  it("toggles extras", () => {
+    const s = run([{ type: "extra", extra: "credits" }, { type: "extra", extra: "captions" }]);
+    expect(s.extras).toEqual({ captions: true, credits: false, logo: true });
+  });
+  it("builds the job body with the answers as options", () => {
+    const s = run([
+      { type: "format", format: "teaser" },
+      { type: "day", day: "day-2" },
+      { type: "day", day: "day-1" },
+      { type: "length", lengthS: 15 },
+      { type: "vibe", vibe: "emotional" },
+      { type: "extra", extra: "captions" },
+    ]);
+    expect(buildJobRequest(s)).toEqual({
+      kind: "reel",
+      options: {
+        title: "Day 1 + 2 teaser",
+        format: "teaser",
+        aspect: "9:16",
+        days: ["day-2", "day-1"],
+        length_s: 15,
+        vibe: "emotional",
+        captions: true,
+        credits: true,
+        logo: true,
+      },
+    });
+    const a = buildJobRequest(run([{ type: "format", format: "aftermovie" }]));
+    expect(a.kind).toBe("aftermovie");
+    expect(a.options).toMatchObject({ title: "Aftermovie", aspect: "16:9", length_s: 120, days: ["all"] });
+  });
+  it("titles and summary rows", () => {
+    expect(videoTitle({ format: "reel", days: ["day-1"] })).toBe("Day 1 reel");
+    expect(videoTitle({ format: "reel", days: [ALL_DAYS] })).toBe("Reel");
+    expect(summaryRows(initialWizard())).toEqual([
+      { k: "Format", v: "Reel 9:16" },
+      { k: "Days", v: "All days" },
+      { k: "Length", v: "30 s" },
+      { k: "Vibe", v: "Hype" },
+      { k: "Extras", v: "Credits roll, Festival logo" },
+    ]);
+  });
+  it("day options follow the festival dates", () => {
+    const d = dayOptions("2027-07-07", "2027-07-09");
+    expect(d.map((x) => x.label)).toEqual(["Day 1", "Day 2", "Day 3", "All days"]);
+    expect(d[0].sub).toBe("Wed 7 Jul");
+    expect(dayOptions("2027-07-07", "2027-07-07")).toHaveLength(2);
+    expect(dayOptions("2027-07-01", "2027-07-30")).toHaveLength(8);
+  });
+});
+
+describe("job status rows", () => {
+  const job = (o: Partial<Parameters<typeof jobRowState>[0]>) => ({
+    status: "queued" as const,
+    progress: null,
+    error: null,
+    kind: "reel" as const,
+    options: null,
+    outputs: [],
+    ...o,
+  });
+  it("waiting while queued or sent", () => {
+    expect(jobRowState(job({ status: "queued" }))).toEqual({ kind: "waiting", label: "Waiting for the editor", progress: null, action: null });
+    expect(jobRowState(job({ status: "sent" })).kind).toBe("waiting");
+  });
+  it("editing with progress", () => {
+    expect(jobRowState(job({ status: "processing", progress: 62 }))).toEqual({ kind: "editing", label: "Editing · 62%", progress: 62, action: null });
+    const start = jobRowState(job({ status: "processing", progress: null }));
+    expect(start.label).toBe("Editing · picking the best clips");
+    expect(start.progress).toBeGreaterThan(0);
+    expect(jobRowState(job({ status: "processing", progress: 140 })).progress).toBe(100);
+  });
+  it("ready with download only when there is an output", () => {
+    expect(jobRowState(job({ status: "done", outputs: [{ duration_s: 45 }] }))).toEqual({ kind: "ready", label: "Ready", progress: null, action: "download" });
+    expect(jobRowState(job({ status: "done", outputs: [] })).action).toBeNull();
+  });
+  it("failed with retry and a short reason", () => {
+    expect(jobRowState(job({ status: "failed", error: "The editor timed out. Try again later." }))).toEqual({
+      kind: "failed",
+      label: "Failed · the editor timed out",
+      progress: null,
+      action: "retry",
+    });
+    expect(shortError(null)).toBe("something went wrong");
+    expect(shortError("x".repeat(200)).length).toBe(78);
+  });
+  it("unfinished = not done/failed", () => {
+    expect(["queued", "sent", "processing"].every((s) => isUnfinished(s as never))).toBe(true);
+    expect(isUnfinished("done")).toBe(false);
+    expect(isUnfinished("failed")).toBe(false);
+  });
+  it("titles, format line and credited names", () => {
+    expect(jobTitle({ kind: "aftermovie", options: null })).toBe("Aftermovie");
+    expect(jobTitle({ kind: "reel", options: { title: "Day 1 reel" } })).toBe("Day 1 reel");
+    expect(jobFormatLine(job({ status: "done", options: { aspect: "9:16" }, outputs: [{ duration_s: 45 }] }))).toBe("Vertical 9:16 · 0:45");
+    expect(jobFormatLine(job({ kind: "aftermovie", options: { length_s: 120, vibe: "chill" } }))).toBe("Horizontal 16:9 · 2 min · Chill");
+    expect(creditedNames(["Alex M.", "Andrei P.", null, "Maria D.", "Vlad", "Ana"])).toBe("Alex M., Andrei P., Maria D. and 2 more");
+    expect(creditedNames(["Alex"])).toBe("Alex");
+    expect(creditedNames([])).toBe("");
+  });
+});
+
+describe("media inbox filters", () => {
+  it("maps chips to query params", () => {
+    expect(filterToQuery("all")).toBe("status=uploaded");
+    expect(filterToQuery("videos")).toBe("status=uploaded&type=video");
+    expect(filterToQuery("photos")).toBe("status=uploaded&type=image");
+    expect(filterToQuery("hidden")).toBe("status=hidden");
+    expect(filterToQuery("videos", "abc")).toBe("status=uploaded&type=video&cursor=abc");
+  });
+  it("matches items to chips", () => {
+    expect(matchesFilter({ type: "video", status: "uploaded" }, "all")).toBe(true);
+    expect(matchesFilter({ type: "video", status: "hidden" }, "all")).toBe(false);
+    expect(matchesFilter({ type: "image", status: "uploaded" }, "videos")).toBe(false);
+    expect(matchesFilter({ type: "image", status: "hidden" }, "hidden")).toBe(true);
+  });
+  it("summarizes header counts", () => {
+    const rows = [
+      { type: "video" as const, status: "uploaded" as const, contributor_id: "a", created_at: "2026-12-12T10:00:00Z" },
+      { type: "image" as const, status: "uploaded" as const, contributor_id: "a", created_at: "2026-12-11T10:00:00Z" },
+      { type: "video" as const, status: "hidden" as const, contributor_id: "b", created_at: "2026-12-12T10:00:00Z" },
+      { type: "video" as const, status: "pending_upload" as const, contributor_id: "c", created_at: "2026-12-12T10:00:00Z" },
+      { type: "video" as const, status: "approved" as const, contributor_id: "d", created_at: "2026-12-12T11:00:00Z" },
+    ];
+    expect(summarizeMedia(rows, "2026-12-12")).toEqual({ total: 3, contributors: 2, newToday: 2, videos: 2, photos: 1, hidden: 1 });
+    expect(summarizeMedia([], "2026-12-12")).toEqual(EMPTY_STATS);
+  });
+  it("updates counts on hide and unhide", () => {
+    const s = { total: 3, contributors: 2, newToday: 1, videos: 2, photos: 1, hidden: 0 };
+    const hidden = applyStatusChange(s, "video", "uploaded", "hidden");
+    expect(hidden).toEqual({ ...s, total: 2, videos: 1, hidden: 1 });
+    expect(applyStatusChange(hidden, "video", "hidden", "uploaded")).toEqual(s);
+    expect(applyStatusChange(s, "image", "uploaded", "uploaded")).toBe(s);
+  });
+});
+
+describe("theme tab and share helpers", () => {
+  it("maps button radius to a shape and back", () => {
+    expect(buttonShape("0px")).toBe("square");
+    expect(buttonShape("12px")).toBe("rounded");
+    expect(buttonShape("999px")).toBe("pill");
+    expect(buttonShape("50%")).toBe("pill");
+    expect(withButtonShape(DEFAULT_THEME, "square").button.radius).toBe("0px");
+    expect(DEFAULT_THEME.button.radius).toBe("12px");
+  });
+  it("site host and file names", () => {
+    expect(siteHost("https://www.beach-please.ro/lineup")).toBe("beach-please.ro");
+    expect(videoFileName("Beach, Please!", "Day 1 reel")).toBe("beach-please-day-1-reel.mp4");
+    expect(withDownload("https://x.supabase.co/storage/v1/object/sign/outputs/a.mp4?token=t", "a.mp4")).toBe(
+      "https://x.supabase.co/storage/v1/object/sign/outputs/a.mp4?token=t&download=a.mp4",
+    );
+  });
+});

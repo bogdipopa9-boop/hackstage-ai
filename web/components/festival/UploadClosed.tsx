@@ -40,7 +40,7 @@ export function UploadClosed({
         className="absolute inset-x-0 top-0 h-[560px]"
         style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.3), rgba(0,0,0,0) 25%, rgba(0,0,0,0.9) 80%, #000)" }}
       />
-      <div className="relative flex min-h-dvh flex-col justify-end gap-4 px-5 pb-10 pt-[300px]">
+      <div className="relative flex min-h-dvh flex-col justify-end gap-4 px-5 pb-[max(40px,calc(var(--safe-bottom)+16px))] pt-[300px]">
         <FestTitle text={title.text} accent={title.accent} className="text-[56px] leading-[0.84]" />
         {festival.ends_on ? (
           <div className="text-[15px] font-black uppercase tracking-[0.02em]">

@@ -4,7 +4,7 @@ import { OrgTopBar } from "@/components/org/OrgTopBar";
 
 export default function OrgLoginPage({ searchParams }: PageProps<"/org/login">) {
   return (
-    <main className="flex min-h-dvh flex-1 flex-col bg-black px-5 py-8 text-white">
+    <main className="flex min-h-dvh flex-1 flex-col bg-black px-5 pb-8 pt-[max(2rem,var(--top))] text-white">
       <OrgTopBar right="For festivals" />
       <div className="mx-auto my-auto w-full max-w-[400px] py-14">
         <Suspense fallback={<LoginForm error={null} />}>

@@ -7,7 +7,7 @@ import { FestTitle } from "./FestTitle";
 export function CameraOff({ denied, onChoose }: { denied: boolean; onChoose: () => void }) {
   const [help, setHelp] = useState(false);
   return (
-    <div className="absolute inset-x-5 bottom-10 flex flex-col">
+    <div className="absolute inset-x-5 bottom-[max(40px,calc(var(--safe-bottom)+16px))] flex flex-col">
       <div className="flex h-14 w-14 items-center justify-center rounded-fest-v2 border border-white/10 bg-black/40">
         <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 8h3l2-3h6l2 3h3v11H4z" />

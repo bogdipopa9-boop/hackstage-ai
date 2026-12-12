@@ -110,7 +110,7 @@ export function VideoOut({ output }: { output: PublicOutput }) {
         </div>
       ) : null}
 
-      <div className="absolute inset-x-5 bottom-10 flex flex-col gap-4">
+      <div className="absolute inset-x-5 bottom-[max(40px,calc(var(--safe-bottom)+16px))] flex flex-col gap-4">
         <div className="flex items-center gap-2.5 text-xs font-bold text-white/70">
           <button type="button" aria-label={playing ? "Pause" : "Play"} onClick={toggle} className="flex h-9 w-9 items-center justify-center rounded-full bg-white">
             {playing ? (

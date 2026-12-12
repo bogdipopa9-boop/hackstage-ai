@@ -18,7 +18,7 @@ async function Welcome() {
   const { me, email } = gate.session;
   if (me.onboarded) redirect("/org");
   return (
-    <main className="flex min-h-dvh flex-1 flex-col bg-black px-5 py-8 text-white">
+    <main className="flex min-h-dvh flex-1 flex-col bg-black px-5 pb-8 pt-[max(2rem,var(--top))] text-white">
       <OrgTopBar right={email ? `Signed in as ${email}` : undefined} />
       <div className="mx-auto my-auto w-full max-w-[420px] py-12">
         <OrgOnboard me={me} />

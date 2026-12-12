@@ -22,7 +22,7 @@ export function FailedList({
   const failed = files.filter((f) => f.status === "failed");
   const sent = files.filter((f) => f.status === "done").length;
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col bg-black px-5 pb-10 pt-[120px] text-white">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col bg-black px-5 pb-[max(40px,calc(var(--safe-bottom)+16px))] pt-[calc(var(--top)+56px)] text-white">
       <h1 className="fest-heading m-0 text-[52px]">
         {clips(failed.length)} didn&apos;t <span className="text-[#FF6F66]">send</span>
       </h1>

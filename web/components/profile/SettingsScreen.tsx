@@ -29,7 +29,7 @@ export function SettingsScreen() {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col gap-[22px] px-4 pb-10 pt-14">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col gap-[22px] px-4 pb-10 pt-[var(--top)]">
       <ScreenHeader back="/me" title="Settings" />
 
       <div>

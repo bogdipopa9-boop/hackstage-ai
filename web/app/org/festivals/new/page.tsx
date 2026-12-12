@@ -15,7 +15,7 @@ async function NewFestival() {
   const gate = await orgGate();
   if (!gate.ok) return gate.node;
   return (
-    <main className="flex min-h-dvh flex-1 flex-col bg-black px-5 pb-12 pt-8 text-white sm:px-10">
+    <main className="flex min-h-dvh flex-1 flex-col bg-black px-5 pb-12 pt-[max(2rem,var(--top))] text-white sm:px-10">
       <OrgTopBar href="/org" right="Step 1 of 2 · Your listing" />
       <CreateListing />
     </main>

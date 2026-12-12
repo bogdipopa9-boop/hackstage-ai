@@ -27,7 +27,7 @@ export function UploadProgress({
   const pct = Math.round(overallProgress(files) * 100);
   const allDone = finished && files.length > 0 && files.every((f) => f.status === "done");
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col bg-black px-5 pb-10 pt-[120px] text-white">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col bg-black px-5 pb-[max(40px,calc(var(--safe-bottom)+16px))] pt-[calc(var(--top)+56px)] text-white">
       <div className="fest-heading text-[96px] leading-[0.84] text-fest-primary tabular-nums">{pct}%</div>
       <h1 className="fest-heading m-0 mt-3.5 text-[44px] leading-[0.88]">{allDone ? "All sent." : "Sending your clips"}</h1>
       <p className="m-0 mt-2.5 text-sm text-white/65">Keep the app open. On mobile data this can take a minute.</p>

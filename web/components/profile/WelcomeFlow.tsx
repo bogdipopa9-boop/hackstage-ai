@@ -75,7 +75,7 @@ export function WelcomeFlow({ heroUrl }: { heroUrl: string | null }) {
 
   return (
     <div className="relative mx-auto min-h-dvh w-full max-w-[560px] overflow-hidden bg-black text-white">
-      <div className="absolute inset-x-5 top-[60px] z-10 flex gap-1.5">
+      <div className="absolute inset-x-5 top-[var(--top)] z-10 flex gap-1.5">
         <span className="h-[3px] flex-1 rounded-sm bg-white" />
         <span className="h-[3px] flex-1 rounded-sm" style={{ background: step === 2 ? "#FFFFFF" : "#1F1F1F" }} />
       </div>
@@ -92,8 +92,8 @@ export function WelcomeFlow({ heroUrl }: { heroUrl: string | null }) {
               }}
             />
           </div>
-          <div className="absolute left-6 top-[76px] text-xl font-bold uppercase tracking-[0.04em]">CROWDCUT</div>
-          <div className="relative flex min-h-dvh flex-col justify-end gap-[18px] px-5 pb-[34px] pt-[300px]">
+          <div className="absolute left-6 top-[calc(var(--top)+16px)] text-xl font-bold uppercase tracking-[0.04em]">CROWDCUT</div>
+          <div className="relative flex min-h-dvh flex-col justify-end gap-[18px] px-5 pb-[max(34px,calc(var(--safe-bottom)+16px))] pt-[300px]">
             <h1 className="m-0 text-[34px] font-bold leading-[1.05]">Film the festival. End up in the aftermovie.</h1>
             <div className="flex flex-col gap-2.5 text-[15px] text-[#B0B0B0]">
               <div className="flex gap-2.5"><span className="font-bold text-white">1</span>Send your clips from the festival.</div>
@@ -107,7 +107,7 @@ export function WelcomeFlow({ heroUrl }: { heroUrl: string | null }) {
           </div>
         </>
       ) : (
-        <div className="relative flex min-h-dvh flex-col px-5 pb-[34px] pt-[110px]">
+        <div className="relative flex min-h-dvh flex-col px-5 pb-[max(34px,calc(var(--safe-bottom)+16px))] pt-[calc(var(--top)+50px)]">
           <h1 className="m-0 text-[34px] font-bold leading-[1.05]">How should the credits say it?</h1>
           <p className="m-0 mt-2.5 text-[15px] text-[#8A8A8A]">This is what shows at the end of every video you&apos;re in.</p>
           <div className="mt-8 flex flex-col items-center gap-4">

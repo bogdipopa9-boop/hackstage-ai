@@ -93,7 +93,7 @@ export function VideosTab({
       <button
         type="button"
         onClick={onNewVideo}
-        className="fixed bottom-[100px] right-4 z-30 flex h-[52px] items-center gap-2 rounded-2xl bg-white px-5 text-[15px] font-bold text-black md:hidden"
+        className="fixed bottom-[calc(max(16px,var(--safe-bottom))+84px)] right-4 z-30 flex h-[52px] items-center gap-2 rounded-2xl bg-white px-5 text-[15px] font-bold text-black md:hidden"
       >
         <PlusIcon />
         New video

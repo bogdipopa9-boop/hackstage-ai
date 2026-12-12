@@ -15,7 +15,7 @@ export default function MyFestivalsPage() {
   );
 }
 
-const MAIN = "flex min-h-dvh flex-1 flex-col bg-black px-5 py-8 text-white sm:px-10";
+const MAIN = "flex min-h-dvh flex-1 flex-col bg-black px-5 pb-8 pt-[max(2rem,var(--top))] text-white sm:px-10";
 
 function ListSkeleton() {
   return (

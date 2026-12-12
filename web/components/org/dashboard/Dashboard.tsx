@@ -75,7 +75,7 @@ export function Dashboard({
         email={email}
         onTab={go}
       />
-      <main className="min-w-0 flex-1 px-4 pb-36 pt-14 md:px-9 md:pb-10 md:pt-7">
+      <main className="min-w-0 flex-1 px-4 pb-[calc(max(16px,var(--safe-bottom))+128px)] pt-[var(--top)] md:px-9 md:pb-10 md:pt-7">
         <PhoneHeader festival={festival} theme={theme} />
         {tab === "videos" ? (
           <VideosTab

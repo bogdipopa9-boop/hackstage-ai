@@ -37,7 +37,7 @@ export function LandingList({
 
   return (
     <div className="mx-auto flex w-full max-w-[560px] flex-col gap-3.5 px-4 pb-10">
-      <div className="sticky top-0 z-10 flex flex-col gap-4 bg-black pb-1.5 pt-14">
+      <div className="sticky top-0 z-10 flex flex-col gap-4 bg-black pb-1.5 pt-[var(--top)]">
         <LandingHeader city={city} />
         <SearchBar value={query} onChange={setQuery} />
       </div>

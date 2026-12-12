@@ -7,6 +7,7 @@ import { useFestival } from "@/components/festival/FestivalProvider";
 import { FailedList } from "./FailedList";
 import { SentView } from "./SentView";
 import { UploadProgress } from "./UploadProgress";
+import { NAV_NONE } from "@/components/app/PageTransition";
 
 /** /f/[slug]/done: upload progress first (BPUploading), then "You're in." (BPSent); failures get Retry / Skip. */
 export function DoneScreen() {
@@ -22,7 +23,7 @@ export function DoneScreen() {
 
   const nothing = phase === "idle" || uploadSlug !== festival.slug;
   useEffect(() => {
-    if (nothing) router.replace(`/f/${festival.slug}`);
+    if (nothing) router.replace(`/f/${festival.slug}`, { transitionTypes: [NAV_NONE] });
   }, [nothing, router, festival.slug]);
 
   if (nothing) return <div className="min-h-dvh bg-black" />;

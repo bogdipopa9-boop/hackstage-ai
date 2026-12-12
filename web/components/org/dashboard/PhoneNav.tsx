@@ -28,7 +28,7 @@ export function PhoneTabBar({ tab, onTab }: { tab: DashboardTab; onTab: (t: Dash
   return (
     <nav
       aria-label="Dashboard sections"
-      className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-6 pb-[max(16px,env(safe-area-inset-bottom))] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-6 pb-[max(16px,var(--safe-bottom))] md:hidden"
     >
       <div className="flex h-14 w-full max-w-[340px] rounded-[20px] border border-[#2A2A2A] bg-[#141414] p-[3px] shadow-[0_12px_34px_rgba(0,0,0,0.55)]">
         {PHONE_TABS.map((t) => {

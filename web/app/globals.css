@@ -63,11 +63,149 @@
   --shadow-fest-btn: var(--btn-shadow);
 }
 
+/* Black in every state: before the first paint, behind iOS overscroll, behind the status bar. */
+html {
+  background-color: #000;
+  -webkit-tap-highlight-color: transparent; /* no grey flash on tap; buttons get the press state below */
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   background: var(--c-bg);
   color: var(--c-text);
   font-family: var(--font-body);
   font-weight: var(--font-body-weight);
+}
+
+/* Home-screen web app: no rubber band on the whole app, and a soft scrim under the status bar so
+   scrolled content doesn't run under the clock (statusBarStyle is black-translucent). */
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--safe-top);
+    z-index: 2147483000;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.35));
+  }
+}
+
+@layer base {
+  /* No double-tap zoom anywhere (the camera uses double tap to flip); pinch zoom still works.
+     Base layer, so touch-none / .no-callout / inline touch-action still win. */
+  *,
+  ::before,
+  ::after {
+    touch-action: manipulation;
+  }
+
+  /* Press feedback for everything tappable: a quick scale-down and a slight dim.
+     The pressed state is [data-pressed], set from pointer events by components/app/PressHaptics.tsx
+     (iOS applies :active late and drops it the instant the finger lifts; the attribute shows on touch
+     down and is held >= 110 ms so a quick tap, and the snapshot a link tap fades out, still shows it);
+     :focus-visible:active covers the keyboard (Space). Uses the independent `scale` property, so
+     translate-based positioning (-translate-x-1/2 …) keeps working. In the base layer, so any scale-* /
+     opacity-* utility on an element wins over this. Opt out with data-no-press (also: the record
+     button, trim handles, sliders, disabled buttons). Round icon buttons (.press-round) have their own,
+     stronger press below. */
+  :is(button, a[href], [role="button"], summary, input:is([type="button"], [type="submit"])):not(
+      :disabled,
+      [aria-disabled="true"],
+      .no-callout,
+      .trim-handle,
+      [role="slider"],
+      [data-no-press],
+      .press-round
+    ) {
+    transition:
+      scale 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 220ms ease-out;
+  }
+  :is(button, a[href], [role="button"], summary, input:is([type="button"], [type="submit"])):not(
+      :disabled,
+      [aria-disabled="true"],
+      .no-callout,
+      .trim-handle,
+      [role="slider"],
+      [data-no-press],
+      .press-round
+    ):is([data-pressed], :focus-visible:active) {
+    opacity: 0.8;
+    transition-duration: 80ms;
+    transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  /* The scale-down only when motion is fine; with reduced motion the press is the dim alone. */
+  @media (prefers-reduced-motion: no-preference) {
+    :is(button, a[href], [role="button"], summary, input:is([type="button"], [type="submit"])):not(
+        :disabled,
+        [aria-disabled="true"],
+        .no-callout,
+        .trim-handle,
+        [role="slider"],
+        [data-no-press],
+        .press-round
+      ):is([data-pressed], :focus-visible:active) {
+      scale: 0.96;
+    }
+  }
+}
+
+/* Round icon buttons (Back / ✕ / Next / flip: GLASS in components/festival/RoundButton.tsx, which
+   carries .press-round): an unmistakable, native-feeling press. Down in 70 ms to 0.88 with the surface
+   lighting up (glass: a white wash and a brighter rim; .press-dark, for solid light buttons such as the
+   white Next: a dark wash), back up on a spring (one ~1 % overshoot, settles in ~400 ms). Unlayered,
+   so it beats the bg / border / transition utilities on these buttons; opacity keeps a 250 ms fade for
+   buttons that fade in and out (the flip button). Reduced motion: the wash only, no scale. */
+:root {
+  --press-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --press-spring: linear(
+      0, 0.044 3%, 0.152 6%, 0.295 9%, 0.452 12%, 0.651 16%, 0.819 20%, 0.946 24%, 1.029 28%, 1.076 32%,
+      1.095 37%, 1.086 42%, 1.059 48%, 1.026 55%, 1.002 63%, 0.991 72%, 0.993 82%, 1
+    );
+  }
+}
+:is(button, a[href], [role="button"]).press-round:not(:disabled, [aria-disabled="true"], [data-no-press]) {
+  --press-wash: rgb(255 255 255 / 0.18);
+  --press-rim: rgb(255 255 255 / 0.32);
+  box-shadow:
+    inset 0 0 0 1px transparent,
+    inset 0 0 0 99px transparent;
+  transition:
+    scale 400ms var(--press-spring),
+    box-shadow 220ms ease-out,
+    border-color 220ms ease-out,
+    opacity 250ms ease-out;
+}
+:is(button, a[href], [role="button"]).press-round.press-dark {
+  --press-wash: rgb(0 0 0 / 0.16);
+  --press-rim: transparent;
+}
+:is(button, a[href], [role="button"]).press-round:not(:disabled, [aria-disabled="true"], [data-no-press]):is(
+    [data-pressed],
+    :focus-visible:active
+  ) {
+  border-color: rgb(255 255 255 / 0.4);
+  box-shadow:
+    inset 0 0 0 1px var(--press-rim),
+    inset 0 0 0 99px var(--press-wash);
+  transition-duration: 70ms, 70ms, 70ms, 250ms;
+  transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1), ease-out, ease-out, ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a[href], [role="button"]).press-round:not(:disabled, [aria-disabled="true"], [data-no-press]):is(
+      [data-pressed],
+      :focus-visible:active
+    ) {
+    scale: 0.88;
+  }
 }
 
 /* Squircle corners where supported; falls back to plain border-radius. */
@@ -84,7 +222,10 @@ body {
   }
 }
 
-/* 300 ms fade into a festival theme (spec 05/06). */
+/* Fade into a festival theme (spec 05/06). Opacity only (no transform left behind for the fixed
+   banner inside). On a hard load it fades the festival in; on a client navigation it runs on the live
+   page underneath the view-transition snapshots (the festival wrapper isn't captured), so it never
+   doubles up with the page transition below. */
 @keyframes fest-fade-in {
   from {
     opacity: 0;
@@ -94,7 +235,90 @@ body {
   }
 }
 .fest-fade {
-  animation: fest-fade-in 300ms ease both;
+  animation: fest-fade-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* Page transitions (components/app/PageTransition.tsx, used by the template.tsx files under app/):
+   React <ViewTransition> runs the browser's View Transitions on every Link / router.push navigation.
+   - .page-fade (untagged navigations): a plain cross-fade, 200 ms.
+   - .page-forward (transitionTypes nav-forward): the new page comes in from 28 px right while the old
+     one drifts 14 px left; .page-back (nav-back, the Back buttons) is the mirror image.
+   The old page fades with ease-in and the new one with ease-out, so both are mostly opaque in the
+   middle: no dip to black between two black full-screen pages (that dip read as a flicker). Only
+   opacity and transform on the snapshots (compositor-only, also in Safari); nothing is left on the
+   live DOM, so fixed / sticky / h-dvh screens are untouched. Reduced motion: the cross-fade alone.
+   Browsers without view transitions just swap pages. */
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in-from-right {
+  from {
+    transform: translateX(28px);
+  }
+}
+@keyframes vt-in-from-left {
+  from {
+    transform: translateX(-28px);
+  }
+}
+@keyframes vt-out-to-left {
+  to {
+    transform: translateX(-14px);
+  }
+}
+@keyframes vt-out-to-right {
+  to {
+    transform: translateX(14px);
+  }
+}
+::view-transition {
+  pointer-events: none; /* taps during the transition reach the new page */
+}
+::view-transition-group(*) {
+  animation-duration: 260ms;
+}
+::view-transition-old(.page-fade) {
+  animation: vt-fade-out 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(.page-fade) {
+  animation: vt-fade-in 200ms cubic-bezier(0, 0, 0.2, 1) both;
+}
+::view-transition-old(.page-forward) {
+  animation:
+    vt-fade-out 180ms cubic-bezier(0.4, 0, 1, 1) both,
+    vt-out-to-left 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+::view-transition-new(.page-forward) {
+  animation:
+    vt-fade-in 180ms cubic-bezier(0, 0, 0.2, 1) both,
+    vt-in-from-right 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+::view-transition-old(.page-back) {
+  animation:
+    vt-fade-out 180ms cubic-bezier(0.4, 0, 1, 1) both,
+    vt-out-to-right 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+::view-transition-new(.page-back) {
+  animation:
+    vt-fade-in 180ms cubic-bezier(0, 0, 0.2, 1) both,
+    vt-in-from-left 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page-forward),
+  ::view-transition-old(.page-back) {
+    animation: vt-fade-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  ::view-transition-new(.page-forward),
+  ::view-transition-new(.page-back) {
+    animation: vt-fade-in 160ms cubic-bezier(0, 0, 0.2, 1) both;
+  }
 }
 
 /* Themed headings (UI v2): festival heading font, always uppercase like the mockups. */

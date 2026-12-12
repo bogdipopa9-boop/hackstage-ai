@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Theme } from "@/lib/theme/schema";
 import { FestivalCapture, type CaptureFestival } from "@/components/festival/FestivalCapture";
 
@@ -9,7 +9,8 @@ const H = 844;
 
 /**
  * Phone frame around the real v2 festival screen (FestivalCapture preview) rendered at 390x844 and
- * scaled to `width`. `children` replaces the screen (setup skeleton).
+ * scaled to `width`. `children` replaces the screen (setup skeleton). `--top` is pinned to the mockup's
+ * 54 px status bar so the top row sits where it does on a phone.
  */
 export function PhonePreview({
   festival,
@@ -31,7 +32,7 @@ export function PhonePreview({
         className="relative overflow-hidden rounded-[40px] border-8 border-[#1F1F1F] bg-black"
         style={{ width: width + 16, height: H * scale + 16 }}
       >
-        <div className="absolute left-0 top-0 origin-top-left" style={{ width: W, height: H, transform: `scale(${scale})` }}>
+        <div className="absolute left-0 top-0 origin-top-left" style={{ width: W, height: H, transform: `scale(${scale})`, "--top": "54px" } as CSSProperties}>
           {children ?? (
             <div className="fest-fade h-full w-full" inert>
               <FestivalCapture festival={festival} theme={theme} preview />

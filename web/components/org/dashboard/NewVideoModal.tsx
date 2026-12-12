@@ -122,7 +122,7 @@ export function NewVideoModal({
         aria-labelledby="new-video-q"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92dvh] w-full max-w-[600px] flex-col gap-5 overflow-y-auto rounded-t-[26px] border border-[#2A2A2A] bg-[#0C0C0C] px-4 pb-8 pt-3 outline-none md:gap-[22px] md:rounded-[22px] md:p-6"
+        className="flex max-h-[92dvh] w-full max-w-[600px] flex-col gap-5 overflow-y-auto rounded-t-[26px] border border-[#2A2A2A] bg-[#0C0C0C] px-4 pb-[max(32px,calc(var(--safe-bottom)+16px))] pt-3 outline-none md:gap-[22px] md:rounded-[22px] md:p-6"
       >
         <span aria-hidden="true" className="h-[5px] w-10 self-center rounded-[3px] bg-[#3A3A3A] md:hidden" />
         <div className="flex items-center justify-between">

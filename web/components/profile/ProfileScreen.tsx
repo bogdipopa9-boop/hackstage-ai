@@ -8,6 +8,7 @@ import { api } from "@/lib/client/api";
 import { uploadAvatar } from "@/lib/client/avatar";
 import { formatDuration } from "@/lib/client/format";
 import { useMe } from "@/lib/client/me";
+import { isDemoMode } from "@/lib/demo/festivals";
 import { signOut } from "@/lib/client/session";
 import { Avatar } from "./Avatar";
 import { AvatarInputs } from "./AvatarInputs";
@@ -30,7 +31,8 @@ export function ProfileScreen() {
   const libraryRef = useRef<HTMLInputElement>(null);
 
   const loadMine = () =>
-    api<Mine>("/api/me/submissions")
+    // Demo mode has no database: nothing was really sent, so don't ask the server (it would answer 500).
+    (isDemoMode() ? Promise.resolve<Mine>({ festivals: [], credited_videos: [] }) : api<Mine>("/api/me/submissions"))
       .then(setMine)
       .catch(() => setMine({ festivals: [], credited_videos: [] }));
 
@@ -89,15 +91,15 @@ export function ProfileScreen() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col gap-[22px] px-4 pb-10 pt-14">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col gap-[22px] px-4 pb-10 pt-[var(--top)]">
       <ScreenHeader
         back="/"
         title="Profile"
         right={
           <Link href="/me/settings" aria-label="Settings" className={SQUARE_BTN}>
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="3" />
-              <path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
             </svg>
           </Link>
         }
@@ -163,8 +165,17 @@ export function ProfileScreen() {
       <section className="flex flex-col gap-2.5">
         <div className={LABEL}>CLIPS YOU SENT</div>
         {mine !== null && clips.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#2A2A2A] p-4 text-sm text-[#8A8A8A]">
-            Nothing sent yet. Pick a festival and film something.
+          <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-[#2A2A2A] p-4 text-sm text-[#8A8A8A]">
+            <span>Nothing sent yet. Pick a festival and film something.</span>
+            <Link
+              href="/"
+              className="flex h-11 items-center gap-1.5 rounded-full bg-white px-5 text-sm font-semibold text-black focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white"
+            >
+              Browse festivals
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </Link>
           </div>
         ) : (
           <div className="grid grid-cols-4 gap-1.5">

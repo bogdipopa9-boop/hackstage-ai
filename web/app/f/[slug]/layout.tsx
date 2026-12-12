@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { isSupabaseConfigured } from "@/lib/env";
-import { getPublicFestival } from "@/lib/data/festivals";
+import { getPublicFestival, type PublicFestival } from "@/lib/data/festivals";
 import { isNotEnded } from "@/lib/data/dates";
 import { AuthGate } from "@/components/profile/AuthGate";
 import { FestivalProvider } from "@/components/festival/FestivalProvider";
@@ -23,7 +23,13 @@ async function FestivalShell({ children, params }: Props) {
   const { slug } = await params;
   await connection();
   if (!isSupabaseConfigured()) return <NotConfigured what="This festival page" />;
-  const festival = await getPublicFestival(decodeURIComponent(slug));
+  let festival: PublicFestival | null;
+  try {
+    festival = await getPublicFestival(decodeURIComponent(slug));
+  } catch (err) {
+    console.error(err);
+    return <NotConfigured what="This festival page" reason="Couldn't load the festival. Try again in a moment." />;
+  }
   if (!festival) notFound();
   return (
     <FestivalProvider initial={festival} ended={!isNotEnded(festival.ends_on)}>

@@ -123,9 +123,10 @@ export const useUploads = create<UploadState>((set, get) => {
       const sent = await sendBatch(festivalId, consentText, batch, patchFile);
       set((s) => ({ sentCount: s.sentCount + sent, phase: "finished" }));
     } catch (err) {
-      // The batch never started (or /complete failed): every file in it counts as failed.
+      // The batch never started or /complete failed: nothing was confirmed, so every file in it
+      // counts as failed (Retry sends them again in a new submission).
       const message = err instanceof Error ? err.message : "Upload failed";
-      batch.forEach((f) => f.status !== "done" && patchFile(f.key, { status: "failed", progress: 0, error: message }));
+      batch.forEach((f) => patchFile(f.key, { status: "failed", progress: 0, error: message }));
       set({ phase: "error", error: message });
     }
   };

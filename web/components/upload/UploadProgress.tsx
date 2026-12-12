@@ -14,9 +14,18 @@ const stateLabel = (f: UploadFile) => {
 };
 
 /** BPUploading: big %, one bar per file, "keep the app open". */
-export function UploadProgress({ files, onContinue }: { files: UploadFile[]; onContinue: () => void }) {
+export function UploadProgress({
+  files,
+  finished,
+  onContinue,
+}: {
+  files: UploadFile[];
+  /** The batch is confirmed with /complete. */
+  finished: boolean;
+  onContinue: () => void;
+}) {
   const pct = Math.round(overallProgress(files) * 100);
-  const allDone = files.length > 0 && files.every((f) => f.status === "done");
+  const allDone = finished && files.length > 0 && files.every((f) => f.status === "done");
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col bg-black px-5 pb-10 pt-[120px] text-white">
       <div className="fest-heading text-[96px] leading-[0.84] text-fest-primary tabular-nums">{pct}%</div>

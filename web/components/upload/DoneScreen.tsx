@@ -43,5 +43,5 @@ export function DoneScreen() {
   if (showSent || (phase === "finished" && files.length === 0)) {
     return <SentView sentCount={sentCount} slug={festival.slug} />;
   }
-  return <UploadProgress files={files} onContinue={() => setShowSent(true)} />;
+  return <UploadProgress files={files} finished={phase === "finished"} onContinue={() => setShowSent(true)} />;
 }

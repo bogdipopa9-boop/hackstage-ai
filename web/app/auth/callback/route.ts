@@ -2,14 +2,12 @@ import { NextResponse, connection, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { configuredAppUrl, isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
-import { getMe } from "@/lib/data/me";
 import { redirectOrigin } from "@/lib/api/redirect-origin";
 import { safeNext } from "@/lib/client/safe-next";
 
 /**
  * Magic-link landing (spec 05 /org/login). Exchanges the PKCE `code` (or a `token_hash` from a
- * custom email template) for a session cookie, then redirects to `next` (same-origin paths only).
- * Organizers go to /org.
+ * custom email template) for a session cookie, then redirects to `next` (same-origin paths only; default /org).
  */
 export async function GET(request: NextRequest) {
   await connection();
@@ -40,13 +38,5 @@ export async function GET(request: NextRequest) {
   }
   if (!userId) return fail("link");
 
-  try {
-    const me = await getMe(userId);
-    if (me.kind === "festival") {
-      return NextResponse.redirect(new URL("/org", origin));
-    }
-  } catch (err) {
-    console.error("auth callback: profile lookup failed", err);
-  }
   return NextResponse.redirect(new URL(next, origin));
 }

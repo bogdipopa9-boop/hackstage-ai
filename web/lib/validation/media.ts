@@ -7,6 +7,7 @@ import {
   MAX_VIDEO_SECONDS,
   VIDEO_MIME_TYPES,
 } from "@/lib/limits";
+import { isValidTrim } from "@/lib/trim";
 
 export const mediaFileSchema = z
   .object({
@@ -16,6 +17,9 @@ export const mediaFileSchema = z
     duration_s: z.number().nonnegative().optional(),
     width: z.number().int().positive().optional(),
     height: z.number().int().positive().optional(),
+    /** Trim as metadata (videos only): kept part in seconds, 0 ≤ start < end ≤ duration_s. */
+    trim_start_s: z.number().nonnegative().nullable().optional(),
+    trim_end_s: z.number().nonnegative().nullable().optional(),
   })
   .superRefine((f, ctx) => {
     const isVideo = f.type === "video";
@@ -28,6 +32,19 @@ export const mediaFileSchema = z
     }
     if (isVideo && f.duration_s !== undefined && f.duration_s > MAX_VIDEO_SECONDS) {
       ctx.addIssue({ code: "custom", path: ["duration_s"], message: "video too long" });
+    }
+    const start = f.trim_start_s ?? null;
+    const end = f.trim_end_s ?? null;
+    if (start !== null || end !== null) {
+      if (!isVideo) {
+        ctx.addIssue({ code: "custom", path: ["trim_start_s"], message: "only videos can be trimmed" });
+      } else if (start === null || end === null) {
+        ctx.addIssue({ code: "custom", path: [start === null ? "trim_start_s" : "trim_end_s"], message: "send both trim values" });
+      } else if (f.duration_s === undefined) {
+        ctx.addIssue({ code: "custom", path: ["duration_s"], message: "duration_s is required with a trim" });
+      } else if (!isValidTrim(start, end, f.duration_s)) {
+        ctx.addIssue({ code: "custom", path: ["trim_end_s"], message: "trim must satisfy 0 ≤ start < end ≤ duration_s" });
+      }
     }
   });
 

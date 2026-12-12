@@ -49,6 +49,8 @@ export async function buildJobRequest(job: VideoJob): Promise<JobRequest> {
       duration_s: x.duration_s,
       width: x.width,
       height: x.height,
+      trim_start_s: x.trim_start_s ?? null,
+      trim_end_s: x.trim_end_s ?? null,
       contributor_id: x.contributor_id,
     })),
   );

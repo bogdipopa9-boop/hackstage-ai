@@ -85,6 +85,8 @@ export async function registerMedia(userId: string, submissionId: string, files:
       duration_s: file.duration_s ?? null,
       width: file.width ?? null,
       height: file.height ?? null,
+      trim_start_s: file.trim_start_s ?? null,
+      trim_end_s: file.trim_end_s ?? null,
       status: "pending_upload",
     };
   });

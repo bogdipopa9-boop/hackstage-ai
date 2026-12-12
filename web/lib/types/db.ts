@@ -58,6 +58,9 @@ export type Media = {
   duration_s: number | null;
   width: number | null;
   height: number | null;
+  /** Trim as metadata (0003): kept part of a video in seconds, null when untrimmed. */
+  trim_start_s: number | null;
+  trim_end_s: number | null;
   status: MediaStatus;
   created_at: string;
 };

@@ -23,6 +23,7 @@ async function buildDone(job: VideoJob): Promise<CallbackBody> {
     .order("created_at", { ascending: true });
   if (error) throw error;
   const media = (data ?? []) as Media[];
+  // The mock ignores trim_start_s / trim_end_s and returns the first clip whole.
   const first = media.find((m) => m.type === "video");
   if (!first) return { job_id: job.id, status: "failed", error: "Mock engine: job has no video clip" };
   return {

@@ -20,6 +20,9 @@ export const jobRequestSchema = z.object({
       duration_s: z.number().nullable(),
       width: z.number().nullable(),
       height: z.number().nullable(),
+      /** Kept part of a video in seconds (trim as metadata); null when untrimmed. */
+      trim_start_s: z.number().nullable(),
+      trim_end_s: z.number().nullable(),
       contributor_id: z.string().uuid(),
     }),
   ),

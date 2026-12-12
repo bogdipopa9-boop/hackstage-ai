@@ -93,7 +93,9 @@ async function callOnce(
 export async function generateTheme(args: GenerateArgs): Promise<Theme> {
   const { signals, coverUrl, logoUrl } = args;
   if (!signals.ok && !coverUrl && !logoUrl) throw new NoInputError();
-  const client = args.client ?? new Anthropic({ apiKey: anthropicApiKey() });
+  // The whole pipeline must finish inside the route's 60 s maxDuration (a killed function leaves
+  // theme_status = 'generating'), so fail fast instead of the SDK's 10 min timeout and 2 retries.
+  const client = args.client ?? new Anthropic({ apiKey: anthropicApiKey(), timeout: 25_000, maxRetries: 0 });
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: buildContent(args) }];
 
   const first = (await callOnce(client, messages)) as

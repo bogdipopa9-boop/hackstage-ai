@@ -63,9 +63,11 @@ export async function extractSite(url: string): Promise<SiteSignals> {
         url,
         formats: ["branding", "screenshot", "rawHtml"],
         onlyMainContent: false,
-        timeout: 30000,
+        // Spec 06 says 30000, but we abort at 20 s (below), so let Firecrawl give up first.
+        timeout: 18000,
       }),
-      signal: AbortSignal.timeout(45000),
+      // Leaves room for Claude + fonts inside the route's 60 s maxDuration (see generate.ts).
+      signal: AbortSignal.timeout(20_000),
     });
     if (!res.ok) return fail;
     const json = (await res.json()) as { success?: boolean; data?: Record<string, unknown> };

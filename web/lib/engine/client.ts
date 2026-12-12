@@ -14,12 +14,27 @@ export function engineMode(): "mock" | "real" {
 
 const DAY = 24 * 3600;
 
+/**
+ * Send-side failure. Guarded on `queued`: if an engine callback already moved the job on
+ * (processing / done / failed), a late send error must not overwrite it.
+ */
 async function failJob(jobId: string, message: string) {
   const { error } = await createAdminClient()
     .from("video_jobs")
     .update({ status: "failed", error: message.slice(0, 1000), updated_at: new Date().toISOString() })
-    .eq("id", jobId);
+    .eq("id", jobId)
+    .eq("status", "queued");
   if (error) console.error("failJob update failed", error);
+}
+
+/** `engine_job_id` from a 2xx body, or null: it is informational ("if any", spec 03), never required. */
+function engineJobIdFrom(text: string): string | null {
+  try {
+    const parsed = jobAcceptedSchema.safeParse(JSON.parse(text));
+    return parsed.success ? parsed.data.engine_job_id : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Builds the spec 08 request from the DB. Throws if the job or its media are gone. */
@@ -98,7 +113,7 @@ export async function sendJob(jobId: string): Promise<void> {
       return;
     }
 
-    let engineJobId: string;
+    let engineJobId: string | null;
     if (engineMode() === "mock") {
       engineJobId = acceptJob(jobId);
     } else {
@@ -127,23 +142,20 @@ export async function sendJob(jobId: string): Promise<void> {
         await failJob(jobId, `Engine responded ${res.status}: ${text}`);
         return;
       }
-      let parsed;
-      try {
-        parsed = jobAcceptedSchema.safeParse(JSON.parse(text));
-      } catch {
-        parsed = null;
-      }
-      if (!parsed?.success) {
-        await failJob(jobId, `Engine response had no engine_job_id: ${text}`);
-        return;
-      }
-      engineJobId = parsed.data.engine_job_id;
+      // Any 2xx means the engine took the job (spec 08 expects 202 { engine_job_id }). Failing it
+      // here would make `failed` terminal and drop the engine's later `done` callback.
+      engineJobId = engineJobIdFrom(text);
     }
 
+    // The id is stored whatever the status: a fast callback may already have advanced the job.
+    if (engineJobId) {
+      const { error: ie } = await db.from("video_jobs").update({ engine_job_id: engineJobId }).eq("id", jobId);
+      if (ie) console.error("could not store engine_job_id", ie);
+    }
     // Do not overwrite a status the engine already advanced via callback.
     const { error: ue } = await db
       .from("video_jobs")
-      .update({ status: "sent", engine_job_id: engineJobId, updated_at: new Date().toISOString() })
+      .update({ status: "sent", updated_at: new Date().toISOString() })
       .eq("id", jobId)
       .eq("status", "queued");
     if (ue) throw ue;

@@ -1,6 +1,16 @@
 import { z } from "zod";
+import { IMAGE_MIME_TYPES } from "@/lib/limits";
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "expected YYYY-MM-DD");
+/** True for a real calendar date in YYYY-MM-DD (rejects 2026-02-30, 2026-13-01). */
+export function isCalendarDate(s: string): boolean {
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "expected YYYY-MM-DD")
+  .refine(isCalendarDate, "not a real date");
 
 export const createFestivalSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -15,14 +25,20 @@ export const createFestivalSchema = z.object({
 });
 export type CreateFestivalInput = z.infer<typeof createFestivalSchema>;
 
-export const updateFestivalSchema = createFestivalSchema
-  .partial()
-  .extend({ is_published: z.boolean().optional() });
+/** PATCH: every field optional; lat/lng may also be null to clear the location. */
+export const updateFestivalSchema = createFestivalSchema.partial().extend({
+  lat: z.number().min(-90).max(90).nullable().optional(),
+  lng: z.number().min(-180).max(180).nullable().optional(),
+  is_published: z.boolean().optional(),
+});
 export type UpdateFestivalInput = z.infer<typeof updateFestivalSchema>;
+
+/** Types the `covers` bucket accepts (0004_hardening.sql): photos, plus SVG for logos. */
+export const COVER_MIME_TYPES = [...IMAGE_MIME_TYPES, "image/svg+xml"] as const;
 
 export const coverUploadSchema = z.object({
   kind: z.enum(["cover", "logo"]),
-  mime_type: z.string().min(1),
+  mime_type: z.enum(COVER_MIME_TYPES),
 });
 export type CoverUploadInput = z.infer<typeof coverUploadSchema>;
 

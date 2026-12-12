@@ -5,7 +5,8 @@ import { requireOwner } from "@/lib/api/auth";
 import { listFestivalMedia } from "@/lib/data/media";
 
 const querySchema = z.object({
-  status: z.enum(["pending_upload", "uploaded", "approved", "hidden"]).optional(),
+  // No `pending_upload`: those objects may not exist yet, and signing a missing object fails the whole page.
+  status: z.enum(["uploaded", "approved", "hidden"]).optional(),
   type: z.enum(["video", "image"]).optional(),
   cursor: z.string().optional(),
 });

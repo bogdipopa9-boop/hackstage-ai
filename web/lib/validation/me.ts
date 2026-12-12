@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DISPLAY_NAME_MAX, DISPLAY_NAME_MIN } from "@/lib/limits";
+import { DISPLAY_NAME_MAX, DISPLAY_NAME_MIN, IMAGE_MIME_TYPES } from "@/lib/limits";
 
 export const updateMeSchema = z.object({
   display_name: z.string().trim().min(DISPLAY_NAME_MIN).max(DISPLAY_NAME_MAX).optional(),
@@ -10,7 +10,8 @@ export const updateMeSchema = z.object({
 });
 export type UpdateMeInput = z.infer<typeof updateMeSchema>;
 
+/** Photo types only; the `avatars` bucket enforces the same list (0004_hardening.sql). */
 export const avatarUploadSchema = z.object({
-  mime_type: z.string().min(1).optional(),
+  mime_type: z.enum(IMAGE_MIME_TYPES).optional(),
 });
 export type AvatarUploadInput = z.infer<typeof avatarUploadSchema>;

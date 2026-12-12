@@ -1,0 +1,202 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import type { CreditedVideo, MySubmissionGroup } from "@/lib/data/me";
+import { api } from "@/lib/client/api";
+import { uploadAvatar } from "@/lib/client/avatar";
+import { formatDuration } from "@/lib/client/format";
+import { useMe } from "@/lib/client/me";
+import { signOut } from "@/lib/client/session";
+import { Avatar } from "./Avatar";
+import { AvatarInputs } from "./AvatarInputs";
+import { ProfileFields } from "./ProfileFields";
+import { ScreenHeader, SQUARE_BTN } from "./ScreenHeader";
+
+type Mine = { festivals: MySubmissionGroup[]; credited_videos: CreditedVideo[] };
+
+const LABEL = "px-1 text-xs font-semibold tracking-[0.08em] text-[#8A8A8A]";
+
+/** /me (FanProfile): photo + name, notify email, your videos, clips you sent, remove clips, delete account. */
+export function ProfileScreen() {
+  const router = useRouter();
+  const me = useMe((s) => s.me);
+  const status = useMe((s) => s.status);
+  const [mine, setMine] = useState<Mine | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const selfieRef = useRef<HTMLInputElement>(null);
+  const libraryRef = useRef<HTMLInputElement>(null);
+
+  const loadMine = () =>
+    api<Mine>("/api/me/submissions")
+      .then(setMine)
+      .catch(() => setMine({ festivals: [], credited_videos: [] }));
+
+  useEffect(() => {
+    void useMe
+      .getState()
+      .load()
+      .then((m) => (m ? loadMine() : undefined));
+  }, []);
+
+  const festivalName = (id: string) => mine?.festivals.find((g) => g.festival.id === id)?.festival.name ?? "Festival";
+  const clips = (mine?.festivals ?? []).flatMap((g) => g.submissions.flatMap((s) => s.media));
+  const videos = mine?.credited_videos ?? [];
+
+  const onPhoto = async (file: File) => {
+    setBusy(true);
+    try {
+      useMe.setState({ me: await uploadAvatar(file), status: "ready" });
+    } catch {
+      setMsg("Couldn't save the photo");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const removeClips = async () => {
+    if (!window.confirm("Remove all clips you sent? Videos that are already out stay as they are.")) return;
+    setBusy(true);
+    try {
+      await api("/api/me/media", { method: "DELETE" });
+      await loadMine();
+      setMsg("Your clips were removed.");
+    } catch {
+      setMsg("Couldn't remove your clips. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteAccount = async () => {
+    if (!window.confirm("Delete your account and all your clips? This can't be undone.")) return;
+    setBusy(true);
+    try {
+      await api("/api/me", { method: "DELETE" });
+      await signOut();
+      useMe.getState().reset();
+      router.replace("/");
+    } catch {
+      setMsg("Couldn't delete your account. Try again.");
+      setBusy(false);
+    }
+  };
+
+  if (status === "unconfigured") {
+    return <p className="mt-20 text-center text-[15px] text-[#8A8A8A]">Profiles need the database. Supabase is not configured yet.</p>;
+  }
+
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col gap-[22px] px-4 pb-10 pt-14">
+      <ScreenHeader
+        back="/"
+        title="Profile"
+        right={
+          <Link href="/me/settings" aria-label="Settings" className={SQUARE_BTN}>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" />
+            </svg>
+          </Link>
+        }
+      />
+
+      <div className="flex flex-col items-center gap-3">
+        <div className="relative">
+          <Avatar url={me?.avatar_url} name={me?.display_name} size={104} className="border border-[#2A2A2A]" />
+          <button
+            type="button"
+            aria-label="Change photo"
+            disabled={busy}
+            onClick={() => libraryRef.current?.click()}
+            className="absolute -bottom-1 -right-1 flex h-[34px] w-[34px] items-center justify-center rounded-full border-[3px] border-black bg-white"
+          >
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
+          </button>
+        </div>
+        <div className="text-2xl font-bold">{me?.display_name || "No name yet"}</div>
+        <div className="text-[13px] text-[#8A8A8A]">
+          In {videos.length} video{videos.length === 1 ? "" : "s"} · {clips.length} clip{clips.length === 1 ? "" : "s"} sent
+        </div>
+        <button type="button" className="text-[13px] font-semibold text-[#BDBDBD]" onClick={() => selfieRef.current?.click()} disabled={busy}>
+          Take a selfie
+        </button>
+      </div>
+
+      <ProfileFields />
+
+      <section className="flex flex-col gap-2.5">
+        <div className={LABEL}>YOUR VIDEOS</div>
+        {mine === null ? (
+          <div className="h-[86px] rounded-2xl border border-[#1F1F1F] bg-[#0C0C0C]" />
+        ) : videos.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[#2A2A2A] p-4 text-sm text-[#8A8A8A]">
+            No videos with your clips yet. We&apos;ll email you when one is out.
+          </div>
+        ) : (
+          videos.map((v) => (
+            <Link key={v.id} href={`/v/${v.id}`} className="flex items-center gap-3 rounded-2xl border border-[#1F1F1F] bg-[#0C0C0C] p-2.5">
+              <span className="h-16 w-12 shrink-0 overflow-hidden rounded-[10px] bg-[#141414]">
+                {v.thumbnail_url ? <img src={v.thumbnail_url} alt="" className="h-full w-full object-cover" /> : null}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-semibold">
+                  {festivalName(v.festival_id)} · {v.kind === "reel" ? "Reel" : "Aftermovie"}
+                </span>
+                <span className="block text-[13px] text-[#8A8A8A]">
+                  You&apos;re in the credits{v.duration_s ? ` · ${formatDuration(v.duration_s)}` : ""}
+                </span>
+              </span>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" strokeWidth="2.2" strokeLinecap="round">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </Link>
+          ))
+        )}
+      </section>
+
+      <section className="flex flex-col gap-2.5">
+        <div className={LABEL}>CLIPS YOU SENT</div>
+        {mine !== null && clips.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[#2A2A2A] p-4 text-sm text-[#8A8A8A]">
+            Nothing sent yet. Pick a festival and film something.
+          </div>
+        ) : (
+          <div className="grid grid-cols-4 gap-1.5">
+            {clips.slice(0, clips.length > 8 ? 7 : 8).map((c) => (
+              <span key={c.id} className="h-[90px] overflow-hidden rounded-[10px] bg-[#141414]">
+                {c.type === "video" ? (
+                  <video src={`${c.url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                ) : (
+                  <img src={c.url} alt="" className="h-full w-full object-cover" />
+                )}
+              </span>
+            ))}
+            {clips.length > 8 ? (
+              <span className="flex h-[90px] items-center justify-center rounded-[10px] bg-[#141414] text-[13px] text-[#8A8A8A]">
+                +{clips.length - 7}
+              </span>
+            ) : null}
+          </div>
+        )}
+      </section>
+
+      {msg ? <div className="text-center text-sm text-[#BDBDBD]">{msg}</div> : null}
+
+      <div className="mt-auto flex flex-col gap-1 text-center">
+        <button type="button" disabled={busy} onClick={removeClips} className="p-2.5 text-sm text-[#BDBDBD]">
+          Remove my clips from future videos
+        </button>
+        <button type="button" disabled={busy} onClick={deleteAccount} className="p-2.5 text-sm text-[#FF6F66]">
+          Delete my account
+        </button>
+      </div>
+      <AvatarInputs selfieRef={selfieRef} libraryRef={libraryRef} onFile={onPhoto} />
+    </div>
+  );
+}

@@ -58,7 +58,7 @@ export function ListingTab({
   };
 
   return (
-    <div className="flex max-w-[640px] flex-col gap-[22px]">
+    <div className="flex flex-col gap-[22px]">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="m-0 text-[28px] font-bold md:text-[30px]">Listing</h1>

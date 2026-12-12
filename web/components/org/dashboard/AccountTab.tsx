@@ -54,7 +54,7 @@ export function AccountTab({
   };
 
   return (
-    <div className="flex max-w-[640px] flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <h1 className="m-0 text-[28px] font-bold md:text-[30px]">Settings</h1>
 
       <div className="flex flex-col gap-4">

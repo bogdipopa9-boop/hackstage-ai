@@ -22,7 +22,7 @@ function DashboardSkeleton() {
   return (
     <main className="flex min-h-dvh flex-1 bg-black" aria-busy="true">
       <div className="hidden w-[250px] shrink-0 border-r border-[#1F1F1F] md:block" />
-      <div className="flex flex-1 flex-col gap-6 px-4 pt-[var(--top)] md:px-9 md:pt-7">
+      <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col gap-6 px-4 pt-[var(--top)] md:px-9 md:pt-7 xl:px-12 xl:pt-10">
         <div className="h-9 w-48 animate-pulse rounded-xl bg-[#111]" />
         <div className="h-[300px] animate-pulse rounded-[20px] bg-[#0C0C0C]" />
       </div>

@@ -19,6 +19,15 @@ import { Sidebar } from "./Sidebar";
 import { ThemeTab } from "./ThemeTab";
 import { VideosTab } from "./VideosTab";
 
+/** Desktop column width per tab, centered right of the sidebar: forms stay narrow, grids get room. */
+const TAB_WIDTH: Record<DashboardTab, string> = {
+  videos: "md:max-w-[1080px]",
+  inbox: "md:max-w-[1200px]",
+  listing: "md:max-w-[640px]",
+  theme: "md:max-w-[1000px]",
+  account: "md:max-w-[640px]",
+};
+
 /**
  * /org/festivals/:id (spec 05 Festival dashboard): neutral CROWDCUT style, only the festival logo +
  * name are branded. Sidebar on desktop, header + bottom bar on the phone (OrgPhone).
@@ -82,36 +91,38 @@ export function Dashboard({
         email={email}
         onTab={go}
       />
-      <main className="min-w-0 flex-1 px-4 pb-[calc(max(16px,var(--safe-bottom))+128px)] pt-[var(--top)] md:px-9 md:pb-10 md:pt-7">
-        <PhoneHeader festival={festival} theme={theme} festivals={festivals} current={current} tab={tab} />
-        {tab === "videos" ? (
-          <VideosTab
-            festival={festival}
-            stats={stats}
-            jobs={videos.jobs}
-            jobsStatus={videos.status}
-            newJobIds={newJobIds}
-            onNewVideo={() => setWizard(true)}
-            onRetry={videos.retry}
-            onTogglePublic={videos.setOutputPublic}
-            onPublish={() => setPublished(true)}
-          />
-        ) : tab === "inbox" ? (
-          <InboxTab festivalId={festival.id} stats={stats} onStatusChange={onStatusChange} />
-        ) : tab === "listing" ? (
-          <ListingTab festival={festival} onSaved={refresh} onPublishChange={setPublished} />
-        ) : tab === "theme" ? (
-          <ThemeTab festival={festival} onRegenerate={regenerate} generateError={generateError} onSaved={update} />
-        ) : (
-          <AccountTab
-            me={me}
-            email={email}
-            published={festival.is_published}
-            onMe={setMe}
-            onPublishChange={setPublished}
-            onOpenListing={() => go("listing")}
-          />
-        )}
+      <main className="min-w-0 flex-1 px-4 pb-[calc(max(16px,var(--safe-bottom))+128px)] pt-[var(--top)] md:px-9 md:pb-10 md:pt-7 xl:px-12 xl:pt-10">
+        <div className={`mx-auto w-full ${TAB_WIDTH[tab]}`}>
+          <PhoneHeader festival={festival} theme={theme} festivals={festivals} current={current} tab={tab} />
+          {tab === "videos" ? (
+            <VideosTab
+              festival={festival}
+              stats={stats}
+              jobs={videos.jobs}
+              jobsStatus={videos.status}
+              newJobIds={newJobIds}
+              onNewVideo={() => setWizard(true)}
+              onRetry={videos.retry}
+              onTogglePublic={videos.setOutputPublic}
+              onPublish={() => setPublished(true)}
+            />
+          ) : tab === "inbox" ? (
+            <InboxTab festivalId={festival.id} stats={stats} onStatusChange={onStatusChange} />
+          ) : tab === "listing" ? (
+            <ListingTab festival={festival} onSaved={refresh} onPublishChange={setPublished} />
+          ) : tab === "theme" ? (
+            <ThemeTab festival={festival} onRegenerate={regenerate} generateError={generateError} onSaved={update} />
+          ) : (
+            <AccountTab
+              me={me}
+              email={email}
+              published={festival.is_published}
+              onMe={setMe}
+              onPublishChange={setPublished}
+              onOpenListing={() => go("listing")}
+            />
+          )}
+        </div>
       </main>
       <PhoneTabBar tab={tab} onTab={go} />
       {wizard ? (

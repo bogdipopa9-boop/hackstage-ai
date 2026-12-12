@@ -3,6 +3,7 @@ import { handle, ok, parseBody, ApiError } from "@/lib/api/http";
 import { requireFestivalAccount } from "@/lib/api/auth";
 import { assertFestivalAsset } from "@/lib/api/paths";
 import { createFestival, listPublishedFestivals } from "@/lib/data/festivals";
+import { runArtistExtraction } from "@/lib/theme/artists";
 import { runThemeGeneration } from "@/lib/theme/run";
 import { createFestivalSchema } from "@/lib/validation/festivals";
 
@@ -24,12 +25,14 @@ export async function POST(req: Request) {
     assertFestivalAsset(body.cover_path, userId);
     assertFestivalAsset(body.logo_path, userId);
     const festival = await createFestival(userId, body);
+    // Theme and line-up run side by side: the theme never waits on, or fails because of, the artists.
     after(async () => {
-      try {
-        await runThemeGeneration(festival.id);
-      } catch (err) {
-        console.error("theme generation failed", err);
-      }
+      const [theme, artists] = await Promise.allSettled([
+        runThemeGeneration(festival.id),
+        runArtistExtraction(festival.id),
+      ]);
+      if (theme.status === "rejected") console.error("theme generation failed", theme.reason);
+      if (artists.status === "rejected") console.error("artist extraction failed", artists.reason);
     });
     return ok(festival, 201);
   });

@@ -66,6 +66,7 @@ export async function buildJobRequest(job: VideoJob): Promise<JobRequest> {
       height: x.height,
       trim_start_s: x.trim_start_s ?? null,
       trim_end_s: x.trim_end_s ?? null,
+      artist: x.artist_id && x.artist_name ? { id: x.artist_id, name: x.artist_name } : null,
       contributor_id: x.contributor_id,
     })),
   );

@@ -48,6 +48,32 @@ describe("registerMediaSchema", () => {
     expect(ok({ type: "video", mime_type: "video/mp4", size_bytes: 1000, trim_start_s: 1, trim_end_s: 2 })).toBe(false);
     expect(ok({ type: "image", mime_type: "image/jpeg", size_bytes: 1000, trim_start_s: 0, trim_end_s: 1 })).toBe(false);
   });
+  it("artist_id (added 12 Dec): a line-up slug, null or missing", () => {
+    const ok = (f: object) => registerMediaSchema.safeParse({ files: [f] }).success;
+    expect(ok({ ...file, artist_id: "dj-snake" })).toBe(true);
+    expect(ok({ ...file, artist_id: "dj-snake-2" })).toBe(true);
+    expect(ok({ ...file, artist_id: null })).toBe(true);
+    expect(ok(file)).toBe(true);
+    expect(ok({ ...file, artist_id: "DJ Snake" })).toBe(false);
+    expect(ok({ ...file, artist_id: "" })).toBe(false);
+    expect(ok({ ...file, artist_id: "a".repeat(89) })).toBe(false);
+  });
+});
+
+describe("updateFestivalSchema artists (added 12 Dec)", () => {
+  const ok = (artists: unknown) => updateFestivalSchema.safeParse({ artists }).success;
+  it("accepts names with optional https photos, up to 200", () => {
+    expect(ok([])).toBe(true);
+    expect(ok([{ name: "DJ Snake" }, { name: "IDK", image_url: null }, { name: "RAVA", image_url: "https://x.test/r.png" }])).toBe(true);
+    expect(ok(Array.from({ length: 200 }, (_, i) => ({ name: `Act ${i}` })))).toBe(true);
+  });
+  it("rejects more than 200, empty or long names, non-https photos and plain strings", () => {
+    expect(ok(Array.from({ length: 201 }, (_, i) => ({ name: `Act ${i}` })))).toBe(false);
+    expect(ok([{ name: " " }])).toBe(false);
+    expect(ok([{ name: "x".repeat(81) }])).toBe(false);
+    expect(ok([{ name: "A", image_url: "http://x.test/a.png" }])).toBe(false);
+    expect(ok(["DJ Snake"])).toBe(false);
+  });
 });
 
 describe("consentText", () => {

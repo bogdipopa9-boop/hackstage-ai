@@ -132,7 +132,15 @@ export type MediaItem = {
   /** Trim as metadata (videos only), seconds rounded to 0.01; unset = whole clip. */
   trim_start_s?: number;
   trim_end_s?: number;
+  /** Who the clip shows (artist picker, added 12 Dec): an id from the festival's artists; unset = not sure. */
+  artist_id?: string;
 };
+
+/** Item tagged with an artist (or untagged with null). Stored per item so per-clip choice can come later. */
+export function withArtist<T extends MediaItem>(it: T, artistId: string | null | undefined): T {
+  if ((it.artist_id ?? null) === (artistId || null)) return it;
+  return { ...it, artist_id: artistId || undefined };
+}
 
 /** The kept part of an item: its trim, or the whole clip. */
 export function itemTrim(it: Pick<MediaItem, "duration" | "trim_start_s" | "trim_end_s">): { start: number; end: number } {
@@ -165,6 +173,10 @@ type MediaState = {
   /** Hands the items to the uploader without revoking their preview URLs. */
   take: () => MediaItem[];
   clear: () => void;
+  /** Current artist choice (null = not sure); clips added later inherit it. Reset when switching festivals. */
+  artistId: string | null;
+  /** Sets the choice and tags every clip currently selected with it (null clears). */
+  setArtist: (artistId: string | null) => void;
 };
 
 let seq = 0;
@@ -216,10 +228,12 @@ export const useMediaStore = create<MediaState>((set, get) => ({
   slug: null,
   items: [],
   processing: false,
+  artistId: null,
   selectFestival: (slug) => {
     if (get().slug === slug) return;
     get().clear();
-    set({ slug });
+    // Artist ids belong to one festival's line-up.
+    set({ slug, artistId: null });
   },
   addFiles: async (files) => {
     if (!files.length) return;
@@ -228,7 +242,7 @@ export const useMediaStore = create<MediaState>((set, get) => ({
       // One at a time: decoding many full-size photos at once can crash an iPhone tab.
       for (const f of files) {
         const item = await prepare(f);
-        set((s) => ({ items: [...s.items, item] }));
+        set((s) => ({ items: [...s.items, withArtist(item, s.artistId)] }));
       }
     } finally {
       set({ processing: false });
@@ -240,7 +254,7 @@ export const useMediaStore = create<MediaState>((set, get) => ({
       const item = await prepare(file, { durationS, recorded: true });
       // MediaRecorder webm often reports no duration; trust the measured hold time.
       if (item.duration === undefined) item.duration = durationS;
-      set((s) => ({ items: [...s.items, item] }));
+      set((s) => ({ items: [...s.items, withArtist(item, s.artistId)] }));
     } finally {
       set({ processing: false });
     }
@@ -267,5 +281,8 @@ export const useMediaStore = create<MediaState>((set, get) => ({
   clear: () => {
     get().items.forEach((i) => URL.revokeObjectURL(i.url));
     set({ items: [] });
+  },
+  setArtist: (artistId) => {
+    set((s) => ({ artistId, items: s.items.map((i) => withArtist(i, artistId)) }));
   },
 }));

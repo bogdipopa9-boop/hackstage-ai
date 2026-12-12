@@ -133,6 +133,16 @@ Tailwind config maps these to utilities (`bg-fest-bg`, `text-fest-primary`, `fon
 
 If `theme` is null, use the neutral app style from file 05 (black, white, Space Grotesk) as the default theme so the page still renders. The cross-fade from the landing list starts from these same values.
 
+## Line-up extraction (added on 12 Dec 2026 by Razvan's request)
+
+`lib/theme/artists.ts`, best effort: it never throws and returns `[]` on any failure.
+
+1. **Firecrawl** reads the homepage (`markdown`, `links`, `html`). The line-up page is the best same-site link scored on its path and text: "line-up" > "artists" (also `artisti`) > "program", deeper paths, one-artist pages (id-like last segment) and query strings score lower. Firecrawl then reads that page; if there is none or it fails, the homepage is used.
+2. **Claude** (`ANTHROPIC_MODEL`, effort `low`) gets the page markdown with every image replaced by a numbered `[image N]` marker (images only in the HTML are listed after it) and calls one strict tool, `save_lineup`: `{ artists: [{ name, image: N | null }] }`. Claude never writes a URL: `N` is mapped back to the page's own image, and a photo is kept only if it is https and appears in the scraped page. Names keep the page's spelling; stages, sponsors and "TBA" are left out; with several editions, the newest. `tool_choice` stays `auto` because the current models reject a forced tool choice, so the prompt asks for the call.
+3. zod validates; names are trimmed, deduplicated case-insensitively, capped at 200 and given slug ids (file 03).
+
+Timeouts: Firecrawl 15 s per call, Claude 25 s, no retries, so two scrapes and the model fit in a 60 s function. It runs on festival create next to the theme (`Promise.allSettled` in `after()`), and from the Listing tab's "Find artists on the website" (file 04). New names are merged into the saved line-up; a festival never read before gets `[]` when nothing is found, so "we looked" is recorded.
+
 ## Timing
 
 Generation takes a few seconds to tens of seconds. The festival home renders with the default theme while `theme_status = generating` and polls `GET /api/festivals/:slug` every 3 s until it is `ready`. Run generation in the route handler with `export const maxDuration = 60`, and kick it off with Next.js `after()` so `POST /api/festivals` returns immediately.

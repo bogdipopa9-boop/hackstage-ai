@@ -109,6 +109,7 @@ describe("job request/body", () => {
       duration_s: 10,
       width: 1920,
       height: 1080,
+      artist: null,
       contributor_id: id,
     };
     const req = (media: object[]) => ({
@@ -122,6 +123,32 @@ describe("job request/body", () => {
     expect(jobRequestSchema.safeParse(req([{ ...item, trim_start_s: 1.5, trim_end_s: 8 }])).success).toBe(true);
     expect(jobRequestSchema.safeParse(req([{ ...item, trim_start_s: null, trim_end_s: null }])).success).toBe(true);
     expect(jobRequestSchema.safeParse(req([item])).success).toBe(false);
+  });
+  it("media items carry the artist the fan picked, or null (added 12 Dec)", () => {
+    const item = {
+      media_id: id,
+      type: "video" as const,
+      url: "https://x/clip.mp4",
+      mime_type: "video/mp4",
+      duration_s: 10,
+      width: 1920,
+      height: 1080,
+      trim_start_s: null,
+      trim_end_s: null,
+      contributor_id: id,
+    };
+    const req = (media: object[]) => ({
+      job_id: id,
+      kind: "reel",
+      festival: { id, name: "F", theme: {}, logo_url: null },
+      media,
+      contributors: [],
+      callback_url: "http://x/api/engine/callback",
+    });
+    expect(jobRequestSchema.safeParse(req([{ ...item, artist: { id: "dj-snake", name: "DJ Snake" } }])).success).toBe(true);
+    expect(jobRequestSchema.safeParse(req([{ ...item, artist: null }])).success).toBe(true);
+    expect(jobRequestSchema.safeParse(req([item])).success).toBe(false);
+    expect(jobRequestSchema.safeParse(req([{ ...item, artist: { id: "x" } }])).success).toBe(false);
   });
 });
 

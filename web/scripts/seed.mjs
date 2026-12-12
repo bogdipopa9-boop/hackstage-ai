@@ -86,6 +86,8 @@ for (const f of festivals) {
     lng: f.lng,
     theme: f.theme,
     theme_status: "ready",
+    // Line-up (migration 0005, added 12 Dec 2026): only artists the festival's own site announces.
+    artists: f.artists ?? [],
     is_published: true,
   };
   const { data: existing, error: findErr } = await db.from("festivals").select("id").eq("slug", f.slug).maybeSingle();

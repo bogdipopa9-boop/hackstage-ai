@@ -6,7 +6,7 @@ import { formatDuration } from "@/lib/client/format";
 import { Avatar } from "@/components/profile/Avatar";
 import { PlayIcon } from "./icons";
 
-/** One clip in the inbox grid: preview, length / Photo, contributor, Hide / Unhide. */
+/** One clip in the inbox grid: preview, artist label, length / Photo, contributor, Hide / Unhide. */
 export function InboxTile({
   item,
   onOpen,
@@ -24,7 +24,7 @@ export function InboxTile({
       <button
         type="button"
         onClick={onOpen}
-        aria-label={`${item.type === "video" ? "Play clip" : "Open photo"} from ${name}`}
+        aria-label={`${item.type === "video" ? "Play clip" : "Open photo"} from ${name}${item.artist ? `, filmed: ${item.artist.name}` : ""}`}
         className="relative aspect-[9/14] overflow-hidden rounded-lg bg-[#111] md:aspect-auto md:h-[210px] md:rounded-[14px]"
       >
         {item.type === "video" ? (
@@ -33,6 +33,14 @@ export function InboxTile({
           <img src={item.thumb_url ?? item.url} alt="" loading="lazy" className="h-full w-full object-cover" />
         )}
         {hidden ? <span className="absolute inset-0 bg-black/55" /> : null}
+        {item.artist ? (
+          <span
+            title={`Filmed: ${item.artist.name}`}
+            className="absolute left-2 top-2 max-w-[calc(100%-16px)] truncate rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold"
+          >
+            {item.artist.name}
+          </span>
+        ) : null}
         {item.type === "video" ? (
           <span className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90">
             <PlayIcon size={14} />

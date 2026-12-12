@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ArtistInputSchema, MAX_ARTISTS } from "@/lib/artists";
 import { IMAGE_MIME_TYPES } from "@/lib/limits";
 
 /** True for a real calendar date in YYYY-MM-DD (rejects 2026-02-30, 2026-13-01). */
@@ -25,11 +26,16 @@ export const createFestivalSchema = z.object({
 });
 export type CreateFestivalInput = z.infer<typeof createFestivalSchema>;
 
-/** PATCH: every field optional; lat/lng may also be null to clear the location. */
+/**
+ * PATCH: every field optional; lat/lng may also be null to clear the location.
+ * `artists` (added 12 Dec) replaces the line-up: names + optional https photos; the server builds
+ * the ids and removes duplicates (lib/artists.ts buildArtists).
+ */
 export const updateFestivalSchema = createFestivalSchema.partial().extend({
   lat: z.number().min(-90).max(90).nullable().optional(),
   lng: z.number().min(-180).max(180).nullable().optional(),
   is_published: z.boolean().optional(),
+  artists: z.array(ArtistInputSchema).max(MAX_ARTISTS).optional(),
 });
 export type UpdateFestivalInput = z.infer<typeof updateFestivalSchema>;
 

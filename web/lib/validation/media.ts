@@ -7,6 +7,7 @@ import {
   MAX_VIDEO_SECONDS,
   VIDEO_MIME_TYPES,
 } from "@/lib/limits";
+import { ARTIST_ID_RE, MAX_ARTIST_NAME } from "@/lib/artists";
 import { isValidTrim } from "@/lib/trim";
 
 export const mediaFileSchema = z
@@ -20,6 +21,8 @@ export const mediaFileSchema = z
     /** Trim as metadata (videos only): kept part in seconds, 0 ≤ start < end ≤ duration_s. */
     trim_start_s: z.number().nonnegative().nullable().optional(),
     trim_end_s: z.number().nonnegative().nullable().optional(),
+    /** Who the clip shows: an id from the festival's artists (checked by the server), null = not sure. */
+    artist_id: z.string().max(MAX_ARTIST_NAME + 8).regex(ARTIST_ID_RE).nullable().optional(),
   })
   .superRefine((f, ctx) => {
     const isVideo = f.type === "video";

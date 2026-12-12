@@ -104,6 +104,16 @@ create index on video_outputs (festival_id, created_at desc);
 
 A trigger creates a `profiles` row for every new `auth.users` row (kind `attendee`). Signing up through `/org/login` sets kind `festival`.
 
+**Artists** (added on 12 Dec 2026 by Razvan's request): migration `0005_artists.sql`.
+
+```sql
+alter table festivals add column artists jsonb;   -- line-up; null = never read from the site, [] = none found or all removed
+alter table media add column artist_id text,      -- who the clip shows (fan's pick), null = not sure
+                  add column artist_name text;    -- copied from the line-up when the clip is registered
+```
+
+`festivals.artists` is an array of at most 200 `{ id, name, image_url }`. `id` is the slug of the name, unique within the festival (`dj-snake`, then `dj-snake-2`); the server builds it, clients never send ids. `image_url` is an https photo taken from the festival's own site, or null. `media.artist_name` is a copy, so editing the line-up later never orphans a clip.
+
 GUESS: festival teammates. A `festival_members (festival_id, profile_id, role, invited_email, accepted_at)` table lets the owner invite people from Account settings; owner-only checks become member checks. Skip it if time is short: single-owner festivals still work.
 
 ## Storage buckets

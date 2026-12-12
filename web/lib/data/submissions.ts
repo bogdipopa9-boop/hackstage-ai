@@ -1,4 +1,5 @@
 import { ApiError } from "@/lib/api/http";
+import { findArtist, parseArtists } from "@/lib/artists";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSignedUpload, extFromMime } from "@/lib/storage";
 import { MAX_FILES_PER_SUBMISSION, consentText } from "@/lib/limits";
@@ -71,7 +72,17 @@ export async function registerMedia(userId: string, submissionId: string, files:
     throw new ApiError(409, "too_many_files", `At most ${MAX_FILES_PER_SUBMISSION} files per submission`);
   }
 
-  const rows = files.map((file) => {
+  // Artist per clip (added 12 Dec): the id must be on the festival's line-up; the name is copied so
+  // later line-up edits don't orphan the clip.
+  const lineup = parseArtists((f as Festival).artists);
+  const artists = files.map((file) => {
+    if (!file.artist_id) return null;
+    const a = findArtist(lineup, file.artist_id);
+    if (!a) throw new ApiError(400, "validation", `Unknown artist_id "${file.artist_id}" for this festival`);
+    return a;
+  });
+
+  const rows = files.map((file, i) => {
     const id = crypto.randomUUID();
     return {
       id,
@@ -87,6 +98,8 @@ export async function registerMedia(userId: string, submissionId: string, files:
       height: file.height ?? null,
       trim_start_s: file.trim_start_s ?? null,
       trim_end_s: file.trim_end_s ?? null,
+      artist_id: artists[i]?.id ?? null,
+      artist_name: artists[i]?.name ?? null,
       status: "pending_upload",
     };
   });

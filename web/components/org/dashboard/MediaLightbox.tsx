@@ -5,7 +5,7 @@ import type { FestivalMediaItem } from "@/lib/client/media-inbox";
 import { Avatar } from "@/components/profile/Avatar";
 import { CloseIcon } from "./icons";
 
-/** Play on tap: full-screen video (or photo) with the contributor. Escape or × closes. */
+/** Play on tap: full-screen video (or photo) with the contributor and the artist filmed. Escape or × closes. */
 export function MediaLightbox({ item, onClose }: { item: FestivalMediaItem; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -27,7 +27,12 @@ export function MediaLightbox({ item, onClose }: { item: FestivalMediaItem; onCl
       <div className="flex items-center justify-between gap-3 px-4 py-3" onClick={(e) => e.stopPropagation()}>
         <div className="flex min-w-0 items-center gap-2.5 text-sm">
           <Avatar url={item.contributor.avatar_url} name={name} size={30} />
-          <span className="truncate">{name}</span>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate">{name}</span>
+            {item.artist ? (
+              <span className="truncate text-xs text-[#8A8A8A]">Filmed: {item.artist.name}</span>
+            ) : null}
+          </span>
         </div>
         <button
           type="button"

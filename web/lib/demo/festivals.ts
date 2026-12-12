@@ -4,6 +4,7 @@
 // seed a real Supabase project (scripts/seed.mjs).
 
 import { isSupabaseConfigured } from "@/lib/env";
+import { parseArtists } from "@/lib/artists";
 import type { FestivalListItem, PublicFestival } from "@/lib/data/festivals";
 import data from "./festivals.json";
 
@@ -26,6 +27,7 @@ export const DEMO_FESTIVALS: PublicFestival[] = data.festivals.map((f) => ({
   lng: f.lng,
   theme: f.theme,
   theme_status: "ready",
+  artists: parseArtists(f.artists),
 }));
 
 export function demoFestivalList(): FestivalListItem[] {

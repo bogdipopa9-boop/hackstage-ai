@@ -32,6 +32,8 @@ export type Festival = {
   theme: unknown | null;
   theme_status: ThemeStatus;
   theme_source: unknown | null;
+  /** Line-up (0005): Artist[] as jsonb (lib/artists.ts); null = never extracted, [] = none found / removed. */
+  artists: unknown | null;
   is_published: boolean;
   created_at: string;
 };
@@ -61,6 +63,9 @@ export type Media = {
   /** Trim as metadata (0003): kept part of a video in seconds, null when untrimmed. */
   trim_start_s: number | null;
   trim_end_s: number | null;
+  /** Who the clip shows (0005), from the festival's artists; the name is copied at upload. Null = not sure. */
+  artist_id: string | null;
+  artist_name: string | null;
   status: MediaStatus;
   created_at: string;
 };

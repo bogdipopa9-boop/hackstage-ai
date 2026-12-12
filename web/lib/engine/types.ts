@@ -23,6 +23,8 @@ export const jobRequestSchema = z.object({
       /** Kept part of a video in seconds (trim as metadata); null when untrimmed. */
       trim_start_s: z.number().nullable(),
       trim_end_s: z.number().nullable(),
+      /** Who the clip shows (fan's choice on the artist picker); null = not sure. Per-artist reels use it. */
+      artist: z.object({ id: z.string(), name: z.string() }).nullable(),
       contributor_id: z.string().uuid(),
     }),
   ),

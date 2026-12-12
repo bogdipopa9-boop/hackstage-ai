@@ -1,4 +1,5 @@
 import { ApiError } from "@/lib/api/http";
+import { parseArtists, type Artist } from "@/lib/artists";
 import { isUuid } from "@/lib/api/paths";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publicUrl } from "@/lib/storage";
@@ -25,6 +26,8 @@ export type PublicFestival = FestivalListItem & {
   logo_url: string | null;
   theme: unknown | null;
   theme_status: ThemeStatus;
+  /** Line-up for the attendee's artist picker (parsed; [] when none). */
+  artists: Artist[];
 };
 
 const covers = (path: string | null) => (path ? publicUrl("covers", path) : null);
@@ -66,6 +69,7 @@ function toPublic(f: Festival): PublicFestival {
     lng: f.lng,
     theme: f.theme,
     theme_status: f.theme_status,
+    artists: parseArtists(f.artists),
   };
 }
 
@@ -115,7 +119,10 @@ export async function createFestival(ownerId: string, input: CreateFestivalInput
   return data as Festival;
 }
 
-export async function updateFestival(id: string, patch: UpdateFestivalInput & { theme?: Theme }): Promise<Festival> {
+/** Columns PATCH may write: the validated body, with the line-up already built into Artist[]. */
+export type FestivalPatch = Omit<UpdateFestivalInput, "artists"> & { theme?: Theme; artists?: Artist[] };
+
+export async function updateFestival(id: string, patch: FestivalPatch): Promise<Festival> {
   const { data, error } = await createAdminClient()
     .from("festivals")
     .update(patch)
@@ -124,4 +131,10 @@ export async function updateFestival(id: string, patch: UpdateFestivalInput & { 
     .single();
   if (error) throw error;
   return data as Festival;
+}
+
+/** Writes festivals.artists only (used by the line-up extraction, so it never touches other columns). */
+export async function saveFestivalArtists(id: string, artists: Artist[]): Promise<void> {
+  const { error } = await createAdminClient().from("festivals").update({ artists }).eq("id", id);
+  if (error) throw error;
 }

@@ -46,6 +46,8 @@ Headers: `Content-Type: application/json`, `X-Signature: sha256=<hex HMAC-SHA256
 }
 ```
 
+Added on 12 Dec 2026 by Razvan's request: every `media` item also has `"artist": { "id": "dj-snake", "name": "DJ Snake" }` or `null` (the fan chose "Not sure", or the festival has no line-up). It is who the fan says the clip shows, so the engine can cut reels per artist; `id` is stable within the festival, `name` is for titles and captions.
+
 Expected response: `202 { "engine_job_id": "string" }`. The app stores `engine_job_id` and sets the job to `sent`. Any non-2xx → job `failed` with the response text in `error`.
 
 ## 2. Engine → app: callback

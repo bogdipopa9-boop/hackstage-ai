@@ -6,6 +6,7 @@ import { listingPatch, validateListing, type ListingDraft, type ListingErrors } 
 import { patchFestival } from "@/lib/client/org-festival";
 import { ListingFields } from "../ListingFields";
 import { BTN_WHITE, ERROR_TEXT } from "../styles";
+import { ArtistsEditor } from "./ArtistsEditor";
 import { PublishToggle } from "./PublishToggle";
 import { ShareFestival } from "./ShareFestival";
 
@@ -17,7 +18,7 @@ const draftOf = (f: OwnFestival): ListingDraft => ({
   ends_on: f.ends_on,
 });
 
-/** Listing tab: edit name, website, city, dates, cover, logo; Published switch; Save changes. */
+/** Listing tab: edit name, website, city, dates, cover, logo; Published switch; Save changes; Artists (line-up). */
 export function ListingTab({
   festival,
   onSaved,
@@ -80,6 +81,7 @@ export function ListingTab({
           </span>
         </div>
       </form>
+      <ArtistsEditor festival={festival} onSaved={onSaved} />
       <ShareFestival slug={festival.slug} name={festival.name} compact />
     </div>
   );

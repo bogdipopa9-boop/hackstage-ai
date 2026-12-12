@@ -2,7 +2,8 @@ import { connection } from "next/server";
 import { ApiError, handle, ok, parseBody } from "@/lib/api/http";
 import { requireOwner } from "@/lib/api/auth";
 import { assertFestivalAsset } from "@/lib/api/paths";
-import { getPublicFestival, updateFestival } from "@/lib/data/festivals";
+import { buildArtists } from "@/lib/artists";
+import { getPublicFestival, updateFestival, type FestivalPatch } from "@/lib/data/festivals";
 import { themeWithLogo } from "@/lib/client/theme-edit";
 import { publicUrl } from "@/lib/storage";
 import { updateFestivalSchema } from "@/lib/validation/festivals";
@@ -25,7 +26,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   return handle(async () => {
     const { id } = await ctx.params;
     const festival = await requireOwner(id);
-    const body = await parseBody(req, updateFestivalSchema);
+    const { artists, ...body } = await parseBody(req, updateFestivalSchema);
     assertFestivalAsset(body.cover_path, festival.owner_id, festival.id);
     assertFestivalAsset(body.logo_path, festival.owner_id, festival.id);
     const starts = body.starts_on ?? festival.starts_on;
@@ -33,6 +34,10 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     if (ends < starts) throw new ApiError(400, "validation", "ends_on is before starts_on");
     // The page shows theme.logoUrl first, so a new logo also goes into the stored theme.
     const theme = body.logo_path ? themeWithLogo(festival.theme, publicUrl("covers", body.logo_path)) : null;
-    return ok(await updateFestival(festival.id, theme ? { ...body, theme } : body));
+    const patch: FestivalPatch = { ...body };
+    if (theme) patch.theme = theme;
+    // The line-up arrives as names (+ photos); ids are built here, duplicates dropped (added 12 Dec).
+    if (artists) patch.artists = buildArtists(artists);
+    return ok(await updateFestival(festival.id, patch));
   });
 }

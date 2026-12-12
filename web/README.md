@@ -27,7 +27,8 @@ makes a throwaway self-signed certificate in `.certs/` (nothing goes into the ke
 ## Full setup (real uploads, organizer dashboard)
 
 1. Create a Supabase project. In the SQL editor run, in order, every file in
-   [`supabase/migrations/`](supabase/migrations/) (`0001` … `0004`).
+   [`supabase/migrations/`](supabase/migrations/) (`0001` … `0005`; `0005_artists.sql` adds the festival
+   line-up and the artist each clip shows).
 2. Auth settings:
    - **Anonymous sign-ins: on** (attendees sign in anonymously on first visit).
    - **Email (magic link): on** (organizers).
@@ -81,5 +82,4 @@ screen's trim is metadata, the engine applies it.
   engine.
 - A theme run killed by the 60 s function limit can leave a festival "generating"; the setup screen and
   Theme tab offer "Try again" after 90 s.
-- Not built yet (noted in the mockups): artist picker after Next, Instagram-style locked recording after
-  5 s, double-tap to flip.
+- Not built yet (noted in the mockups): Instagram-style locked recording after 5 s, double-tap to flip.

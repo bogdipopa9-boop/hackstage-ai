@@ -12,8 +12,11 @@ Auth levels: **public** (no session), **attendee** (any session, anonymous allow
 | `GET /api/festivals/:slug` | public | One published festival: `{ id, slug, name, website_url, cover_url, theme }` |
 | `POST /api/festivals` | festival account | Create. Body `{ name, website_url, cover_path?, logo_path?, city, starts_on, ends_on, lat?, lng? }`. Generates a unique slug, inserts, then starts theme generation (fire and forget). Returns the festival. |
 | `PATCH /api/festivals/:id` | owner | Update `name`, `website_url`, `cover_path`, `logo_path`, `city`, `starts_on`, `ends_on`, `lat`, `lng`, `is_published` |
+| `POST /api/festivals/:id/artists/extract` | owner | Added on 12 Dec 2026 by Razvan's request. Reads the line-up from `website_url` (file 06), merges new names into the saved `artists` (existing ids stay) and returns `{ artists, found }`. A site without a line-up is not an error: `found: 0`, the list is left as it was. `maxDuration` 60. |
 | `GET /api/org/festivals` | festival account | The caller's own festivals, published or not |
 | `POST /api/org/cover-upload` | festival account | Body `{ kind: 'cover' \| 'logo', mime_type }`. Returns a signed upload URL for bucket `covers`: `{ path, signed_url, token }` |
+
+Artists (added on 12 Dec 2026 by Razvan's request): `GET /api/festivals/:slug` also returns `artists: [{ id, name, image_url }]` (`[]` when there are none). `PATCH /api/festivals/:id` accepts `artists: [{ name, image_url? }]` (max 200, https photos only) and replaces the line-up; the server trims names, removes case-insensitive duplicates and builds the ids. `POST /api/festivals` reads the line-up next to the theme (both in `after()`, one failing doesn't stop the other).
 
 ## Theme
 
@@ -44,6 +47,8 @@ Auth levels: **public** (no session), **attendee** (any session, anonymous allow
 | `POST /api/festivals/:id/members` | owner | GUESS (teammates): body `{ email, role }`, sends a magic-link invite. |
 | `POST /api/videos/:id/retry` | owner | Re-sends a `failed` video job to the engine with the same request. |
 | `PATCH /api/media/:id` | owner | Body `{ status: 'uploaded' \| 'hidden' }` |
+
+Added on 12 Dec 2026 by Razvan's request: each file in `POST /api/submissions/:id/media` may carry `artist_id` (a line-up id, or null for "not sure"). An id that is not on the festival's line-up is `400 validation`. The row stores `artist_id` and a copy of the name. `GET /api/festivals/:id/media` items include `artist: { id, name } | null`.
 
 ## Video jobs
 

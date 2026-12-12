@@ -12,6 +12,8 @@ export type FestivalMediaItem = {
   url: string;
   duration_s: number | null;
   contributor: { id: string; display_name: string | null; avatar_url: string | null };
+  /** Who the clip shows, as chosen by the fan (name copied at upload); null = not sure. */
+  artist: { id: string | null; name: string } | null;
   created_at: string;
   status: MediaStatus;
 };
@@ -72,6 +74,7 @@ export async function listFestivalMedia(
           display_name: p?.display_name ?? null,
           avatar_url: p?.avatar_path ? publicUrl("avatars", p.avatar_path) : null,
         },
+        artist: m.artist_name ? { id: m.artist_id ?? null, name: m.artist_name } : null,
         created_at: m.created_at,
         status: m.status,
       };

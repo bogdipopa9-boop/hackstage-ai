@@ -24,6 +24,8 @@ export type UploadFile = {
   height?: number;
   trim_start_s?: number;
   trim_end_s?: number;
+  /** Artist picked for this clip (sent on registration; the server checks it against the line-up). */
+  artist_id?: string;
   status: TaskStatus;
   progress: number;
   error?: string;
@@ -151,6 +153,7 @@ async function sendBatch(
         width: f.width ? Math.round(f.width) : undefined,
         height: f.height ? Math.round(f.height) : undefined,
         ...(f.type === "video" ? uploadTrim(f) : {}),
+        ...(f.artist_id ? { artist_id: f.artist_id } : {}),
       })),
     },
   });
@@ -226,6 +229,7 @@ export const useUploads = create<UploadState>((set, get) => {
           height: i.height,
           trim_start_s: i.trim_start_s,
           trim_end_s: i.trim_end_s,
+          artist_id: i.artist_id,
           status: "queued",
           progress: 0,
         }));

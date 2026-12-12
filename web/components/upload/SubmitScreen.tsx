@@ -1,14 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { consentText, MAX_FILES_PER_SUBMISSION, MAX_VIDEO_SECONDS } from "@/lib/limits";
-import { applyCountLimit, issueSummary, itemTrim, useMediaStore, type MediaItem } from "@/lib/client/media-store";
+import { applyCountLimit, issueSummary, itemTrim, useMediaStore, withArtist, type MediaItem } from "@/lib/client/media-store";
 import { useMe } from "@/lib/client/me";
 import { browserClient } from "@/lib/client/session";
 import { isDemoMode } from "@/lib/demo/festivals";
 import { useUploads } from "@/lib/client/upload";
 import { clips } from "@/lib/client/format";
+import { findArtist } from "@/lib/artists";
 import { useFestival } from "@/components/festival/FestivalProvider";
 import { FestTitle } from "@/components/festival/FestTitle";
 import { BackIcon, RoundButton } from "@/components/festival/RoundButton";
@@ -17,6 +19,7 @@ import { CreditRow } from "./CreditRow";
 import { MediaInput } from "./MediaInput";
 import { MediaTile } from "./MediaTile";
 import { OverLimitBanner } from "./OverLimitBanner";
+import { NAV_FORWARD } from "@/components/app/PageTransition";
 
 /** Seconds the trim keeps (the whole clip when untrimmed). */
 const keptLength = (it: MediaItem) => {
@@ -31,6 +34,10 @@ export function SubmitScreen() {
   const home = `/f/${festival.slug}`;
   const rawItems = useMediaStore((s) => s.items);
   const processing = useMediaStore((s) => s.processing);
+  const artistId = useMediaStore((s) => s.artistId);
+  const artist = findArtist(festival.artists, artistId);
+  // With a line-up, Back goes to the artist picker (review → artist → submit); else to review.
+  const back = rawItems.length ? (festival.artists.length ? `${home}/artist` : `${home}/review`) : home;
   const items = applyCountLimit(rawItems);
   const valid = items.filter((i) => !i.issue);
   const summary = issueSummary(items);
@@ -77,9 +84,12 @@ export function SubmitScreen() {
         slug: festival.slug,
         festivalId: festival.id,
         consentText: consentCopy,
-        items: taken.filter((t) => keep.has(t.id)),
+        // Only ids on this line-up: an unknown artist_id would fail the whole batch (400).
+        items: taken
+          .filter((t) => keep.has(t.id))
+          .map((t) => withArtist(t, findArtist(festival.artists, t.artist_id)?.id ?? null)),
       });
-      router.push(`${home}/done`);
+      router.push(`${home}/done`, { transitionTypes: [NAV_FORWARD] });
     } catch {
       setError("Couldn't save your name. Check your connection and try again.");
       setBusy(false);
@@ -87,13 +97,26 @@ export function SubmitScreen() {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col bg-black px-5 pb-10 pt-[54px] text-white">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col bg-black px-5 pb-10 pt-[var(--top)] text-white">
       <div className="flex items-center gap-3">
-        <RoundButton href={rawItems.length ? `${home}/review` : home} label="Back">
+        <RoundButton href={back} label="Back">
           <BackIcon />
         </RoundButton>
       </div>
       <FestTitle text="Your" accent="clips" className="mt-5 text-[50px]" />
+
+      {artist && rawItems.length ? (
+        <Link
+          href={`${home}/artist`}
+          aria-label={`Filmed: ${artist.name}. Change who you filmed`}
+          className="mt-4 inline-flex h-8 max-w-full items-center gap-1.5 self-start rounded-fest-pill bg-fest-primary px-3 text-[13px] font-bold text-fest-on-primary focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white"
+        >
+          <span className="truncate">Filmed: {artist.name}</span>
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </Link>
+      ) : null}
 
       {summary ? (
         <div className="mt-4">

@@ -86,6 +86,8 @@ type Theme = {
     style: 'filled' | 'outline' | 'ghost';
   };
   cardRadius: string;
+  cornerStyle: 'round' | 'squircle' | 'chamfer'; // chamfer = cut top-left and bottom-right corners (clip-path), e.g. a cyberpunk look
+  surface: 'solid' | 'glass';  // glass = iOS-style liquid glass panels (backdrop blur + saturate, specular top edge)
   backgroundStyle: 'solid' | 'gradient' | 'grain' | 'image';
   gradient?: { from: string; to: string; angle: number };
   logoUrl?: string;       // from the site, or the uploaded logo
@@ -124,11 +126,12 @@ type Theme = {
 --font-heading --font-heading-weight --font-heading-transform --font-heading-tracking
 --font-body --font-body-weight
 --btn-radius --btn-px --btn-py --btn-border --btn-shadow --card-radius
+--corner-style --surface
 ```
 
 Tailwind config maps these to utilities (`bg-fest-bg`, `text-fest-primary`, `font-fest-heading`, `rounded-fest-btn`, `shadow-fest-btn`, ...). A shared `<FestButton>` component renders `button.style` (filled, outline, ghost) from the variables. Themed components use only these utilities. Switching from the black landing list to a festival is a re-render with new variables; animate it with a 300 ms fade.
 
-If `theme` is null, use a default dark theme so the page still renders.
+If `theme` is null, use the neutral app style from file 05 (black, white, Space Grotesk) as the default theme so the page still renders. The cross-fade from the landing list starts from these same values.
 
 ## Timing
 

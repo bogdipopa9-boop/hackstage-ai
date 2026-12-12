@@ -8,10 +8,10 @@ Auth levels: **public** (no session), **attendee** (any session, anonymous allow
 
 | Method + path | Auth | Purpose |
 | --- | --- | --- |
-| `GET /api/festivals` | public | Published festivals for the landing list: `[{ id, slug, name, cover_url }]`, sorted by name |
+| `GET /api/festivals` | public | Published festivals for the landing list: `[{ id, slug, name, cover_url, city, starts_on, ends_on, lat, lng }]`, festivals not yet ended, sorted by `starts_on`. The client picks the closest one (see file 05). |
 | `GET /api/festivals/:slug` | public | One published festival: `{ id, slug, name, website_url, cover_url, theme }` |
-| `POST /api/festivals` | festival account | Create. Body `{ name, website_url, cover_path?, logo_path? }`. Generates a unique slug, inserts, then starts theme generation (fire and forget). Returns the festival. |
-| `PATCH /api/festivals/:id` | owner | Update `name`, `website_url`, `cover_path`, `logo_path`, `is_published` |
+| `POST /api/festivals` | festival account | Create. Body `{ name, website_url, cover_path?, logo_path?, city, starts_on, ends_on, lat?, lng? }`. Generates a unique slug, inserts, then starts theme generation (fire and forget). Returns the festival. |
+| `PATCH /api/festivals/:id` | owner | Update `name`, `website_url`, `cover_path`, `logo_path`, `city`, `starts_on`, `ends_on`, `lat`, `lng`, `is_published` |
 | `GET /api/org/festivals` | festival account | The caller's own festivals, published or not |
 | `POST /api/org/cover-upload` | festival account | Body `{ kind: 'cover' \| 'logo', mime_type }`. Returns a signed upload URL for bucket `covers`: `{ path, signed_url, token }` |
 
@@ -26,8 +26,11 @@ Auth levels: **public** (no session), **attendee** (any session, anonymous allow
 
 | Method + path | Auth | Purpose |
 | --- | --- | --- |
-| `GET /api/me` | attendee | `{ id, kind, display_name, avatar_url }` |
-| `PUT /api/me` | attendee | Body `{ display_name, avatar_path }`. `display_name` 1–40 chars. |
+| `GET /api/me` | any signed-in | `{ id, kind, display_name, avatar_url, notify_email, role, onboarded }` |
+| `PUT /api/me` | any signed-in | Body: any of `{ display_name, avatar_path, notify_email, role }`, plus `onboarded: true` from the onboarding screens. `display_name` 1–40 chars. |
+| `GET /api/me/submissions` | attendee | Own clips grouped by festival, plus videos they are credited in. For the profile screen. |
+| `DELETE /api/me/media` | attendee | Removes all own media (storage + rows). Already rendered videos keep them. |
+| `DELETE /api/me` | any signed-in | Deletes the account and its media. |
 | `POST /api/me/avatar-upload` | attendee | Returns a signed upload URL for bucket `avatars`: `{ path, signed_url, token }` |
 
 ## Submissions and media
@@ -38,6 +41,8 @@ Auth levels: **public** (no session), **attendee** (any session, anonymous allow
 | `POST /api/submissions/:id/media` | attendee (own submission) | Register files before upload. Body `{ files: [{ type, mime_type, size_bytes, duration_s?, width?, height? }] }`, max 20 files. Validates limits (file 07). Inserts `media` rows as `pending_upload` and returns `[{ media_id, path, signed_url, token }]` for direct upload. |
 | `POST /api/submissions/:id/complete` | attendee (own submission) | Body `{ uploaded_media_ids: [...] }`. Checks each object exists in Storage, sets those to `uploaded`, deletes rows still `pending_upload`, sets `submitted_at`. Returns `{ submission_id, media_count }`. |
 | `GET /api/festivals/:id/media` | owner | Query `?status=uploaded&type=video&cursor=`. Returns `[{ id, type, thumb_url?, url (signed, 1h), duration_s, contributor: { id, display_name, avatar_url }, created_at, status }]` |
+| `POST /api/festivals/:id/members` | owner | GUESS (teammates): body `{ email, role }`, sends a magic-link invite. |
+| `POST /api/videos/:id/retry` | owner | Re-sends a `failed` video job to the engine with the same request. |
 | `PATCH /api/media/:id` | owner | Body `{ status: 'uploaded' \| 'hidden' }` |
 
 ## Video jobs

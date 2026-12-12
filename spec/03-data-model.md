@@ -18,6 +18,9 @@ create table profiles (
   kind          profile_kind not null default 'attendee',
   display_name  text,                    -- shown in video credits
   avatar_path   text,                    -- storage path in bucket "avatars"
+  notify_email  text,                    -- optional, attendee: "ping me when my video drops"
+  role          text,                    -- festival accounts: 'organizer' | 'marketing' | 'content' | 'other'
+  onboarded_at  timestamptz,             -- set when the onboarding screens are done
   created_at    timestamptz not null default now()
 );
 
@@ -29,6 +32,11 @@ create table festivals (
   website_url   text not null,
   cover_path    text,                    -- storage path in bucket "covers" (banner)
   logo_path     text,                    -- storage path in bucket "covers"; used by the theme fallback
+  city          text not null,           -- shown on the landing block, e.g. 'Cluj-Napoca'
+  starts_on     date not null,
+  ends_on       date not null,
+  lat           double precision,        -- festival site, for "closest to you"
+  lng           double precision,
   theme         jsonb,                   -- Theme object, see 06-theme-generation.md
   theme_status  theme_status not null default 'none',
   theme_source  jsonb,                   -- SiteSignals from 06-theme-generation.md (debugging)
@@ -95,6 +103,8 @@ create index on video_outputs (festival_id, created_at desc);
 ```
 
 A trigger creates a `profiles` row for every new `auth.users` row (kind `attendee`). Signing up through `/org/login` sets kind `festival`.
+
+GUESS: festival teammates. A `festival_members (festival_id, profile_id, role, invited_email, accepted_at)` table lets the owner invite people from Account settings; owner-only checks become member checks. Skip it if time is short: single-owner festivals still work.
 
 ## Storage buckets
 

@@ -4,8 +4,6 @@ import { requireOwner } from "@/lib/api/auth";
 import { assertFestivalAsset } from "@/lib/api/paths";
 import { buildArtists } from "@/lib/artists";
 import { getPublicFestival, updateFestival, type FestivalPatch } from "@/lib/data/festivals";
-import { themeWithLogo } from "@/lib/client/theme-edit";
-import { publicUrl } from "@/lib/storage";
 import { updateFestivalSchema } from "@/lib/validation/festivals";
 
 // NOTE: Next.js treats `[id]` and `[slug]` at the same level as one segment, so a single `[id]`
@@ -33,10 +31,8 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     const starts = body.starts_on ?? festival.starts_on;
     const ends = body.ends_on ?? festival.ends_on;
     if (ends < starts) throw new ApiError(400, "validation", "ends_on is before starts_on");
-    // The page shows theme.logoUrl first, so a new logo also goes into the stored theme.
-    const theme = body.logo_path ? themeWithLogo(festival.theme, publicUrl("covers", body.logo_path)) : null;
+    // An uploaded logo (logo_path) wins over the scraped theme.logoUrl when the page renders (lib/theme/v2.ts).
     const patch: FestivalPatch = { ...body };
-    if (theme) patch.theme = theme;
     // The line-up arrives as names (+ photos); ids are built here, duplicates dropped (added 12 Dec).
     if (artists) patch.artists = buildArtists(artists);
     return ok(await updateFestival(festival.id, patch));

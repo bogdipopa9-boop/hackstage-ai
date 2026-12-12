@@ -6,7 +6,6 @@ import { getPublicFestival } from "@/lib/data/festivals";
 import { getPublicOutput } from "@/lib/data/outputs";
 import { isUuid } from "@/lib/api/paths";
 import { festivalStyle, parseTheme } from "@/lib/theme/v2";
-import { FestivalFonts } from "@/components/festival/FestivalFonts";
 import { NotConfigured } from "@/components/NotConfigured";
 import { VideoOut } from "@/components/upload/VideoOut";
 
@@ -34,7 +33,6 @@ async function Video({ params }: Props) {
   const theme = parseTheme(festival?.theme ?? null);
   return (
     <div className="fest-fade flex flex-1 flex-col bg-black text-white font-fest-body" style={festivalStyle(theme)}>
-      <FestivalFonts theme={theme} />
       <VideoOut output={output} />
     </div>
   );

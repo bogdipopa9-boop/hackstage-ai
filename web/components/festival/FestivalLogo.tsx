@@ -6,7 +6,7 @@ import { festivalLogo } from "@/lib/theme/v2";
 import { LOGO_BOX, logoSize } from "@/lib/client/logo-size";
 
 /**
- * Festival logo (theme.logoUrl, then the uploaded logo), sized like V2Capture: tall marks fill a
+ * Festival logo (the uploaded logo, then the one scraped from the site: lib/theme/v2.ts), sized like V2Capture: tall marks fill a
  * 248 x 191 box, wide wordmarks sit around 214 px wide. Falls back to the name in the heading font.
  */
 export function FestivalLogo({

@@ -1,4 +1,6 @@
-import type { Theme } from "./schema";
+// Unused since 12 Dec 2026: festival pages use CrowdCut's fixed fonts; no per-festival Google Fonts.
+/** An old (version 2) theme's fonts. */
+type Theme = { fonts: { heading: { family: string; weight: number }; body: { family: string; weight: number } } };
 
 export const FALLBACK_FONTS = [
   "Inter", "Poppins", "Montserrat", "Bebas Neue", "Anton", "Oswald", "Space Grotesk", "Syne",

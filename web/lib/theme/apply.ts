@@ -1,4 +1,37 @@
-import { DEFAULT_THEME, type Theme } from "./schema";
+// Unused since 12 Dec 2026: festivals only apply their accent now (lib/theme/v2.ts festivalVars).
+// Kept because files are not deleted here. It maps an old (version 2) full theme, typed locally.
+
+type Theme = {
+  colors: Record<"background" | "surface" | "primary" | "onPrimary" | "accent" | "text" | "mutedText", string>;
+  fonts: {
+    heading: { family: string; weight: number; transform: string; letterSpacing: string };
+    body: { family: string; weight: number };
+  };
+  button: { radius: string; paddingX: string; paddingY: string; borderWidth: string; shadow: string };
+  cardRadius: string;
+  cornerStyle: string;
+  surface: string;
+};
+
+const DEFAULT_THEME: Theme = {
+  colors: {
+    background: "#000000",
+    surface: "#111111",
+    primary: "#FFFFFF",
+    onPrimary: "#000000",
+    accent: "#FFFFFF",
+    text: "#FFFFFF",
+    mutedText: "#8A8A8A",
+  },
+  fonts: {
+    heading: { family: "Space Grotesk", weight: 700, transform: "none", letterSpacing: "0em" },
+    body: { family: "Space Grotesk", weight: 400 },
+  },
+  button: { radius: "12px", paddingX: "24px", paddingY: "14px", borderWidth: "0px", shadow: "none" },
+  cardRadius: "18px",
+  cornerStyle: "squircle",
+  surface: "solid",
+};
 
 /** CSS variables from spec 06 "Applying the theme". null -> neutral default theme. */
 export function themeToCssVars(theme: Theme | null): Record<string, string> {

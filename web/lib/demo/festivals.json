@@ -1,5 +1,5 @@
 {
-  "_note": "Demo festivals: the local demo mode (no Supabase env) and scripts/seed.mjs both read this file. Colors, fonts and button shapes come from brand-kit/cache/*/kit.json, with Razvan's UI v2 choices on top (accents #00FF00 / #F1FF55 / #F1FF00, Untold's light wordmark, Electric Castle's classic logo). Untold 2027 dates were not on untold.com when the kit was cached: placeholder dates. Artists (added 12 Dec 2026): only names each site announces. Beach, Please! = the 5 named 2027 acts on beach-please.ro/line-up; Untold = the 17 acts on untold.com/artists (images through untold.com/_next/image because the raw S3 files are served as application/octet-stream); Electric Castle = none, its line-up page is a JS app whose data could not be read, so the list is empty (the fan picker is skipped).",
+  "_note": "Demo festivals: the local demo mode (no Supabase env) and scripts/seed.mjs both read this file. Branding (12 Dec 2026) is only a logo and one accent colour, Razvan's UI v2 choices (accents #00FF00 / #F1FF55 / #F1FF00, Untold's light wordmark, Electric Castle's classic logo); fonts and everything else are CrowdCut's fixed design. Untold 2027 dates were not on untold.com when the kit was cached: placeholder dates. Artists (added 12 Dec 2026): only names each site announces. Beach, Please! = the 5 named 2027 acts on beach-please.ro/line-up; Untold = the 17 acts on untold.com/artists (images through untold.com/_next/image because the raw S3 files are served as application/octet-stream); Electric Castle = none, its line-up page is a JS app whose data could not be read, so the list is empty (the fan picker is skipped).",
   "festivals": [
     {
       "id": "demo-beach-please",
@@ -20,37 +20,10 @@
         { "id": "ken-carson", "name": "Ken Carson", "image_url": "https://beach-please.ro/images/lineup/ken-carson-2027.webp" }
       ],
       "theme": {
-        "version": 2,
-        "colors": {
-          "background": "#000000",
-          "surface": "#111111",
-          "primary": "#00FF00",
-          "onPrimary": "#000000",
-          "accent": "#FF6A60",
-          "text": "#FFFFFF",
-          "mutedText": "#A8A8A8"
-        },
-        "fonts": {
-          "heading": { "family": "Anton", "weight": 400, "transform": "uppercase", "letterSpacing": "0em" },
-          "body": { "family": "Geist", "weight": 500 }
-        },
-        "button": {
-          "radius": "999px",
-          "paddingX": "26px",
-          "paddingY": "14px",
-          "borderWidth": "0px",
-          "shadow": "none",
-          "style": "filled"
-        },
-        "cardRadius": "20px",
-        "cornerStyle": "squircle",
-        "surface": "glass",
-        "backgroundStyle": "solid",
+        "version": 3,
+        "colors": { "primary": "#00FF00" },
         "logoUrl": "https://beachpleaseapp.b-cdn.net/site/bplogo.svg",
-        "heroImageUrl": "https://beach-please.ro/images/home/hero.webp",
-        "vibe": ["hip-hop", "beach", "neon", "loud"],
-        "copy": { "tagline": "The world's largest hip-hop festival", "ctaLabel": "Send your clips" },
-        "source": "website"
+        "colorSource": "manual"
       }
     },
     {
@@ -84,36 +57,10 @@
         { "id": "satra-b-e-n-z", "name": "ȘATRA B.E.N.Z.", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2Fd428cdb8-6503-4985-a917-2c199ca5a204_Satra_BENZ_2.png&w=640&q=75" }
       ],
       "theme": {
-        "version": 2,
-        "colors": {
-          "background": "#000000",
-          "surface": "#1F1F1F",
-          "primary": "#F1FF55",
-          "onPrimary": "#000000",
-          "accent": "#FD4148",
-          "text": "#FFFFFF",
-          "mutedText": "#8A8A8A"
-        },
-        "fonts": {
-          "heading": { "family": "Cinzel", "weight": 700, "transform": "uppercase", "letterSpacing": "0.02em" },
-          "body": { "family": "Poppins", "weight": 500 }
-        },
-        "button": {
-          "radius": "999px",
-          "paddingX": "24px",
-          "paddingY": "12px",
-          "borderWidth": "0px",
-          "shadow": "none",
-          "style": "filled"
-        },
-        "cardRadius": "20px",
-        "cornerStyle": "squircle",
-        "surface": "glass",
-        "backgroundStyle": "solid",
+        "version": 3,
+        "colors": { "primary": "#F1FF55" },
         "logoUrl": "https://untold-universe-public-resources-dev.s3.eu-west-1.amazonaws.com/untold-logo-light%403x.png",
-        "vibe": ["magic", "night", "stadium", "epic"],
-        "copy": { "tagline": "One of the best festivals in the world", "ctaLabel": "Send your clips" },
-        "source": "website"
+        "colorSource": "manual"
       }
     },
     {
@@ -129,37 +76,10 @@
       "cover_url": "https://electriccastle.ro/assets/img/meta/ec13.jpg",
       "artists": [],
       "theme": {
-        "version": 2,
-        "colors": {
-          "background": "#000000",
-          "surface": "#111111",
-          "primary": "#F1FF00",
-          "onPrimary": "#000000",
-          "accent": "#FF0000",
-          "text": "#FFFFFF",
-          "mutedText": "#8A8A8A"
-        },
-        "fonts": {
-          "heading": { "family": "Barlow Condensed", "weight": 700, "transform": "uppercase", "letterSpacing": "0em" },
-          "body": { "family": "Roboto", "weight": 400 }
-        },
-        "button": {
-          "radius": "0px",
-          "paddingX": "25px",
-          "paddingY": "12px",
-          "borderWidth": "0px",
-          "shadow": "none",
-          "style": "filled"
-        },
-        "cardRadius": "0px",
-        "cornerStyle": "round",
-        "surface": "solid",
-        "backgroundStyle": "solid",
+        "version": 3,
+        "colors": { "primary": "#F1FF00" },
         "logoUrl": "https://electriccastle.ro/assets/img/logo-ec-classic.png",
-        "heroImageUrl": "https://electriccastle.ro/assets/img/meta/ec13.jpg",
-        "vibe": ["castle", "electronic", "summer", "wild"],
-        "copy": { "tagline": "Music, art and tech at Banffy Castle", "ctaLabel": "Send your clips" },
-        "source": "website"
+        "colorSource": "manual"
       }
     }
   ]

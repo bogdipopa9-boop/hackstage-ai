@@ -3,11 +3,15 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { publicUrl } from "@/lib/storage";
 import type { Festival, ThemeStatus } from "@/lib/types/db";
 import { extractSite } from "./extract";
-import { generateTheme } from "./generate";
-import { resolveFont } from "./fonts";
-import { fixContrast } from "./contrast";
-import { ThemeSchema, type Theme } from "./schema";
+import { generateAccent } from "./generate";
+import { DEFAULT_ACCENT, ThemeSchema, type ColorSource, type Theme } from "./schema";
 
+/**
+ * Festival branding from the website (12 Dec 2026): the logo and ONE brand colour, nothing else.
+ * Colour: deterministic signals first (lib/theme/brand-color.ts), the LLM only when they find
+ * nothing, CrowdCut's default accent last. The scraped logo is stored in theme.logoUrl; an uploaded
+ * logo still wins when the page renders (lib/theme/v2.ts festivalLogo).
+ */
 export async function runThemeGeneration(
   festivalId: string,
   hint?: string,
@@ -22,26 +26,31 @@ export async function runThemeGeneration(
   const gen = await db.from("festivals").update({ theme_status: "generating" }).eq("id", festivalId);
   if (gen.error) throw new Error(`theme_status write failed: ${gen.error.message}`);
   try {
+    const uploadedLogo = festival.logo_path ? publicUrl("covers", festival.logo_path) : undefined;
     const coverUrl = festival.cover_path ? publicUrl("covers", festival.cover_path) : undefined;
-    const logoUrl = festival.logo_path ? publicUrl("covers", festival.logo_path) : undefined;
     const signals = await extractSite(festival.website_url);
-    let theme = await generateTheme({ signals, festival: { name: festival.name }, coverUrl, logoUrl, hint });
 
-    const [heading, body] = await Promise.all([
-      resolveFont(theme.fonts.heading.family, theme.fonts.heading.weight),
-      resolveFont(theme.fonts.body.family, theme.fonts.body.weight),
-    ]);
-    theme = {
-      ...theme,
-      fonts: {
-        heading: { ...theme.fonts.heading, family: heading },
-        body: { ...theme.fonts.body, family: body },
-      },
-      logoUrl: theme.logoUrl ?? signals.logoUrl ?? logoUrl,
-      heroImageUrl: theme.heroImageUrl ?? signals.ogImage ?? coverUrl,
-      source: signals.ok ? "website" : "uploads",
+    let primary = signals.color?.hex;
+    let colorSource: ColorSource | undefined = signals.color?.from;
+    if (!primary) {
+      const llm = await generateAccent({
+        signals,
+        festival: { name: festival.name },
+        logoUrl: uploadedLogo ?? signals.logoUrl,
+        coverUrl,
+        hint,
+      });
+      if (llm) {
+        primary = llm;
+        colorSource = "llm";
+      }
+    }
+    const theme: Theme = {
+      version: 3,
+      colors: { primary: primary ?? DEFAULT_ACCENT },
+      colorSource: colorSource ?? "default",
+      ...(signals.logoUrl ? { logoUrl: signals.logoUrl } : {}),
     };
-    theme = fixContrast(theme);
 
     const saved = await db
       .from("festivals")

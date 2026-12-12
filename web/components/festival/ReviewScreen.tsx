@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from "rea
 import { applyCountLimit, issueLabel, itemTrim, useMediaStore, type MediaItem } from "@/lib/client/media-store";
 import { extractThumbnails, THUMB_COUNT } from "@/lib/client/thumbnails";
 import { END_SLACK, pillText } from "@/lib/client/trim-strip";
-import { isSquareTheme } from "@/lib/theme/v2";
 import { NAV_BACK, NAV_FORWARD } from "@/components/app/PageTransition";
 import { useFestival } from "./FestivalProvider";
 import { CloseIcon, GLASS } from "./RoundButton";
@@ -37,7 +36,7 @@ function prefersReducedMotion(): boolean {
  */
 export function ReviewScreen() {
   const router = useRouter();
-  const { festival, theme } = useFestival();
+  const { festival } = useFestival();
   const home = `/f/${festival.slug}`;
   const rawItems = useMediaStore((s) => s.items);
   const items = applyCountLimit(rawItems);
@@ -66,7 +65,7 @@ export function ReviewScreen() {
       <ClipView
         key={current.id}
         item={current}
-        square={isSquareTheme(theme)}
+        square={false}
         onSwipe={(dir) => items.length > 1 && go(at + dir)}
       />
 

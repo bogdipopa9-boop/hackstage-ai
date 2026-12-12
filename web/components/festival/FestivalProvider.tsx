@@ -5,7 +5,6 @@ import type { PublicFestival } from "@/lib/data/festivals";
 import type { Theme } from "@/lib/theme/schema";
 import { festivalStyle, parseTheme } from "@/lib/theme/v2";
 import { api } from "@/lib/client/api";
-import { FestivalFonts } from "./FestivalFonts";
 import { OfflineBanner } from "./OfflineBanner";
 
 type FestivalContextValue = { festival: PublicFestival; theme: Theme | null; ended: boolean };
@@ -21,7 +20,7 @@ export function useFestival(): FestivalContextValue {
 const POLL_MS = 3000;
 
 /**
- * Themed wrapper for /f/[slug]/*: CSS variables (spec 06 + v2 extras), the Google Fonts link,
+ * Wrapper for /f/[slug]/*: the festival accent (lib/theme/v2.ts; fonts and the rest are CrowdCut's),
  * a 300 ms fade in, and polling every 3 s while the theme is still generating.
  */
 export function FestivalProvider({
@@ -53,7 +52,6 @@ export function FestivalProvider({
 
   return (
     <FestivalContext.Provider value={value}>
-      <FestivalFonts theme={theme} />
       <div
         className="fest-fade flex min-h-dvh flex-1 flex-col bg-black text-white font-fest-body"
         style={festivalStyle(theme)}

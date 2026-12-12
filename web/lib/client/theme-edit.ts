@@ -1,38 +1,35 @@
-// Theme tab helpers (spec 05): button shape pill / rounded / square <-> theme.button.radius.
+// Theme tab helpers (12 Dec 2026): branding is the logo + one accent colour (theme.colors.primary).
 
-import { ThemeSchema, type Theme } from "@/lib/theme/schema";
+import { DEFAULT_THEME, ThemeSchema, type Theme } from "@/lib/theme/schema";
+import { parseCssColor } from "@/lib/theme/brand-color";
 
-/**
- * A newly uploaded logo must show up: the festival page and the dashboard prefer `theme.logoUrl`,
- * so a logo change rewrites it. Null when the stored theme does not parse (nothing to update).
- */
-export function themeWithLogo(stored: unknown, logoUrl: string): Theme | null {
+/** The stored theme with the organizer's own colour (keeps the scraped logo). Null for a bad colour. */
+export function themeWithColor(stored: unknown, color: string): Theme | null {
+  const hex = parseCssColor(color);
+  if (!hex) return null;
   const parsed = ThemeSchema.safeParse(stored);
-  return parsed.success ? { ...parsed.data, logoUrl } : null;
+  const base = parsed.success ? parsed.data : DEFAULT_THEME;
+  return { ...base, version: 3, colors: { primary: hex }, colorSource: "manual" };
 }
 
-export type ButtonShape = "pill" | "rounded" | "square";
-
-export const SHAPE_RADIUS: Record<ButtonShape, string> = { pill: "999px", rounded: "12px", square: "0px" };
-
-export function buttonShape(radius: string): ButtonShape {
-  const value = radius.trim();
-  const n = parseFloat(value);
-  if (!Number.isFinite(n) || n <= 0) return "square";
-  if (value.endsWith("%") || n >= 100) return "pill";
-  return "rounded";
+/** Dashboard copy for where the colour came from. */
+export function colorSourceLabel(theme: Theme | null, host: string): string {
+  switch (theme?.colorSource) {
+    case "theme-color":
+    case "css-var":
+    case "branding":
+    case "css":
+      return `From ${host}`;
+    case "llm":
+      return `Picked from ${host}'s look`;
+    case "manual":
+      return "Your colour";
+    case "default":
+      return `No colour found on ${host}: CrowdCut's default`;
+    default:
+      return theme ? `From ${host}` : "CrowdCut's default";
+  }
 }
-
-export function withButtonShape(theme: Theme, shape: ButtonShape): Theme {
-  return { ...theme, button: { ...theme.button, radius: SHAPE_RADIUS[shape] } };
-}
-
-export const SWATCHES: readonly { key: "background" | "primary" | "text" | "surface"; label: string }[] = [
-  { key: "background", label: "Background" },
-  { key: "primary", label: "Primary" },
-  { key: "text", label: "Text" },
-  { key: "surface", label: "Surface" },
-];
 
 /** Host of the website for copy like "Built from beach-please.ro". */
 export function siteHost(url: string): string {

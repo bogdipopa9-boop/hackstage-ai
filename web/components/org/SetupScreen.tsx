@@ -91,20 +91,20 @@ export function SetupScreen({ initial }: { initial: OwnFestival }) {
           <>
             <div>
               <h1 className="m-0 text-[32px] font-bold sm:text-[36px]">
-                {ready ? "Your festival page is ready" : "Building your festival’s look…"}
+                {ready ? "Your festival page is ready" : "Getting your logo and colour…"}
               </h1>
               <p className="mb-0 mt-2 text-[15px] text-[#9A9A9A]">
-                We read your website and build a festival page that looks like you, not like us.
+                We take your logo and brand colour from your website. Fans film straight from your page.
               </p>
             </div>
-            <SetupChecklist items={setupItems(festival.website_url, theme)} done={done} />
+            <SetupChecklist items={setupItems(festival.website_url, theme, festival.logo_url)} done={done} />
             {ready ? (
               <div className="flex flex-wrap gap-2.5">
                 <button type="button" onClick={publish} disabled={publishing} className={`${BTN_PRIMARY} h-12 text-[15px]`}>
                   {publishing ? "Publishing…" : "Looks good, publish"}
                 </button>
                 <button type="button" onClick={() => again()} className={BTN_SECONDARY}>
-                  Try another look
+                  Re-fetch from website
                 </button>
               </div>
             ) : setupStuck(status, ticks) ? (

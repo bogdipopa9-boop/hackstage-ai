@@ -3,23 +3,20 @@
 import { useEffect, useMemo, useState } from "react";
 import type { OwnFestival } from "@/lib/data/festivals";
 import { DEFAULT_THEME, type Theme } from "@/lib/theme/schema";
-import { parseTheme } from "@/lib/theme/v2";
+import { festivalLogo, parseTheme } from "@/lib/theme/v2";
 import { api, errorText } from "@/lib/client/api";
+import { fetchOwnFestival, patchFestival } from "@/lib/client/org-festival";
 import { GENERATING_STUCK_MS } from "@/lib/client/setup-steps";
-import { buttonShape, siteHost, withButtonShape, type ButtonShape } from "@/lib/client/theme-edit";
+import { colorSourceLabel, siteHost, themeWithColor } from "@/lib/client/theme-edit";
+import { ImageSlot } from "../ImageSlot";
 import { PhonePreview } from "../PhonePreview";
-import { BTN, BTN_WHITE, ERROR_TEXT, SECTION_LABEL, chip } from "../styles";
+import { BTN, BTN_WHITE, ERROR_TEXT, SECTION_LABEL } from "../styles";
 import { ThemeSwatches } from "./ThemeSwatches";
 
-const SHAPES: readonly { value: ButtonShape; label: string }[] = [
-  { value: "pill", label: "Pill" },
-  { value: "rounded", label: "Rounded" },
-  { value: "square", label: "Square" },
-];
-
 /**
- * Theme tab (spec 05): phone preview (the real v2 festival screen), swatches, fonts, button shape,
- * "Try another look" with a hint, "Save and publish". Spinner while theme_status = generating.
+ * Theme tab (12 Dec 2026): the festival's branding is its logo and one colour, nothing else.
+ * Phone preview (the real festival camera screen), the logo (uploaded, else scraped), one colour
+ * swatch with a colour input, "Re-fetch from website" and "Save and publish".
  */
 export function ThemeTab({
   festival,
@@ -33,17 +30,19 @@ export function ThemeTab({
   onSaved: (patch: Partial<OwnFestival>) => void;
 }) {
   const stored = useMemo(() => parseTheme(festival.theme), [festival.theme]);
-  const [shape, setShape] = useState<ButtonShape | null>(null);
-  const [hint, setHint] = useState("");
+  const [color, setColor] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const [logoBusy, setLogoBusy] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
   const generating = festival.theme_status === "generating";
   // A run that dies (time limit) never writes `failed`: after a while let the organizer start again.
   const [stuck, setStuck] = useState(false);
   const slow = generating && stuck;
   const base: Theme = stored ?? DEFAULT_THEME;
-  const edited = shape ? withButtonShape(base, shape) : base;
-  const currentShape = shape ?? buttonShape(base.button.radius);
+  const edited: Theme = (color && themeWithColor(festival.theme, color)) || base;
+  const host = siteHost(festival.website_url);
+  const logo = festivalLogo(stored, festival.logo_url);
 
   useEffect(() => {
     if (!generating) return;
@@ -51,22 +50,20 @@ export function ThemeTab({
     return () => window.clearTimeout(t);
   }, [generating]);
 
-  const regenerate = async () => {
-    setShape(null);
+  const refetch = async () => {
+    setColor(null);
     setState("idle");
     setStuck(false);
-    await onRegenerate(hint);
+    await onRegenerate();
   };
 
   const saveAndPublish = async () => {
     setState("saving");
     try {
-      if (stored || shape) {
-        await api(`/api/festivals/${festival.id}/theme`, { method: "PUT", body: edited });
-      }
-      await api(`/api/festivals/${festival.id}`, { method: "PATCH", body: { is_published: true } });
-      onSaved({ ...(stored || shape ? { theme: edited, theme_status: "ready" as const } : {}), is_published: true });
-      setShape(null);
+      if (color) await api(`/api/festivals/${festival.id}/theme`, { method: "PUT", body: edited });
+      await patchFestival(festival.id, { is_published: true });
+      onSaved({ ...(color ? { theme: edited, theme_status: "ready" as const } : {}), is_published: true });
+      setColor(null);
       setState("saved");
     } catch (err) {
       setErrorMsg(errorText(err, "Couldn't save. Try again."));
@@ -74,23 +71,35 @@ export function ThemeTab({
     }
   };
 
-  const source =
-    festival.theme_status === "failed" || !stored
-      ? "Clean default look for now. Try another look to build one from your site."
-      : `Built from ${siteHost(festival.website_url)}. This is what fans see on your page.`;
+  const saveLogo = async (logo_path: string) => {
+    setLogoError(null);
+    try {
+      await patchFestival(festival.id, { logo_path });
+      const next = await fetchOwnFestival(festival.id);
+      if (next) onSaved({ logo_path: next.logo_path, logo_url: next.logo_url });
+    } catch (err) {
+      setLogoError(errorText(err, "Couldn't save the logo. Try again."));
+    }
+  };
+
+  const logoNote = festival.logo_url
+    ? "Your uploaded logo. It is used instead of the one on your site."
+    : stored?.logoUrl
+      ? `From ${host}. Upload one to replace it.`
+      : `No logo found on ${host}: fans see your name. Upload one.`;
 
   return (
     <div className="flex flex-col gap-[22px]">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="m-0 text-[28px] font-bold md:text-[30px]">Theme</h1>
-          <div className="mt-1 text-sm text-[#8A8A8A]">{source}</div>
+          <div className="mt-1 text-sm text-[#8A8A8A]">Your logo and colour on CrowdCut&apos;s camera page. This is what fans see.</div>
         </div>
         <div className="flex items-center gap-3">
           <span aria-live="polite" className={state === "error" ? ERROR_TEXT : "text-[13px] text-[#8A8A8A]"}>
             {state === "saved" ? "Saved and published" : state === "error" ? errorMsg : ""}
           </span>
-          <button type="button" onClick={saveAndPublish} disabled={generating || state === "saving"} className={BTN_WHITE}>
+          <button type="button" onClick={saveAndPublish} disabled={generating || logoBusy || state === "saving"} className={BTN_WHITE}>
             {state === "saving" ? "Saving…" : "Save and publish"}
           </button>
         </div>
@@ -100,81 +109,43 @@ export function ThemeTab({
         <div className="relative mx-auto md:mx-0">
           <PhonePreview
             festival={{ slug: festival.slug, name: festival.name, logo_url: festival.logo_url, cover_url: festival.cover_url }}
-            theme={stored ? edited : null}
+            theme={edited}
             width={270}
           />
           {generating ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[40px] bg-black/75" role="status">
               <span className="h-8 w-8 animate-spin rounded-full border-2 border-[#3A3A3A] border-t-white" aria-hidden="true" />
-              <span className="text-sm font-semibold">{slow ? "Taking longer than usual…" : "Building a new look…"}</span>
+              <span className="text-sm font-semibold">{slow ? "Taking longer than usual…" : `Reading ${host}…`}</span>
             </div>
           ) : null}
         </div>
 
         <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-[22px]">
-          <ThemeSwatches theme={base} />
-          <div className="flex flex-wrap gap-3">
-            <div className="flex-[1_1_180px] rounded-[14px] border border-[#1F1F1F] bg-[#111] px-4 py-3.5">
-              <div className="text-xs text-[#8A8A8A]">Title font</div>
-              <div
-                className="mt-1 truncate text-2xl"
-                style={{
-                  fontFamily: `"${base.fonts.heading.family}", sans-serif`,
-                  fontWeight: base.fonts.heading.weight,
-                  textTransform: base.fonts.heading.transform,
-                }}
-              >
-                {base.fonts.heading.family}
-              </div>
-            </div>
-            <div className="flex-[1_1_180px] rounded-[14px] border border-[#1F1F1F] bg-[#111] px-4 py-3.5">
-              <div className="text-xs text-[#8A8A8A]">Text font</div>
-              <div
-                className="mt-1 truncate text-xl"
-                style={{ fontFamily: `"${base.fonts.body.family}", sans-serif`, fontWeight: base.fonts.body.weight }}
-              >
-                {base.fonts.body.family}
-              </div>
-            </div>
-          </div>
-          <div>
-            <div className={`${SECTION_LABEL} mb-2.5`}>BUTTON SHAPE</div>
-            <div role="radiogroup" aria-label="Button shape" className="flex gap-2">
-              {SHAPES.map((s) => (
-                <button
-                  key={s.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={currentShape === s.value}
-                  disabled={generating}
-                  onClick={() => {
-                    setShape(s.value);
-                    setState("idle");
-                  }}
-                  className={chip(currentShape === s.value)}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-            <div className="mt-2 text-xs text-[#6A6A6A]">Square gives square corners on your page; pill and rounded use soft corners.</div>
-          </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="theme-hint" className="text-[13px] text-[#BDBDBD]">
-              Not quite you? Tell the AI what to change
-            </label>
-            <div className="flex flex-wrap gap-2.5">
-              <input
-                id="theme-hint"
-                value={hint}
-                maxLength={300}
-                onChange={(e) => setHint(e.target.value)}
-                placeholder="darker photo, more green"
-                className="h-11 min-w-0 flex-[1_1_220px] rounded-xl border border-[#2A2A2A] bg-[#0C0C0C] px-3.5 text-[15px] text-white outline-none placeholder:text-[#6A6A6A] focus:border-[#5A5A5A]"
-              />
-              <button type="button" onClick={regenerate} disabled={generating && !slow} className={`${BTN} h-11`}>
-                {generating && !slow ? "Building…" : "Try another look"}
+            <div className={SECTION_LABEL}>LOGO</div>
+            <div className="max-w-[320px]">
+              <ImageSlot kind="logo" label="Logo" currentUrl={logo} onUploaded={(path) => saveLogo(path)} onBusy={setLogoBusy} />
+            </div>
+            <div className="text-xs text-[#6A6A6A]">{logoNote}</div>
+            {logoError ? <span className={ERROR_TEXT}>{logoError}</span> : null}
+          </div>
+
+          <ThemeSwatches
+            theme={edited}
+            source={color ? "Your colour (not saved yet)" : stored ? colorSourceLabel(stored, host) : "CrowdCut's default"}
+            disabled={generating}
+            onChange={(hex) => {
+              setColor(hex);
+              setState("idle");
+            }}
+          />
+
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button type="button" onClick={refetch} disabled={generating && !slow} className={`${BTN} h-11`}>
+                {generating && !slow ? "Fetching…" : "Re-fetch from website"}
               </button>
+              <span className="text-xs text-[#6A6A6A]">Takes the logo and colour from {host} again.</span>
             </div>
             {slow ? <span className="text-[13px] text-[#8A8A8A]">Taking longer than usual. You can start it again.</span> : null}
             {generateError ? <span className={ERROR_TEXT}>{generateError}</span> : null}

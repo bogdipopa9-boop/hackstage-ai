@@ -11,7 +11,6 @@ import { MediaInput } from "@/components/upload/MediaInput";
 import { BackIcon, GLASS, RoundButton } from "./RoundButton";
 import { CameraPreview } from "./CameraPreview";
 import { CameraOff } from "./CameraOff";
-import { FestivalFonts } from "./FestivalFonts";
 import { FestivalLogo } from "./FestivalLogo";
 import { HoldToFilm, RECORD_BOTTOM, RECORD_SIZE, type FilmingState } from "./HoldToFilm";
 import { UploadClosed } from "./UploadClosed";
@@ -124,7 +123,6 @@ export function FestivalCapture({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
     >
-      <FestivalFonts theme={theme} />
 
       {!preview ? <CameraPreview view={view} live={live} mirrored={isMirrored(facing)} /> : null}
       <div

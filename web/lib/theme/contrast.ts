@@ -1,11 +1,9 @@
-import type { Theme } from "./schema";
-
-function parse(hex: string): [number, number, number] {
+export function parseHex(hex: string): [number, number, number] {
   const h = hex.replace("#", "");
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
 }
 
-function toHex(r: number, g: number, b: number): string {
+export function toHex(r: number, g: number, b: number): string {
   return (
     "#" +
     [r, g, b]
@@ -16,7 +14,7 @@ function toHex(r: number, g: number, b: number): string {
 }
 
 export function luminance(hex: string): number {
-  const [r, g, b] = parse(hex).map((v) => {
+  const [r, g, b] = parseHex(hex).map((v) => {
     const c = v / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
@@ -30,7 +28,7 @@ export function contrastRatio(a: string, b: string): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+export function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
   r /= 255;
   g /= 255;
   b /= 255;
@@ -59,7 +57,7 @@ function hslToHex(h: number, s: number, l: number): string {
 /** Moves the foreground's lightness away from the background until the ratio reaches `min`. */
 export function adjustForeground(fg: string, bg: string, min = 4.5): string {
   if (contrastRatio(fg, bg) >= min) return fg;
-  const [h, s, l] = rgbToHsl(...parse(fg));
+  const [h, s, l] = rgbToHsl(...parseHex(fg));
   const goLighter = luminance(bg) < 0.18;
   for (let step = 1; step <= 100; step++) {
     const nl = Math.max(0, Math.min(1, l + (goLighter ? 1 : -1) * step * 0.01));
@@ -69,14 +67,18 @@ export function adjustForeground(fg: string, bg: string, min = 4.5): string {
   return goLighter ? "#FFFFFF" : "#000000";
 }
 
-export function fixContrast(theme: Theme): Theme {
-  const c = theme.colors;
-  return {
-    ...theme,
-    colors: {
-      ...c,
-      text: adjustForeground(c.text, c.background),
-      onPrimary: adjustForeground(c.onPrimary, c.primary),
-    },
-  };
+/** The UI v2 page background every festival page sits on. */
+export const DARK_UI = "#000000";
+
+/** Black or white, whichever reads better on `bg` (text and icons on the accent). */
+export function readableOn(bg: string): "#000000" | "#FFFFFF" {
+  return contrastRatio(bg, "#000000") >= contrastRatio(bg, "#FFFFFF") ? "#000000" : "#FFFFFF";
+}
+
+/**
+ * The accent as drawn on the dark UI: unchanged when it already reaches 4.5:1 on black (it is also used
+ * for text), otherwise lightened (same hue and saturation) until it does.
+ */
+export function accentOnDark(accent: string, bg = DARK_UI): string {
+  return adjustForeground(accent, bg, 4.5);
 }

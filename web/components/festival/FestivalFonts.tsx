@@ -1,8 +1,6 @@
-import { googleFontsHref } from "@/lib/theme/fonts";
-import type { Theme } from "@/lib/theme/schema";
-
-/** Google Fonts stylesheet for the theme's heading + body families (React hoists it into <head>). */
-export function FestivalFonts({ theme }: { theme: Theme | null }) {
-  if (!theme) return null;
-  return <link rel="stylesheet" href={googleFontsHref(theme)} precedence="default" />;
+// Unused since 12 Dec 2026: no per-festival Google Fonts any more (CrowdCut's fixed fonts).
+// Renders nothing; kept because files are not deleted here.
+export function FestivalFonts(props: { theme: unknown }) {
+  void props;
+  return null;
 }

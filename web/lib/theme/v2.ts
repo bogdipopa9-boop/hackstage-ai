@@ -1,45 +1,37 @@
 import type { CSSProperties } from "react";
-import { themeToCssVars } from "./apply";
-import { ThemeSchema, type Theme } from "./schema";
+import { accentOnDark, readableOn } from "./contrast";
+import { DEFAULT_ACCENT, ThemeSchema, type Theme } from "./schema";
 
-/** Same stack as the neutral :root default (next/font Space Grotesk). */
-const NEUTRAL_FONT = "var(--font-space-grotesk), system-ui, sans-serif";
-
-/** Validated theme or null (null renders the neutral default theme). */
+/** Validated theme or null (null renders CrowdCut's default accent). Old full themes parse too. */
 export function parseTheme(raw: unknown): Theme | null {
   const r = ThemeSchema.safeParse(raw);
   return r.success ? r.data : null;
 }
 
-/** UI v2 corner rule: a 0 px site button means square corners, anything else rounded. */
-export function isSquareTheme(theme: Theme | null): boolean {
-  if (!theme) return false;
-  return parseFloat(theme.button.radius) === 0;
+/**
+ * The festival accent as the dark UI draws it: the brand colour (theme.colors.primary), lightened
+ * when it is too dark for the black page, plus a black or white foreground for text and icons on it.
+ */
+export function festivalAccent(theme: Theme | null): { accent: string; onAccent: string } {
+  const accent = accentOnDark(theme?.colors.primary ?? DEFAULT_ACCENT);
+  return { accent, onAccent: readableOn(accent) };
 }
 
 /**
- * Spec 06 CSS variables plus the UI v2 extras (Global Constraint 6):
- * --v2-radius (+ button, tiles: 0 | 20px), --v2-pill (pills, buttons: 0 | 999px),
- * --v2-round (round icon buttons: 0 | 50%). Accent = --c-primary.
+ * The only CSS a festival applies (12 Dec 2026): its accent. Fonts, background, text colours,
+ * corners and layout stay CrowdCut's fixed UI v2 values from :root in app/globals.css.
+ * --c-primary is the accent (bg-fest-primary / text-fest-primary), --c-on-primary sits on it.
  */
 export function festivalVars(theme: Theme | null): Record<string, string> {
-  const vars = themeToCssVars(theme);
-  if (!theme) {
-    vars["--font-heading"] = NEUTRAL_FONT;
-    vars["--font-body"] = NEUTRAL_FONT;
-  }
-  const square = isSquareTheme(theme);
-  vars["--v2-radius"] = square ? "0px" : "20px";
-  vars["--v2-pill"] = square ? "0px" : "999px";
-  vars["--v2-round"] = square ? "0px" : "50%";
-  return vars;
+  const { accent, onAccent } = festivalAccent(theme);
+  return { "--c-primary": accent, "--c-on-primary": onAccent, "--c-accent": accent };
 }
 
 export function festivalStyle(theme: Theme | null): CSSProperties {
   return festivalVars(theme) as CSSProperties;
 }
 
-/** Logo per Global Constraint 6: theme.logoUrl, else the uploaded logo, else null (name in heading font). */
+/** Logo: the uploaded one (festival.logo_url) always wins, then the one scraped from the site, else null (name in text). */
 export function festivalLogo(theme: Theme | null, uploadedLogo?: string | null): string | null {
-  return theme?.logoUrl || uploadedLogo || null;
+  return uploadedLogo || theme?.logoUrl || null;
 }

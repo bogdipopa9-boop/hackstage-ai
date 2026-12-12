@@ -1,9 +1,9 @@
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/client";
+import { demoFanSignOut, isDemoFanSignedIn } from "./demo-fan";
 
 type Browser = ReturnType<typeof createClient>;
 let client: Browser | null = null;
-let pending: Promise<void> | null = null;
 
 /** Browser Supabase client, or null when the app has no Supabase env (build/demo without backend). */
 export function browserClient(): Browser | null {
@@ -12,24 +12,40 @@ export function browserClient(): Browser | null {
   return client;
 }
 
-/** Attendees sign in anonymously on first visit so the profile sticks to the device (spec 07). */
-export function ensureSession(): Promise<void> {
-  const sb = browserClient();
-  if (!sb) return Promise.reject(new Error("Supabase is not configured"));
-  pending ??= (async () => {
-    const { data } = await sb.auth.getSession();
-    if (data.session) return;
-    const { error } = await sb.auth.signInAnonymously();
-    if (error) throw error;
-  })().catch((err) => {
-    pending = null;
-    throw err;
-  });
-  return pending;
+/** No session: the screen sends the visitor to the sign-in screen (`/?next=<here>`). */
+export class SignedOutError extends Error {
+  constructor() {
+    super("Signed out");
+    this.name = "SignedOutError";
+  }
 }
 
+/**
+ * Resolves when a (non-anonymous) session exists, otherwise rejects with SignedOutError.
+ * Since 12 Dec there is no automatic anonymous sign-in: fans sign in with email + password at `/`.
+ */
+export async function ensureSession(): Promise<void> {
+  const sb = browserClient();
+  if (!sb) throw new Error("Supabase is not configured");
+  const { data } = await sb.auth.getSession();
+  if (!data.session || data.session.user.is_anonymous) throw new SignedOutError();
+}
+
+/** Signed in on this device? Supabase session, or the demo flag cookie in demo mode. */
+export async function hasSession(): Promise<boolean> {
+  const sb = browserClient();
+  if (!sb) return isDemoFanSignedIn();
+  try {
+    await ensureSession();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Ends the Supabase session, or drops the demo fan flag in demo mode. */
 export async function signOut(): Promise<void> {
   const sb = browserClient();
-  pending = null;
   if (sb) await sb.auth.signOut();
+  else demoFanSignOut();
 }

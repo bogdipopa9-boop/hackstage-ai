@@ -2,46 +2,38 @@ import { create } from "zustand";
 import type { Me } from "@/lib/data/me";
 import type { UpdateMeInput } from "@/lib/validation/me";
 import { isDemoMode } from "@/lib/demo/festivals";
-import { api } from "./api";
-import { browserClient, ensureSession } from "./session";
+import { api, ApiClientError } from "./api";
+import { isDemoFanSignedIn, readDemoProfile, writeDemoProfile } from "./demo-fan";
+import { browserClient, ensureSession, SignedOutError } from "./session";
 
-// Demo mode (no Supabase): the profile lives in this browser only.
-const DEMO_KEY = "crowdcut-demo-me";
-
+// Demo mode (no Supabase): the profile lives in this browser only (lib/client/demo-fan.ts).
 function demoMe(): Me {
-  let saved: Partial<Me> = {};
-  try {
-    saved = JSON.parse(localStorage.getItem(DEMO_KEY) ?? "{}") as Partial<Me>;
-  } catch {
-    // ignore unreadable storage
-  }
+  const saved = readDemoProfile();
   return {
     id: "demo",
     kind: "attendee",
-    display_name: saved.display_name ?? null,
+    display_name: saved.display_name,
     avatar_url: null,
-    notify_email: saved.notify_email ?? null,
+    notify_email: saved.notify_email,
     role: null,
     onboarded: true,
   };
 }
 
 function saveDemoMe(patch: UpdateMeInput): Me {
-  const me = { ...demoMe(), ...("display_name" in patch ? { display_name: patch.display_name ?? null } : {}) };
-  if ("notify_email" in patch) me.notify_email = patch.notify_email ?? null;
-  try {
-    localStorage.setItem(DEMO_KEY, JSON.stringify({ display_name: me.display_name, notify_email: me.notify_email }));
-  } catch {
-    // private mode: keep it for this page only
-  }
-  return me;
+  const saved = readDemoProfile();
+  if ("display_name" in patch) saved.display_name = patch.display_name ?? null;
+  if ("notify_email" in patch) saved.notify_email = patch.notify_email ?? null;
+  writeDemoProfile(saved);
+  return demoMe();
 }
 
 export type { Me };
 
 type MeState = {
   me: Me | null;
-  status: "idle" | "loading" | "ready" | "error" | "unconfigured";
+  /** "signed_out": no session; the screen sends the visitor to the sign-in screen at `/`. */
+  status: "idle" | "loading" | "ready" | "error" | "unconfigured" | "signed_out";
   load: (force?: boolean) => Promise<Me | null>;
   save: (patch: UpdateMeInput) => Promise<Me>;
   reset: () => void;
@@ -56,6 +48,10 @@ export const useMe = create<MeState>((set, get) => ({
   status: "idle",
   load: (force = false) => {
     if (isDemoMode()) {
+      if (!isDemoFanSignedIn()) {
+        set({ me: null, status: "signed_out" });
+        return Promise.resolve(null);
+      }
       const me = demoMe();
       set({ me, status: "ready" });
       return Promise.resolve(me);
@@ -75,8 +71,9 @@ export const useMe = create<MeState>((set, get) => ({
         if (started !== version) return get().me;
         set({ me, status: "ready" });
         return me;
-      } catch {
-        set({ status: "error" });
+      } catch (err) {
+        if (err instanceof SignedOutError || (err instanceof ApiClientError && err.status === 401)) set({ me: null, status: "signed_out" });
+        else set({ status: "error" });
         return null;
       } finally {
         inflight = null;

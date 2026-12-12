@@ -1,4 +1,4 @@
-// Where to send someone after the magic link: only same-origin relative paths (no open redirect).
+// Where to send someone after sign-in (or a parked magic link): only same-origin relative paths (no open redirect).
 
 const BASE = "http://safe.invalid";
 

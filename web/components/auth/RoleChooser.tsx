@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { errorText } from "@/lib/client/api";
 import { useMe } from "@/lib/client/me";
 import { chooseRole, destinationFor, type Kind } from "@/lib/client/role";
+import { Spinner } from "../Spinner";
 import { AuthHero } from "./AuthHero";
 
 const OPTIONS: { kind: Kind; title: string; line: string }[] = [
@@ -37,22 +38,30 @@ export function RoleChooser({
   overlay?: boolean;
 }) {
   const router = useRouter();
-  const [busy, setBusy] = useState<Kind | null>(null);
+  // The tapped card, and one async transition for the save (POST /api/me/role, or the demo login)
+  // plus the navigation after it, so the spinner lasts until the next page has rendered.
+  const [picked, setPicked] = useState<Kind | null>(null);
+  const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const busy = pending ? picked : null;
 
-  const choose = async (kind: Kind) => {
+  const choose = (kind: Kind) => {
     if (busy) return;
-    setBusy(kind);
+    setPicked(kind);
     setError(null);
-    try {
-      await chooseRole(kind);
+    startTransition(async () => {
+      try {
+        await chooseRole(kind);
+      } catch (err) {
+        setError(errorText(err, "Couldn't save your choice. Check your connection and try again."));
+        return;
+      }
       useMe.getState().reset();
-      router.replace(destinationFor(kind, next));
-      router.refresh();
-    } catch (err) {
-      setError(errorText(err, "Couldn't save your choice. Check your connection and try again."));
-      setBusy(null);
-    }
+      startTransition(() => {
+        router.replace(destinationFor(kind, next));
+        router.refresh();
+      });
+    });
   };
 
   const screen = (
@@ -68,16 +77,17 @@ export function RoleChooser({
               key={o.kind}
               type="button"
               disabled={!!busy}
+              aria-busy={busy === o.kind || undefined}
               onClick={() => choose(o.kind)}
-              className={`flex min-h-[92px] items-center gap-4 rounded-[20px] border px-5 py-4 text-left transition-colors disabled:opacity-60 ${
-                on ? "border-white bg-white text-black" : "border-[#2A2A2A] bg-[#141414] text-white hover:border-[#5A5A5A]"
-              }`}
+              className={`flex min-h-[92px] items-center gap-4 rounded-[20px] border px-5 py-4 text-left transition-[color,background-color,border-color,opacity] ${
+                on ? "border-white bg-white text-black" : "border-[#2A2A2A] bg-[#141414] text-white enabled:hover:border-[#5A5A5A]"
+              } ${busy && busy !== o.kind ? "opacity-50" : ""}`}
             >
               <span className="flex flex-1 flex-col gap-1">
                 <span className="text-[18px] font-bold leading-tight">{o.title}</span>
-                <span className={`text-sm ${on ? "text-[#3A3A3A]" : "text-[#8A8A8A]"}`}>{busy === o.kind ? "One moment…" : o.line}</span>
+                <span className={`text-sm ${on ? "text-[#3A3A3A]" : "text-[#8A8A8A]"}`}>{o.line}</span>
               </span>
-              <Arrow color={on ? "#000" : "#fff"} />
+              {busy === o.kind ? <Spinner size={20} tone="dark" /> : <Arrow color={on ? "#000" : "#fff"} />}
             </button>
           );
         })}

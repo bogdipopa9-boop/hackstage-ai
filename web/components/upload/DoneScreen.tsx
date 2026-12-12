@@ -16,6 +16,7 @@ export function DoneScreen() {
   const files = useUploads((s) => s.files);
   const sentCount = useUploads((s) => s.sentCount);
   const error = useUploads((s) => s.error);
+  const fatal = useUploads((s) => s.fatal);
   const uploadSlug = useUploads((s) => s.slug);
   const [showSent, setShowSent] = useState(false);
 
@@ -32,6 +33,7 @@ export function DoneScreen() {
       <FailedList
         files={files}
         error={error}
+        fatal={fatal}
         onRetry={() => useUploads.getState().retryFailed()}
         onSkip={() => {
           useUploads.getState().skipFailed();

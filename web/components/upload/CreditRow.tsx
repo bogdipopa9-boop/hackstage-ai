@@ -66,6 +66,7 @@ export function CreditRow({
           maxLength={DISPLAY_NAME_MAX}
           autoComplete="name"
           placeholder="Your name"
+          aria-label="Your name in the credits"
           aria-invalid={nameError}
           className="h-[54px] min-w-0 flex-1 rounded-fest-pill border bg-white/5 px-[18px] text-[17px] font-bold text-white outline-none placeholder:text-white/40"
           style={{ borderColor: nameError ? "#FF6F66" : "rgba(255,255,255,0.15)" }}

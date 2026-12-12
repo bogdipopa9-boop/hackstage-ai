@@ -5,12 +5,14 @@ import { useEffect, useRef, useState } from "react";
 import type { PublicOutput } from "@/lib/data/outputs";
 import { formatDuration } from "@/lib/client/format";
 import { useMe } from "@/lib/client/me";
+import { startDownload, withDownload } from "@/lib/client/share";
 import { Avatar } from "@/components/profile/Avatar";
 
 /** /v/[videoId] (BPVideoOut): player paused on the end credits, viewer highlighted, Save video / Share. */
 export function VideoOut({ output }: { output: PublicOutput }) {
   const me = useMe((s) => s.me);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const started = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(output.duration_s ?? 0);
@@ -31,21 +33,20 @@ export function VideoOut({ output }: { output: PublicOutput }) {
   const toggle = () => {
     const v = videoRef.current;
     if (!v) return;
-    if (v.paused) void v.play();
-    else v.pause();
+    if (v.paused) {
+      // The page opens paused on the end credits; the first Play starts the video from the top.
+      if (!started.current) {
+        v.currentTime = 0;
+        started.current = true;
+      }
+      void v.play();
+    } else v.pause();
   };
 
-  const save = async () => {
-    try {
-      const blob = await (await fetch(output.url)).blob();
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${output.festival.slug}-${output.kind}.mp4`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-    } catch {
-      window.open(output.url, "_blank");
-    }
+  // Storage serves the file as an attachment with ?download=, so no fetch (and no popup after an await).
+  const save = () => {
+    const name = `${output.festival.slug}-${output.kind}.mp4`;
+    startDownload(withDownload(output.url, name), name);
   };
 
   const share = async () => {

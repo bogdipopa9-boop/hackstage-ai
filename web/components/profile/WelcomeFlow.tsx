@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { DISPLAY_NAME_MAX } from "@/lib/limits";
 import { uploadAvatar } from "@/lib/client/avatar";
 import { useMe } from "@/lib/client/me";
+import { safeNext as safePath } from "@/lib/client/safe-next";
 import { Avatar } from "./Avatar";
 import { AvatarInputs } from "./AvatarInputs";
 
@@ -14,9 +15,10 @@ const PRIMARY =
   "flex h-[54px] items-center justify-center gap-2.5 rounded-2xl bg-white text-base font-bold text-black disabled:opacity-40";
 const CHIP = "h-10 rounded-xl border border-[#2A2A2A] bg-[#141414] px-4 text-sm font-semibold text-white";
 
+/** Where to go after onboarding: a same-site path only (shared open-redirect guard), never /welcome again. */
 function safeNext(): string {
-  const n = new URLSearchParams(window.location.search).get("next");
-  return n && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/welcome") ? n : "/";
+  const n = safePath(new URLSearchParams(window.location.search).get("next"), "/");
+  return n.startsWith("/welcome") ? "/" : n;
 }
 
 function Arrow() {

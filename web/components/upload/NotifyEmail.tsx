@@ -31,10 +31,11 @@ export function NotifyEmail() {
   };
 
   return (
-    <label className="flex flex-col gap-2 text-[13px] font-extrabold uppercase tracking-[0.02em] text-white/60">
-      Ping me when it drops
+    <div className="flex flex-col gap-2 text-[13px] font-extrabold uppercase tracking-[0.02em] text-white/60">
+      <label htmlFor="notify-email">Ping me when it drops</label>
       <span className="flex h-[52px] items-center rounded-fest-pill border border-white/10 bg-white/5 pl-[18px] pr-1.5">
         <input
+          id="notify-email"
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -64,6 +65,6 @@ export function NotifyEmail() {
       {state === "error" ? (
         <span className="text-xs font-semibold normal-case tracking-normal text-[#FF6F66]">Check the email address.</span>
       ) : null}
-    </label>
+    </div>
   );
 }

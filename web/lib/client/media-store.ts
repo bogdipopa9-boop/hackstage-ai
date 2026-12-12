@@ -105,6 +105,15 @@ export function issueSummary(items: { issue: MediaIssue | null }[]): string | nu
   return `${parts.join(", ")}. ${trim}`;
 }
 
+/**
+ * The in-app camera stops itself at the 60 s limit, but the container can report a few hundredths
+ * more (timer lateness). Clamp those so a full-length recording isn't flagged "Too long".
+ */
+export function recordedDuration(duration: number | undefined, recorded?: boolean): number | undefined {
+  if (!recorded || duration === undefined) return duration;
+  return duration <= MAX_VIDEO_SECONDS + 0.5 ? Math.min(duration, MAX_VIDEO_SECONDS) : duration;
+}
+
 // ---------- store ----------
 
 export type MediaItem = {
@@ -187,6 +196,7 @@ async function prepare(file: File, extra?: { durationS?: number; recorded?: bool
     width = m.width;
     height = m.height;
   }
+  duration = recordedDuration(duration, extra?.recorded);
   return {
     id: nextId(),
     file: f,
@@ -215,8 +225,11 @@ export const useMediaStore = create<MediaState>((set, get) => ({
     if (!files.length) return;
     set({ processing: true });
     try {
-      const prepared = await Promise.all(files.map((f) => prepare(f)));
-      set((s) => ({ items: [...s.items, ...prepared] }));
+      // One at a time: decoding many full-size photos at once can crash an iPhone tab.
+      for (const f of files) {
+        const item = await prepare(f);
+        set((s) => ({ items: [...s.items, item] }));
+      }
     } finally {
       set({ processing: false });
     }

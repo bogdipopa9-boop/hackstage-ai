@@ -30,7 +30,8 @@ export async function createSignedUpload(
   bucket: Bucket,
   path: string,
 ): Promise<{ path: string; signed_url: string; token: string }> {
-  const { data, error } = await createAdminClient().storage.from(bucket).createSignedUploadUrl(path);
+  // upsert: a retry after a lost response (the bytes did arrive) overwrites instead of failing "already exists".
+  const { data, error } = await createAdminClient().storage.from(bucket).createSignedUploadUrl(path, { upsert: true });
   if (error || !data) throw new Error(`createSignedUpload failed: ${error?.message ?? "unknown"}`);
   return { path: data.path, signed_url: data.signedUrl, token: data.token };
 }

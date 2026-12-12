@@ -7,6 +7,7 @@
 
 import { readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
+import { organizerProfilePatch } from "./seed-organizer.mjs";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -55,11 +56,9 @@ async function organizer() {
       if (error) throw error;
     }
   }
-  // The auth trigger made the profile; make sure it is a finished festival account.
-  const { error } = await db
-    .from("profiles")
-    .update({ kind: "festival", display_name: "Demo organizer", role: "organizer", onboarded_at: new Date().toISOString() })
-    .eq("id", user.id);
+  // The auth trigger made the profile; make sure it is a finished festival account that already
+  // answered "How are you using CrowdCut?" (kind_chosen_at, 0007), so it never sees the chooser.
+  const { error } = await db.from("profiles").update(organizerProfilePatch()).eq("id", user.id);
   if (error) throw error;
   return user.id;
 }

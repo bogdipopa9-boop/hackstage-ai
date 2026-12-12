@@ -8,6 +8,8 @@ const db = vi.hoisted(() => ({
   claims: null as null | Record<string, unknown>,
   profile: null as null | Row,
   updates: [] as Row[],
+  /** Festival rows owned by the user (festivals.owner_id lookups). */
+  owned: [] as Row[],
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -20,9 +22,12 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
-    from: () => ({
+    from: (table: string) => ({
       select: () => ({
-        eq: () => ({ maybeSingle: async () => ({ data: db.profile ? { ...db.profile } : null, error: null }) }),
+        eq: () => ({
+          maybeSingle: async () => ({ data: db.profile ? { ...db.profile } : null, error: null }),
+          limit: async (n: number) => ({ data: table === "festivals" ? db.owned.slice(0, n) : [], error: null }),
+        }),
       }),
       update: (patch: Row) => ({
         eq: async () => {
@@ -41,7 +46,10 @@ vi.mock("next/headers", () => ({
 
 const fetchMock = vi.hoisted(() => vi.fn());
 
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { POST as chooseRoute } from "@/app/api/me/role/route";
+import { organizerProfilePatch } from "@/scripts/seed-organizer.mjs";
 import { getFanState } from "@/lib/data/fan-session";
 import { submitAuth } from "@/lib/client/auth";
 import { demoKind, readDemoProfile } from "@/lib/client/demo-fan";
@@ -111,6 +119,7 @@ beforeEach(() => {
   db.claims = null;
   db.profile = null;
   db.updates = [];
+  db.owned = [];
   jar.clear();
   fetchMock.mockReset();
   useMe.getState().reset();
@@ -165,6 +174,26 @@ describe("POST /api/me/role", () => {
     expect(res.status).toBe(409);
     expect((await res.json()).error).toBe("already_chosen");
     expect(db.updates).toEqual([]);
+  });
+
+  it("an account that owns a festival can't become an attendee (409 owns_festivals)", async () => {
+    db.user = { id: "u1" };
+    db.profile = profile({ kind: "festival" }); // legacy organizer, never chose
+    db.owned = [{ id: "f1" }];
+    const res = await post({ kind: "attendee" });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ error: "owns_festivals" });
+    expect(db.updates).toEqual([]);
+    // Festival is still fine for them.
+    expect((await post({ kind: "festival" })).status).toBe(200);
+    expect(db.updates[0]).toMatchObject({ kind: "festival" });
+  });
+
+  it("owning no festival: attendee is allowed even for a festival-kind profile that never chose", async () => {
+    db.user = { id: "u1" };
+    db.profile = profile({ kind: "festival" });
+    expect((await post({ kind: "attendee" })).status).toBe(200);
+    expect(db.updates[0]).toEqual({ kind: "attendee", kind_chosen_at: expect.any(String) });
   });
 
   it("a leftover anonymous session can't become a festival account", async () => {
@@ -276,5 +305,37 @@ describe("demo mode role step", () => {
     expect(await getFanState()).toEqual({ state: "choose" });
     jar.set("cc_demo_role", "festival");
     expect(await getFanState()).toEqual({ state: "ok", kind: "festival" });
+  });
+});
+
+describe("organizers keep their role", () => {
+  it("0007 backfills kind_chosen_at for existing festival accounts, after adding the column", () => {
+    const sql = readFileSync(path.resolve(import.meta.dirname, "../supabase/migrations/0007_kind_chosen.sql"), "utf8")
+      .split("\n")
+      .filter((line) => !line.trim().startsWith("--"))
+      .join("\n")
+      .replace(/\s+/g, " ")
+      .toLowerCase();
+    const add = sql.indexOf("alter table profiles add column kind_chosen_at timestamptz;");
+    const backfill = sql.indexOf("update profiles set kind_chosen_at = now() where kind = 'festival' and kind_chosen_at is null;");
+    expect(add).toBeGreaterThanOrEqual(0);
+    expect(backfill).toBeGreaterThan(add);
+  });
+
+  it("the seeded demo organizer is a chosen, onboarded festival account", () => {
+    const now = "2026-12-12T12:00:00.000Z";
+    expect(organizerProfilePatch(now)).toEqual({
+      kind: "festival",
+      display_name: "Demo organizer",
+      role: "organizer",
+      onboarded_at: now,
+      kind_chosen_at: now,
+    });
+  });
+
+  it("scripts/seed.mjs writes that patch to the organizer's profile", () => {
+    const seed = readFileSync(path.resolve(import.meta.dirname, "../scripts/seed.mjs"), "utf8");
+    expect(seed).toContain('import { organizerProfilePatch } from "./seed-organizer.mjs";');
+    expect(seed).toContain('.from("profiles").update(organizerProfilePatch())');
   });
 });

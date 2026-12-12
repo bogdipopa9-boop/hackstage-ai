@@ -28,6 +28,8 @@ export const browserlessToken = () => opt("BROWSERLESS_TOKEN");
 /** Undefined means: use the in-app mock engine. */
 export const videoEngineUrl = () => opt("VIDEO_ENGINE_URL");
 export const videoEngineSecret = () => opt("VIDEO_ENGINE_SECRET");
+/** APP_URL only when explicitly set (no localhost default). */
+export const configuredAppUrl = () => opt("APP_URL");
 export const appUrl = () => opt("APP_URL") ?? "http://localhost:3000";
 
 export function isSupabaseConfigured(): boolean {

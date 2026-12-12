@@ -1,8 +1,9 @@
 import { NextResponse, connection, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { isSupabaseConfigured } from "@/lib/env";
+import { configuredAppUrl, isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/data/me";
+import { redirectOrigin } from "@/lib/api/redirect-origin";
 import { safeNext } from "@/lib/client/safe-next";
 
 /**
@@ -13,8 +14,9 @@ import { safeNext } from "@/lib/client/safe-next";
 export async function GET(request: NextRequest) {
   await connection();
   const url = new URL(request.url);
+  const origin = redirectOrigin(request.url, configuredAppUrl());
   const next = safeNext(url.searchParams.get("next"), "/org");
-  const fail = (reason: string) => NextResponse.redirect(new URL(`/org/login?error=${reason}`, url.origin));
+  const fail = (reason: string) => NextResponse.redirect(new URL(`/org/login?error=${reason}`, origin));
 
   if (!isSupabaseConfigured()) return fail("unconfigured");
 
@@ -41,10 +43,10 @@ export async function GET(request: NextRequest) {
   try {
     const me = await getMe(userId);
     if (me.kind === "festival" && !me.onboarded) {
-      return NextResponse.redirect(new URL("/org/welcome", url.origin));
+      return NextResponse.redirect(new URL("/org/welcome", origin));
     }
   } catch (err) {
     console.error("auth callback: profile lookup failed", err);
   }
-  return NextResponse.redirect(new URL(next, url.origin));
+  return NextResponse.redirect(new URL(next, origin));
 }

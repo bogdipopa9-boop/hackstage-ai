@@ -1,0 +1,2 @@
+# Server secrets: never commit (the .example file is tracked)
+deploy/.env

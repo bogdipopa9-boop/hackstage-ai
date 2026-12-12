@@ -7,6 +7,7 @@ import { DEMO_NOTE, PASSWORD_MIN } from "@/lib/client/auth";
 import { useMe } from "@/lib/client/me";
 import { routeAfterSignIn } from "@/lib/client/role";
 import { isDemoMode } from "@/lib/demo/festivals";
+import { Spinner } from "../Spinner";
 import { AuthHero } from "./AuthHero";
 import { RoleChooser } from "./RoleChooser";
 import { useAuthForm } from "./useAuthForm";
@@ -96,9 +97,9 @@ export function SignInScreen({ next }: { next: string | null }) {
               ) : null}
             </p>
           ) : null}
-          <button type="submit" disabled={busy} className={PRIMARY}>
+          <button type="submit" disabled={busy} aria-busy={busy} className={PRIMARY}>
             {busy ? (signUp ? "Creating account…" : "Signing in…") : "Continue"}
-            {busy ? null : <Arrow />}
+            {busy ? <Spinner tone="dark" size={18} /> : <Arrow />}
           </button>
           <p className="m-0 text-center text-sm text-[#8A8A8A]">
             {signUp ? "Have an account? " : "New here? "}

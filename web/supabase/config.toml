@@ -1,10 +1,11 @@
 # CROWDCUT Supabase config. `npm run supabase:setup` pushes this to the hosted project
-# (supabase config push). Only the properties declared here are changed remotely, so this file
-# deliberately declares just the auth settings the app needs.
+# (supabase config push). This file is the source of truth: the CLI fills in defaults for sections
+# it does not declare, so a push can reset auth settings that were changed in the dashboard.
 project_id = "crowdcut"
 
 [auth]
 enabled = true
+# On deploy, site_url must become https://crowdcut.dialoger.ai
 site_url = "http://localhost:3000"
 # Exact URLs auth may redirect to. Add new origins here, then run `npm run supabase:setup` again.
 additional_redirect_urls = [
@@ -14,7 +15,7 @@ additional_redirect_urls = [
   "https://crowdcut.dialoger.ai/**",
 ]
 enable_signup = true
-enable_anonymous_sign_ins = true
+enable_anonymous_sign_ins = false
 minimum_password_length = 8
 
 [auth.email]
@@ -23,6 +24,5 @@ enable_signup = true
 enable_confirmations = false
 
 [auth.rate_limit]
-# Anonymous sign-ins per hour per IP address (crowd demo).
-anonymous_users = 300
-sign_in_sign_ups = 60
+# A festival crowd shares one venue wifi IP, so keep this high.
+sign_in_sign_ups = 300

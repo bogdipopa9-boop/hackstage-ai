@@ -4,6 +4,9 @@
 set -eu
 
 cd "$(dirname "$0")/.."
+# Node lives in ~/.local/node on some machines and is not always on PATH.
+[ -d "$HOME/.local/node/bin" ] && PATH="$HOME/.local/node/bin:$PATH"
+export PATH
 
 PROJECT_NAME="crowdcut-demo"
 REGION="eu-central-1"
@@ -24,6 +27,8 @@ env_get() { [ -f "$ENV_FILE" ] && sed -n "s/^$1=//p" "$ENV_FILE" | tail -n 1 || 
 env_set() {
   ENV_NAME="$1" ENV_FROM="$2" ENV_PATH="$ENV_FILE" node -e '
     const fs=require("fs");const p=process.env.ENV_PATH,k=process.env.ENV_NAME,v=process.env[process.env.ENV_FROM]||"";
+    if(!fs.existsSync(p))fs.writeFileSync(p,"",{mode:0o600});
+    fs.chmodSync(p,0o600);
     let lines=fs.existsSync(p)?fs.readFileSync(p,"utf8").split("\n"):[];
     if(lines.length&&lines[lines.length-1]==="")lines.pop();
     const i=lines.findIndex(l=>l.startsWith(k+"="));
@@ -41,7 +46,11 @@ fi
 REF="$(env_get SUPABASE_PROJECT_REF)"
 DBPW="$(env_get SUPABASE_DB_PASSWORD)"
 
-# Reuse an existing project with our name if there is one.
+# An existing .env.local may already point at a project: derive the ref from its URL.
+if [ -z "$REF" ]; then
+  REF="$(env_get NEXT_PUBLIC_SUPABASE_URL | sed -n 's|^https://\([a-z0-9]*\)\.supabase\.co.*|\1|p')"
+fi
+# Otherwise reuse a project with our name if there is one.
 if [ -z "$REF" ]; then
   REF="$($SB projects list -o json | jget 'd.find(p=>p.name==="'"$PROJECT_NAME"'")?.id||d.find(p=>p.name==="'"$PROJECT_NAME"'")?.ref')"
 fi
@@ -54,22 +63,26 @@ if [ -z "$REF" ]; then
     ORG="$($SB orgs create crowdcut -o json | jget 'd.id')"
   fi
   [ -n "$ORG" ] || { echo "Could not determine an organization." >&2; exit 1; }
-  DBPW="$(openssl rand -hex 24)"
+  # Save the password BEFORE creating the project so an interrupted run never loses it.
+  if [ -z "$DBPW" ]; then
+    DBPW="$(openssl rand -hex 24)"
+    export DBPW
+    env_set SUPABASE_DB_PASSWORD DBPW
+  fi
   echo "Creating project $PROJECT_NAME in $REGION..."
-  REF="$(SUPABASE_DB_PASSWORD="$DBPW" $SB projects create "$PROJECT_NAME" --org-id "$ORG" --region "$REGION" --db-password "$DBPW" -o json | jget 'd.id||d.ref')"
-  [ -n "$REF" ] || { echo "Project creation failed (no project ref returned)." >&2; exit 1; }
-  export DBPW REF
+  # The CLI has no documented env var for this flag, so the password is briefly visible in argv (local only).
+  REF="$($SB projects create "$PROJECT_NAME" --org-id "$ORG" --region "$REGION" --db-password "$DBPW" -o json | jget 'd.id||d.ref')"
+  [ -n "$REF" ] || { echo "Project creation failed (no project ref returned). Check the dashboard before re-running." >&2; exit 1; }
+  export REF
   env_set SUPABASE_PROJECT_REF REF
-  env_set SUPABASE_DB_PASSWORD DBPW
 else
   echo "Reusing project $REF."
   export REF
+  env_set SUPABASE_PROJECT_REF REF
   if [ -z "$DBPW" ]; then
-    echo "SUPABASE_DB_PASSWORD is missing from $ENV_FILE. Add it (or reset it in the dashboard: Project Settings > Database), then re-run." >&2
-    env_set SUPABASE_PROJECT_REF REF
+    echo "SUPABASE_DB_PASSWORD is missing from $ENV_FILE. Reset the database password in the dashboard (Project Settings > Database), paste it into $ENV_FILE as SUPABASE_DB_PASSWORD=..., then re-run." >&2
     exit 1
   fi
-  env_set SUPABASE_PROJECT_REF REF
 fi
 
 echo "Waiting for the project to be ready (up to 10 minutes)..."
@@ -84,9 +97,9 @@ done
 
 echo "Fetching API keys..."
 KEYS="$($SB projects api-keys --project-ref "$REF" --reveal -o json)"
-ANON="$(printf '%s' "$KEYS" | jget 'd.find(k=>k.name==="anon")?.api_key')"
-SERVICE="$(printf '%s' "$KEYS" | jget 'd.find(k=>k.name==="service_role")?.api_key')"
-[ -n "$ANON" ] && [ -n "$SERVICE" ] || { echo "Could not read the anon/service_role keys." >&2; exit 1; }
+ANON="$(printf '%s' "$KEYS" | jget 'd.find(k=>k.name==="anon")?.api_key||d.find(k=>k.type==="publishable")?.api_key')"
+SERVICE="$(printf '%s' "$KEYS" | jget 'd.find(k=>k.name==="service_role")?.api_key||d.find(k=>k.type==="secret")?.api_key')"
+[ -n "$ANON" ] && [ -n "$SERVICE" ] || { echo "Could not read the anon/service_role (or publishable/secret) keys." >&2; exit 1; }
 URL="https://$REF.supabase.co"
 export URL ANON SERVICE
 env_set NEXT_PUBLIC_SUPABASE_URL URL
@@ -103,11 +116,8 @@ echo "Applying auth settings from supabase/config.toml..."
 $SB config push --project-ref "$REF" --yes
 
 echo "Seeding demo data..."
-if [ -n "${SEED_ORGANIZER_EMAIL:-}" ]; then
-  SEED_ORGANIZER_EMAIL="$SEED_ORGANIZER_EMAIL" npm run seed
-else
-  npm run seed
-fi
+# SEED_ORGANIZER_EMAIL / SEED_ORGANIZER_PASSWORD pass through from the caller's environment when set.
+npm run seed
 
 echo
 echo "Supabase is ready."

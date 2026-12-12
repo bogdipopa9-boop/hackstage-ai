@@ -1,0 +1,4 @@
+crowdcut.dialoger.ai {
+	encode zstd gzip
+	reverse_proxy crowdcut:3000
+}

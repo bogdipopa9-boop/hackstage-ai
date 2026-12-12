@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Theme switch transition</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;family=Anton&amp;family=Geist:wght@800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1480px; height: 780px; box-sizing: border-box; background: #0a0a0a; color: #fff; font-family: 'Space Grotesk', sans-serif; padding: 40px; display: flex; gap: 40px">
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="width: 300px; height: 650px; border-radius: 28px; overflow: hidden; background: #000; border: 1px solid #222; position: relative; padding: 40px 12px 0; box-sizing: border-box">
+      <div style="font-weight: 700; font-size: 15px; letter-spacing: 0.04em; padding: 0 6px">CROWDCUT</div>
+      <div style="margin-top: 14px; height: 40px; border-radius: 12px; background: #141414; border: 1px solid #2a2a2a"></div>
+      <div style="margin-top: 12px; height: 270px; border-radius: 16px; overflow: hidden; position: relative; box-shadow: 0 0 0 2px #fff"><img src="/_blob/a5de44e2f3f768d5d3b12f115b373114" alt="" style="width: 100%; height: 100%; object-fit: cover"><div style="position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, #000)"></div></div>
+      <div style="margin-top: 12px; height: 130px; border-radius: 14px; overflow: hidden"><img src="/_blob/c87cf14ee039773b51beab4e0365b243" alt="" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.7"></div>
+    </div>
+    <div><div style="font-size: 15px; font-weight: 700">0 ms · Tap</div><div style="font-size: 13px; color: #8a8a8a">Black home. Block gets a white edge.</div></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="width: 300px; height: 650px; border-radius: 28px; overflow: hidden; background: #000; border: 1px solid #222; position: relative">
+      <div style="position: absolute; left: 6px; right: 6px; top: 40px; height: 440px; border-radius: 22px; overflow: hidden"><img src="/_blob/a5de44e2f3f768d5d3b12f115b373114" alt="" style="width: 100%; height: 100%; object-fit: cover"><div style="position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, #000)"></div></div>
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: #000; opacity: 0.85"></div>
+    </div>
+    <div><div style="font-size: 15px; font-weight: 700">120 ms · Grow</div><div style="font-size: 13px; color: #8a8a8a">The banner expands toward full screen. The list fades out.</div></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="width: 300px; height: 650px; border-radius: 28px; overflow: hidden; background: #000; border: 1px solid #222; position: relative">
+      <img src="/_blob/abb0d9321307c42ed752a72129c90c2f" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 440px; object-fit: cover; opacity: 0.6">
+      <img src="/_blob/a5de44e2f3f768d5d3b12f115b373114" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 440px; object-fit: cover; opacity: 0.45">
+      <div style="position: absolute; left: 0; right: 0; top: 0; height: 440px; background: linear-gradient(180deg, transparent 55%, #000)"></div>
+      <div style="position: absolute; left: 16px; bottom: 120px; font-family: Anton, sans-serif; font-size: 46px; line-height: 0.84; text-transform: uppercase; opacity: 0.5">Beach, <span style="color: #00FF00">Please!</span></div>
+    </div>
+    <div><div style="font-size: 15px; font-weight: 700">240 ms · Theme fades in</div><div style="font-size: 13px; color: #8a8a8a">The festival's photo, fonts and colors cross-fade in.</div></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="width: 300px; height: 650px; border-radius: 28px; overflow: hidden; background: #000; border: 1px solid #222; position: relative; font-family: Geist, sans-serif">
+      <img src="/_blob/abb0d9321307c42ed752a72129c90c2f" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 440px; object-fit: cover">
+      <div style="position: absolute; left: 0; right: 0; top: 0; height: 440px; background: linear-gradient(180deg, transparent 50%, #000)"></div>
+      <div style="position: absolute; left: 16px; right: 16px; bottom: 28px; display: flex; flex-direction: column; gap: 14px">
+        <div style="font-family: Anton, sans-serif; font-size: 46px; line-height: 0.84; text-transform: uppercase">Beach, <span style="color: #00FF00">Please!</span></div>
+        <div style="font-weight: 900; font-size: 11px; text-transform: uppercase; line-height: 1.8">7–11 July 2027<br>Gates 16:00 – 06:00<br>Nibiru, Costinești</div>
+        <div style="height: 42px; border-radius: 999px; background: #00FF00; color: #000; font-weight: 800; font-size: 11px; letter-spacing: 0.6px; display: flex; align-items: center; justify-content: center">UPLOAD YOUR CLIPS</div>
+      </div>
+    </div>
+    <div><div style="font-size: 15px; font-weight: 700">300 ms · Done</div><div style="font-size: 13px; color: #8a8a8a">Festival page. Back plays it in reverse.</div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1480,"height":780}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

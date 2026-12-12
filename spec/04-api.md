@@ -4,6 +4,8 @@ Next.js route handlers under `app/api`. JSON in, JSON out. Every body is validat
 
 Auth levels: **public** (no session), **attendee** (any session, anonymous allowed), **owner** (festival account that owns the festival in the path), **engine** (signed request from the video engine, file 08).
 
+Since 12 Dec, sign-in is email + password for fans and festival accounts (no email confirmation): anonymous sign-in is removed, so **attendee** means any signed-in account, and the magic link is parked.
+
 ## Festivals
 
 | Method + path | Auth | Purpose |
@@ -12,8 +14,12 @@ Auth levels: **public** (no session), **attendee** (any session, anonymous allow
 | `GET /api/festivals/:slug` | public | One published festival: `{ id, slug, name, website_url, cover_url, theme }` |
 | `POST /api/festivals` | festival account | Create. Body `{ name, website_url, cover_path?, logo_path?, city, starts_on, ends_on, lat?, lng? }`. Generates a unique slug, inserts, then starts theme generation (fire and forget). Returns the festival. |
 | `PATCH /api/festivals/:id` | owner | Update `name`, `website_url`, `cover_path`, `logo_path`, `city`, `starts_on`, `ends_on`, `lat`, `lng`, `is_published` |
+| `DELETE /api/festivals/:id` | owner | Added on 12 Dec 2026 by Razvan's request (Settings → Delete festival). Deletes the festival with its clips, videos and their files, and its cover + logo (unless another of the owner's festivals uses the same file). Returns `{ deleted: true, clips, videos }` (counts removed). 409 `demo_mode` in demo mode. |
+| `POST /api/festivals/:id/artists/extract` | owner | Added on 12 Dec 2026 by Razvan's request. Reads the line-up from `website_url` (file 06), merges new names into the saved `artists` (existing ids stay) and returns `{ artists, found }`. A site without a line-up is not an error: `found: 0`, the list is left as it was. `maxDuration` 60. |
 | `GET /api/org/festivals` | festival account | The caller's own festivals, published or not |
 | `POST /api/org/cover-upload` | festival account | Body `{ kind: 'cover' \| 'logo', mime_type }`. Returns a signed upload URL for bucket `covers`: `{ path, signed_url, token }` |
+
+Artists (added on 12 Dec 2026 by Razvan's request): `GET /api/festivals/:slug` also returns `artists: [{ id, name, image_url }]` (`[]` when there are none). `PATCH /api/festivals/:id` accepts `artists: [{ name, image_url? }]` (max 200, https photos only) and replaces the line-up; the server trims names, removes case-insensitive duplicates and builds the ids. `POST /api/festivals` reads the line-up next to the theme (both in `after()`, one failing doesn't stop the other).
 
 ## Theme
 
@@ -26,8 +32,9 @@ Auth levels: **public** (no session), **attendee** (any session, anonymous allow
 
 | Method + path | Auth | Purpose |
 | --- | --- | --- |
-| `GET /api/me` | any signed-in | `{ id, kind, display_name, avatar_url, notify_email, role, onboarded }` |
-| `PUT /api/me` | any signed-in | Body: any of `{ display_name, avatar_path, notify_email, role }`, plus `onboarded: true` from the onboarding screens. `display_name` 1–40 chars. |
+| `GET /api/me` | any signed-in | `{ id, kind, display_name, avatar_url, notify_email, role, onboarded }`. **Since 12 Dec** also `kind_chosen` and the settings toggles `notify_festival_start`, `notify_nearby`, `credit_name`, `credit_photo` (booleans; defaults true, false, true, true until saved or before migration 0008). |
+| `PUT /api/me` | any signed-in | Body: any of `{ display_name, avatar_path, notify_email, role }`, plus `onboarded: true`. Choosing "festival" in the role step also sets `onboarded_at` when it is null. `display_name` 1–40 chars. **Since 12 Dec** also any of the booleans `notify_festival_start`, `notify_nearby`, `credit_name`, `credit_photo` (`/me/settings`). |
+| `POST /api/me/role` | any signed-in | Body `{ kind: 'attendee' \| 'festival' }`, the answer to "How are you using CrowdCut?" after sign-in. Sets `kind` and `kind_chosen_at`, once: the same answer again is a no-op, a different one is 409 `already_chosen`; `attendee` for an account that owns a festival is 409 `owns_festivals`. |
 | `GET /api/me/submissions` | attendee | Own clips grouped by festival, plus videos they are credited in. For the profile screen. |
 | `DELETE /api/me/media` | attendee | Removes all own media (storage + rows). Already rendered videos keep them. |
 | `DELETE /api/me` | any signed-in | Deletes the account and its media. |
@@ -44,6 +51,8 @@ Auth levels: **public** (no session), **attendee** (any session, anonymous allow
 | `POST /api/festivals/:id/members` | owner | GUESS (teammates): body `{ email, role }`, sends a magic-link invite. |
 | `POST /api/videos/:id/retry` | owner | Re-sends a `failed` video job to the engine with the same request. |
 | `PATCH /api/media/:id` | owner | Body `{ status: 'uploaded' \| 'hidden' }` |
+
+Added on 12 Dec 2026 by Razvan's request: each file in `POST /api/submissions/:id/media` may carry `artist_id` (a line-up id, or null for "not sure"). An id that is not on the festival's line-up is `400 validation`. The row stores `artist_id` and a copy of the name. `GET /api/festivals/:id/media` items include `artist: { id, name } | null`.
 
 ## Video jobs
 

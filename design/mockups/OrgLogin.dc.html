@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Festival login</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit}
+input::placeholder{color:#6a6a6a}
+</style>
+</helmet>
+<div style="min-height: 800px; background: #000; color: #fff; font-family: 'Space Grotesk', sans-serif; display: flex; flex-direction: column; align-items: center; padding: 32px 20px; box-sizing: border-box">
+  <div style="align-self: stretch; display: flex; justify-content: space-between; align-items: center; max-width: 1200px; width: 100%; margin: 0 auto">
+    <a href="Main.dc.html" style="font-weight: 700; font-size: 18px; letter-spacing: 0.04em">CROWDCUT</a>
+    <span style="font-size: 14px; color: #8a8a8a">For festivals</span>
+  </div>
+  <div style="margin: auto 0; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 22px; padding: 60px 0">
+    <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 22px">
+        <div><h1 style="margin: 0; font-size: 40px; font-weight: 700; line-height: 1.05">Let your crowd make your content.</h1><p style="margin: 12px 0 0; font-size: 16px; color: #9a9a9a; line-height: 1.45">Sign in with your festival email. No password, we send you a link.</p></div>
+        <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #9a9a9a">Work email
+          <input type="email" value="bogdan@beachplease.example" style="height: 52px; padding: 0 16px; border-radius: 14px; corner-shape: squircle; border: 1px solid #2a2a2a; background: #141414; color: #fff; font-size: 16px; outline: none">
+        </label>
+        <button type="button" onClick="{{ send }}" style="height: 52px; border: 0; border-radius: 14px; corner-shape: squircle; background: #fff; color: #000; font-size: 16px; font-weight: 600; cursor: pointer">Send me a sign-in link</button>
+        <div style="font-size: 13px; color: #6a6a6a; text-align: center">New here? The same link creates your account.</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
+        <h1 style="margin: 0; font-size: 36px; font-weight: 700">Check your email</h1>
+        <p style="margin: 0; font-size: 16px; color: #9a9a9a; line-height: 1.45">We sent a sign-in link to <span style="color: #fff">bogdan@beachplease.example</span>. It works for 15 minutes.</p>
+        <a href="OrgOnboard.dc.html" style="height: 52px; border-radius: 14px; corner-shape: squircle; background: #fff; color: #000; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">Open the link (demo)</a>
+        <button type="button" onClick="{{ reset }}" style="border: 0; background: transparent; color: #9a9a9a; font-size: 14px; cursor: pointer; padding: 8px">Use a different email</button>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sent: false }; }
+  renderVals() { return { sent: this.state.sent, notSent: !this.state.sent, send: () => this.setState({ sent: true }), reset: () => this.setState({ sent: false }) }; }
+}
+</script>
+</body>
+</html>

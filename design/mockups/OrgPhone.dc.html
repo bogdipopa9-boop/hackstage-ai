@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Festival dashboard on phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Anton&amp;family=Geist:wght@800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit;cursor:pointer}
+.grp{border-radius:18px;corner-shape:squircle;background:#0c0c0c;border:1px solid #1f1f1f;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:1px solid #1a1a1a;font-size:15px}
+.row:first-child{border-top:0}
+.lbl{font-size:12px;color:#8a8a8a;font-weight:600;letter-spacing:.08em;padding:0 4px 8px}
+.sub{display:block;font-size:12px;color:#8a8a8a;margin-top:2px}
+.btn{height:44px;border-radius:12px;corner-shape:squircle;border:1px solid #2a2a2a;background:#141414;color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.tg{width:46px;height:28px;border-radius:14px;border:0;position:relative;flex-shrink:0;padding:0}
+.tg span{position:absolute;top:3px;width:22px;height:22px;border-radius:50%}
+.scroll{position:absolute;left:0;right:0;top:0;bottom:0;overflow-y:auto;padding:54px 16px 128px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
+.scroll::-webkit-scrollbar{display:none}
+.scroll>*{flex-shrink:0}
+.lg-dock{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.lg-rim{position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.lg-spec{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:screen;filter:blur(1.4px);opacity:.85;background:linear-gradient(90deg,transparent 1.5%,rgba(255,70,70,.6) 4%,rgba(255,205,60,.55) 6%,rgba(70,255,150,.5) 8%,rgba(60,150,255,.6) 10%,rgba(200,80,255,.45) 12%,transparent 16%,transparent 84%,rgba(200,80,255,.45) 88%,rgba(60,150,255,.6) 90%,rgba(70,255,150,.5) 92%,rgba(255,205,60,.55) 94%,rgba(255,70,70,.6) 96%,transparent 98.5%);-webkit-mask:linear-gradient(180deg,transparent 14%,#000 36%,#000 70%,transparent 90%);mask:linear-gradient(180deg,transparent 14%,#000 36%,#000 70%,transparent 90%)}
+.lg-tab{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;letter-spacing:.01em;padding:0;-webkit-tap-highlight-color:transparent}
+.lg-tab:focus-visible{outline:2px solid #fff;outline-offset:-6px;border-radius:24px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #000; color: #fff; font-family: 'Space Grotesk', sans-serif">
+
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute; width: 0; height: 0; overflow: hidden">
+    <defs>
+      <filter id="lgBarGlass" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="soft"></feGaussianBlur>
+        <feImage href="{{ barMap }}" x="0" y="0" width="340" height="56" preserveAspectRatio="none" result="map"></feImage>
+        <feDisplacementMap in="soft" in2="map" scale="{{ barScale }}" xChannelSelector="R" yChannelSelector="G" result="bent"></feDisplacementMap>
+        <feColorMatrix in="bent" type="saturate" values="1.7"></feColorMatrix>
+      </filter>
+      <filter id="lgLens" color-interpolation-filters="sRGB">
+        <feImage href="{{ lensMap }}" x="0" y="0" width="112" height="66" preserveAspectRatio="none" result="map"></feImage>
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="{{ lensScaleR }}" xChannelSelector="R" yChannelSelector="G" result="dR"></feDisplacementMap>
+        <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"></feColorMatrix>
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="{{ lensScaleG }}" xChannelSelector="R" yChannelSelector="G" result="dG"></feDisplacementMap>
+        <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"></feColorMatrix>
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="{{ lensScaleB }}" xChannelSelector="R" yChannelSelector="G" result="dB"></feDisplacementMap>
+        <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"></feColorMatrix>
+        <feComposite in="r" in2="g" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg"></feComposite>
+        <feComposite in="rg" in2="b" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rgb"></feComposite>
+        <feColorMatrix in="rgb" type="saturate" values="1.25"></feColorMatrix>
+      </filter>
+      <filter id="lgLensMirror" x="0" y="0" width="112" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+        <feImage href="{{ mirrorMap }}" x="0" y="0" width="112" height="66" preserveAspectRatio="none" result="map"></feImage>
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="{{ mirrorScaleR }}" xChannelSelector="R" yChannelSelector="G" result="dR"></feDisplacementMap>
+        <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"></feColorMatrix>
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="{{ mirrorScaleG }}" xChannelSelector="R" yChannelSelector="G" result="dG"></feDisplacementMap>
+        <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"></feColorMatrix>
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="{{ mirrorScaleB }}" xChannelSelector="R" yChannelSelector="G" result="dB"></feDisplacementMap>
+        <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"></feColorMatrix>
+        <feComposite in="r" in2="g" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg"></feComposite>
+        <feComposite in="rg" in2="b" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"></feComposite>
+      </filter>
+    </defs>
+  </svg>
+
+  <sc-if value="{{ isVideos }}" hint-placeholder-val="{{ true }}">
+    <div class="scroll" onScroll="{{ onScroll }}">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="width: 36px; height: 36px; border-radius: 10px; corner-shape: squircle; background: #091217; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/_blob/850b49a66aa2ab1bc55b587daf68177f" alt="" style="width: 28px"></span>
+        <span style="flex: 1; font-size: 17px; font-weight: 700">Beach, Please!</span>
+        <span style="font-size: 12px; color: #8a8a8a">Live</span><span style="width: 7px; height: 7px; border-radius: 50%; background: #fff"></span>
+      </div>
+      <h1 style="margin: 0; font-size: 28px; font-weight: 700">Videos</h1>
+      <div class="grp" style="padding: 12px; display: flex; gap: 14px; flex-shrink: 0">
+        <div style="width: 116px; height: 206px; border-radius: 12px; overflow: hidden; position: relative; flex-shrink: 0">
+          <img src="/_blob/abb0d9321307c42ed752a72129c90c2f" alt="Day 1 reel preview" style="width: 100%; height: 100%; object-fit: cover; object-position: 55% 60%">
+          <span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="#000"><path d="M8 5v14l11-7z"></path></svg></span>
+          <span style="position: absolute; right: 6px; bottom: 6px; font-size: 11px; font-weight: 600; background: rgba(0,0,0,0.7); padding: 2px 6px; border-radius: 6px">0:45</span>
+        </div>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; color: #8a8a8a">Ready · just now</span>
+          <span style="font-size: 18px; font-weight: 700; line-height: 1.2">Day 1 reel</span>
+          <span style="font-size: 13px; color: #8a8a8a">Reel 9:16 · 38 clips · 47 fans credited</span>
+          <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+            <button type="button" class="btn" style="background: #fff; color: #000; border-color: #fff">Share</button>
+            <button type="button" class="btn">Download</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="lbl">ALL VIDEOS</div>
+        <div class="grp">
+          <div class="row"><span style="width: 36px; height: 48px; border-radius: 8px; overflow: hidden; flex-shrink: 0"><img src="/_blob/abb0d9321307c42ed752a72129c90c2f" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 20% 70%"></span><span style="flex: 1; min-width: 0">Aftermovie<span class="sub">Editing · 64%</span><span style="display: block; height: 4px; border-radius: 2px; background: #1f1f1f; margin-top: 6px"><span style="display: block; width: 64%; height: 100%; border-radius: 2px; background: #fff"></span></span></span></div>
+          <div class="row"><span style="width: 36px; height: 48px; border-radius: 8px; background: #261512; border: 1px solid #6D2722; box-sizing: border-box; flex-shrink: 0"></span><span style="flex: 1; min-width: 0">Teaser 2028<span class="sub" style="color: #FF6F66">Failed · editor timed out</span></span><button type="button" class="btn" style="height: 34px; padding: 0 12px; font-size: 13px">Retry</button></div>
+          <div class="row"><span style="width: 36px; height: 48px; border-radius: 8px; background: #141414; flex-shrink: 0"></span><span style="flex: 1; min-width: 0">Day 2 reel<span class="sub">Waiting for day 2 clips</span></span></div>
+        </div>
+      </div>
+      <div>
+        <div class="lbl">LATEST CLIPS</div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+          <sc-for list="{{ latest }}" as="t" hint-placeholder-count="6">
+            <div style="aspect-ratio: 9 / 14; border-radius: 8px; overflow: hidden; position: relative; background: #141414">
+              <img src="/_blob/abb0d9321307c42ed752a72129c90c2f" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: {{ t.pos }}; transform: scale({{ t.z }})">
+              <span style="position: absolute; left: 5px; bottom: 5px; display: flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; background: rgba(0,0,0,0.65); padding: 2px 6px 2px 2px; border-radius: 999px"><span style="width: 16px; height: 16px; border-radius: 50%; background: {{ t.av }}; color: #000; font-size: 9px; display: flex; align-items: center; justify-content: center">{{ t.i }}</span>{{ t.n }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    <button type="button" onClick="{{ openWiz }}" style="position: absolute; right: 16px; bottom: 100px; height: 52px; padding: 0 20px; border-radius: 16px; corner-shape: squircle; border: 0; background: #fff; color: #000; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 30px rgba(0,0,0,0.6)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>New video</button>
+  </sc-if>
+
+  <sc-if value="{{ isInbox }}" hint-placeholder-val="{{ false }}">
+    <div class="scroll" onScroll="{{ onScroll }}">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 700">Media inbox</h1>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <div class="grp" style="padding: 12px"><div style="font-size: 20px; font-weight: 700">1,284</div><div style="font-size: 12px; color: #8a8a8a">clips</div></div>
+        <div class="grp" style="padding: 12px"><div style="font-size: 20px; font-weight: 700">312</div><div style="font-size: 12px; color: #8a8a8a">fans</div></div>
+        <div class="grp" style="padding: 12px"><div style="font-size: 20px; font-weight: 700">+86</div><div style="font-size: 12px; color: #8a8a8a">today</div></div>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4">
+          <button type="button" onClick="{{ c.pick }}" style="height: 34px; padding: 0 14px; border-radius: 10px; corner-shape: squircle; border: 1px solid {{ c.bd }}; background: {{ c.bg }}; color: {{ c.fg }}; font-size: 13px; font-weight: 600">{{ c.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="12">
+          <div style="aspect-ratio: 9 / 14; border-radius: 8px; overflow: hidden; position: relative; background: #141414">
+            <img src="/_blob/abb0d9321307c42ed752a72129c90c2f" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: {{ t.pos }}; transform: scale({{ t.z }})">
+            <span style="position: absolute; left: 5px; bottom: 5px; display: flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; background: rgba(0,0,0,0.65); padding: 2px 6px 2px 2px; border-radius: 999px"><span style="width: 16px; height: 16px; border-radius: 50%; background: {{ t.av }}; color: #000; font-size: 9px; display: flex; align-items: center; justify-content: center">{{ t.i }}</span>{{ t.n }}</span>
+            <sc-if value="{{ t.vid }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; right: 5px; top: 5px; font-size: 10px; font-weight: 600; background: rgba(0,0,0,0.65); padding: 2px 5px; border-radius: 5px">{{ t.d }}</span></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isLook }}" hint-placeholder-val="{{ false }}">
+    <div class="scroll" onScroll="{{ onScroll }}">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 700">Look</h1>
+      <div style="align-self: center; width: 210px; height: 400px; border-radius: 30px; border: 6px solid #1f1f1f; overflow: hidden; position: relative; background: #000; flex-shrink: 0">
+        <img src="/_blob/abb0d9321307c42ed752a72129c90c2f" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 260px; object-fit: cover">
+        <div style="position: absolute; left: 0; right: 0; top: 0; height: 260px; background: linear-gradient(180deg, transparent 50%, #000)"></div>
+        <div style="position: absolute; left: 12px; right: 12px; bottom: 16px; display: flex; flex-direction: column; gap: 9px">
+          <div style="font-family: Anton, sans-serif; font-size: 30px; line-height: 0.86; text-transform: uppercase">Beach, <span style="color: #00FF00">Please!</span></div>
+          <div style="font-family: Geist, sans-serif; font-weight: 900; font-size: 8px; text-transform: uppercase; line-height: 1.8">7–11 July 2027<br>Gates 16:00 – 06:00<br>Nibiru, Costinești</div>
+          <div style="height: 30px; border-radius: 999px; background: #00FF00; color: #000; font-family: Geist, sans-serif; font-weight: 800; font-size: 8px; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: center">UPLOAD YOUR CLIPS</div>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="row"><span style="flex: 1">Colors</span><span style="display: flex; gap: 4px"><span style="width: 20px; height: 20px; border-radius: 6px; background: #000; border: 1px solid #3a3a3a; box-sizing: border-box"></span><span style="width: 20px; height: 20px; border-radius: 6px; background: #00FF00"></span><span style="width: 20px; height: 20px; border-radius: 6px; background: #fff"></span><span style="width: 20px; height: 20px; border-radius: 6px; background: #091217; border: 1px solid #3a3a3a; box-sizing: border-box"></span></span></div>
+        <div class="row"><span style="flex: 1">Fonts</span><span style="color: #8a8a8a; font-size: 14px">Condensed caps · Geist</span></div>
+        <div class="row"><span style="flex: 1">Button</span><span style="color: #8a8a8a; font-size: 14px">Pill</span></div>
+      </div>
+      <div style="display: flex; gap: 8px"><input aria-label="What to change" placeholder="darker photo, more green" style="flex: 1; min-width: 0; height: 44px; border-radius: 12px; corner-shape: squircle; border: 1px solid #2a2a2a; background: #0c0c0c; color: #fff; padding: 0 12px; font-size: 15px"><button type="button" class="btn" style="padding: 0 14px">Try again</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+    <div class="scroll" onScroll="{{ onScroll }}">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 700">Settings</h1>
+      <div class="grp"><div class="row" style="padding: 14px"><span style="width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #000; font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center">B</span><span style="flex: 1">Bogdan<span class="sub">Organizer · Beach, Please!</span></span><span style="font-size: 14px; color: #bdbdbd">Edit</span></div></div>
+      <div>
+        <div class="lbl">FESTIVAL</div>
+        <div class="grp">
+          <div class="row"><span style="flex: 1">Published<span class="sub">Fans can find you on the home list</span></span><button type="button" role="switch" aria-checked="{{ pubOn }}" aria-label="Published" class="tg" onClick="{{ togPub }}" style="background: {{ pubBg }}"><span style="left: {{ pubX }}; background: {{ pubKnob }}"></span></button></div>
+          <div class="row"><span style="flex: 1">Listing<span class="sub">Name, dates, city, cover, logo</span></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a5a5a" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"></path></svg></div>
+          <div class="row"><span style="flex: 1">Uploads open<span class="sub">Until 3 days after the last day</span></span><span style="color: #8a8a8a; font-size: 14px">14 Jul</span></div>
+          <div class="row"><span style="flex: 1">Switch festival</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a5a5a" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"></path></svg></div>
+        </div>
+      </div>
+      <div>
+        <div class="lbl">TEAM</div>
+        <div class="grp">
+          <div class="row"><span style="width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #000; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">B</span><span style="flex: 1">Bogdan</span><span style="font-size: 13px; color: #8a8a8a">Owner</span></div>
+          <div class="row"><span style="width: 30px; height: 30px; border-radius: 50%; background: #2a2a2a; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">R</span><span style="flex: 1">Razvan<span class="sub">Invite sent</span></span><span style="font-size: 13px; color: #8a8a8a">Content</span></div>
+          <div class="row" style="justify-content: center; font-weight: 600">Invite teammate</div>
+        </div>
+      </div>
+      <div>
+        <div class="lbl">NOTIFICATIONS</div>
+        <div class="grp">
+          <sc-for list="{{ notif }}" as="t" hint-placeholder-count="3">
+            <div class="row"><span style="flex: 1">{{ t.label }}<span class="sub">{{ t.sub }}</span></span><button type="button" role="switch" aria-checked="{{ t.on }}" aria-label="{{ t.label }}" class="tg" onClick="{{ t.toggle }}" style="background: {{ t.bg }}"><span style="left: {{ t.x }}; background: {{ t.knob }}"></span></button></div>
+          </sc-for>
+        </div>
+      </div>
+      <div>
+        <div class="lbl">ACCOUNT</div>
+        <div class="grp">
+          <div class="row"><span style="flex: 1">Email</span><span style="color: #8a8a8a; font-size: 14px">bogdan@beachplease.example</span></div>
+          <a href="OrgLogin.dc.html" class="row" style="display: flex">Log out</a>
+        </div>
+      </div>
+      <button type="button" style="border: 0; background: transparent; color: #FF6F66; font-size: 14px; padding: 6px">Delete festival</button>
+    </div>
+  </sc-if>
+
+  <div class="lg-dock" ref="{{ setDock }}" onPointerDown="{{ onDown }}" onPointerMove="{{ onMove }}" onPointerUp="{{ onUp }}" onPointerCancel="{{ onCancel }}" onLostPointerCapture="{{ onCancel }}" style="position: absolute; left: 25px; bottom: 24px; width: 340px; height: 56px; touch-action: none; transform-origin: 50% 100%; transform: {{ dockT }}; transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.5, 1)">
+    <div ref="{{ setPull }}" data-pull="1" style="position: absolute; inset: 0; transform-origin: 50% 100%; will-change: transform">
+    <div data-bar="1" style="position: absolute; inset: 0; border-radius: 28px; background: rgba(60,60,66,0.5); backdrop-filter: {{ barFilter }}; -webkit-backdrop-filter: {{ barFilterWk }}; box-shadow: 0 12px 34px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,255,255,0.10), inset 0 0 18px rgba(255,255,255,0.05)">
+      <span class="lg-rim" style="background: linear-gradient(162deg, rgba(255,255,255,0.42), rgba(255,255,255,0.07) 28%, rgba(255,255,255,0.03) 66%, rgba(255,255,255,0.24))"></span>
+    </div>
+    <span ref="{{ setPill }}" data-pill="1" aria-hidden="true" style="position: absolute; left: 0; top: 3px; width: 83.5px; height: 50px; border-radius: 25px; background: rgba(255,255,255,0.13); pointer-events: none"></span>
+    <nav aria-label="Dashboard sections" style="position: absolute; inset: 0; display: flex; padding: 0 3px">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+        <button type="button" class="lg-tab" onClick="{{ t.go }}" aria-current="{{ t.cur }}" style="color: {{ t.fg }}">
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{ t.icon }}"></path></svg>{{ t.label }}
+        </button>
+      </sc-for>
+    </nav>
+    <div ref="{{ setLens }}" data-lens="1" aria-hidden="true" style="position: absolute; left: 0; top: -5px; width: 112px; height: 66px; border-radius: 33px; background: rgba(255,255,255,0.03); backdrop-filter: {{ lensFilter }}; -webkit-backdrop-filter: {{ lensFilterWk }}; box-shadow: 0 12px 30px rgba(0,0,0,0.55); pointer-events: none; opacity: 0; will-change: transform">
+      <div ref="{{ setMirror }}" style="position: absolute; inset: 0; border-radius: inherit; overflow: hidden; filter: {{ mirrorFilter }}"></div>
+      <span style="position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 10px 6px -5px rgba(0,0,0,0.95), inset 0 -10px 6px -5px rgba(0,0,0,0.95), inset 0 0 14px rgba(255,255,255,0.10)"></span>
+      <span class="lg-spec"></span>
+      <span class="lg-rim" style="padding: 1.25px; background: linear-gradient(150deg, rgba(255,255,255,0.9), rgba(255,255,255,0.16) 30%, rgba(255,255,255,0.07) 62%, rgba(255,255,255,0.55))"></span>
+    </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ wiz }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.6)"></div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; border-radius: 26px 26px 0 0; background: #0f0f0f; border-top: 1px solid #2a2a2a; padding: 10px 16px 34px; display: flex; flex-direction: column; gap: 16px">
+      <span style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #3a3a3a"></span>
+      <div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 13px; color: #8a8a8a">New video · 1 of 6</span><button type="button" onClick="{{ closeWiz }}" style="border: 0; background: transparent; color: #bdbdbd; font-size: 14px">Cancel</button></div>
+      <span style="display: block; height: 3px; border-radius: 2px; background: #1f1f1f"><span style="display: block; width: 16%; height: 100%; background: #fff; border-radius: 2px"></span></span>
+      <div style="font-size: 24px; font-weight: 700">What are we making?</div>
+      <sc-for list="{{ fmts }}" as="f" hint-placeholder-count="3">
+        <button type="button" onClick="{{ f.pick }}" style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; corner-shape: squircle; border: 1px solid {{ f.bd }}; background: #141414; color: #fff; text-align: left">
+          <span style="width: {{ f.w }}; height: {{ f.h }}; border-radius: 6px; border: 2px solid #fff; box-sizing: border-box; flex-shrink: 0"></span>
+          <span style="flex: 1"><span style="display: block; font-size: 16px; font-weight: 600">{{ f.t }}</span><span style="display: block; font-size: 13px; color: #8a8a8a">{{ f.d }}</span></span>
+        </button>
+      </sc-for>
+      <button type="button" onClick="{{ closeWiz }}" class="btn" style="height: 52px; background: #fff; color: #000; border-color: #fff">Next</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { tab: 'Videos', wiz: false, fmt: 0, chip: 'All', pub: true, n1: true, n2: true, n3: false, mini: false };
+    this.TABS = ['Videos', 'Inbox', 'Look', 'Settings'];
+    // Geometry of the floating glass bar (CSS px): 340 x 56 capsule, 3 px inset, lens 112 x 66 (pokes 5 px out of the bar).
+    this.tw = (340 - 6) / 4;
+    const x0 = this.cx(0);
+    this.sp = { x: x0, vx: 0, tx: x0, y: 0, vy: 0, ty: 0, L: 0, vL: 0, tL: 0, s: 1, vs: 0 };
+    this.pressing = false; this.releaseAt = 0; this.lastUp = 0; this.raf = 0; this.lastY = 0;
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+    // SVG filters as backdrop-filter (real refraction) only render in Chromium. Others get frosted glass.
+    this.chromium = /Chrome\/|Chromium\/|Edg\//.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+    this.maps = null;
+    try {
+      this.maps = {
+        bar: this.makeMap(340, 56, 28, 18, 12, 0),
+        lens: this.makeMap(112, 66, 33, 24, 20, 0.12)
+      };
+      // Safari / iPhone can't use SVG filters as backdrop-filter, so there the lens shows a live copy of what's
+      // behind it, magnified, with the same edge-refraction filter applied as a normal CSS filter.
+      if (!this.chromium) this.maps.mirror = this.makeMap(112, 66, 33, 24, 20, 0);
+    } catch (e) { this.maps = null; }
+    this.mirrorMode = !this.chromium && !!this.maps;
+    this.setDock = (el) => { this.dock = el; };
+    this.setPill = (el) => { this.pill = el; this.paint(); };
+    this.setLens = (el) => { this.lens = el; this.paint(); };
+    this.setPull = (el) => { this.pullEl = el; this.paint(); };
+    this.setMirror = (el) => { this.mirror = el; };
+    this.step = this.step.bind(this);
+  }
+
+  // Displacement map for a convex squircle glass bezel (Snell's law, n = 1.5), after kube.io's
+  // "Liquid Glass in the browser" write-up. R = x shift, G = y shift, 128 = none.
+  // mag > 0 adds a lens pull toward the centre, which magnifies what sits under the glass.
+  makeMap(W, H, R, bezel, edgePx, mag) {
+    const N = 256, prof = new Float32Array(N + 1), n = 1.5, hs = 0.6;
+    const f = (t) => Math.pow(1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 4), 0.25);
+    let pm = 0;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, a = Math.max(0, t - 0.002), b = Math.min(1, t + 0.002);
+      const slope = (f(b) - f(a)) / (b - a);
+      const th1 = Math.atan(slope * hs), th2 = Math.asin(Math.sin(th1) / n);
+      const v = f(t) * Math.tan(th1 - th2);
+      prof[i] = v; if (v > pm) pm = v;
+    }
+    for (let i = 0; i <= N; i++) prof[i] /= pm;
+    const buf = new Float32Array(W * H * 2), hx = W / 2 - R, hy = H / 2 - R;
+    let mx = 0.0001;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const qx = x + 0.5 - W / 2, qy = y + 0.5 - H / 2;
+        const ax = Math.abs(qx) - hx, ay = Math.abs(qy) - hy;
+        let dist, nx, ny;
+        if (ax > 0 && ay > 0) { const l = Math.hypot(ax, ay); dist = l - R; nx = ax / l * Math.sign(qx); ny = ay / l * Math.sign(qy); }
+        else if (ax > ay) { dist = ax - R; nx = Math.sign(qx); ny = 0; }
+        else { dist = ay - R; nx = 0; ny = Math.sign(qy); }
+        const e = -dist;
+        let dx = 0, dy = 0;
+        if (e > 0) {
+          const t = e / bezel, m = t < 1 ? prof[Math.round(t * N)] * edgePx : 0;
+          dx = -nx * m - mag * qx; dy = -ny * m - mag * qy;
+        }
+        const k = (y * W + x) * 2; buf[k] = dx; buf[k + 1] = dy;
+        mx = Math.max(mx, Math.abs(dx), Math.abs(dy));
+      }
+    }
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d'), img = ctx.createImageData(W, H), D = img.data;
+    for (let i = 0; i < W * H; i++) {
+      D[i * 4] = Math.round(128 + buf[i * 2] / mx * 127);
+      D[i * 4 + 1] = Math.round(128 + buf[i * 2 + 1] / mx * 127);
+      D[i * 4 + 2] = 128; D[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return { url: c.toDataURL('image/png'), scale: mx * 2.008 };
+  }
+
+  cx(i) { return 3 + this.tw * (i + 0.5); }
+  idx() { return Math.max(0, this.TABS.indexOf(this.state.tab)); }
+  nearest(x) { return Math.max(0, Math.min(3, Math.round((x - 3) / this.tw - 0.5))); }
+  clampX(x) {
+    const lo = this.cx(0), hi = this.cx(3);
+    if (x < lo) return lo - Math.min((lo - x) * 0.3, 16);
+    if (x > hi) return hi + Math.min((x - hi) * 0.3, 16);
+    return x;
+  }
+  localX(e) {
+    const el = this.dock; if (!el) return this.sp.tx;
+    const r = el.getBoundingClientRect();
+    return (e.clientX - r.left) * (el.offsetWidth / (r.width || 1));
+  }
+  localY(e) {
+    const el = this.dock; if (!el) return 0;
+    const r = el.getBoundingClientRect();
+    return (e.clientY - r.top) * (el.offsetHeight / (r.height || 1));
+  }
+  // iOS-style rubber band: the further you pull, the less it follows. Up pulls more than down.
+  pullY(d) {
+    const max = d < 0 ? 14 : 6, c = 0.55;
+    const a = Math.abs(d), v = max * (1 - 1 / (a * c / max + 1));
+    return d < 0 ? -v : v;
+  }
+
+  paint() {
+    const s = this.sp, cl = (v) => Math.max(0, Math.min(1, v));
+    const L = s.L, show = cl(L * 2.6);
+    const sxBase = this.tw / 112 + (1 - this.tw / 112) * L;
+    const syBase = 50 / 66 + (1 - 50 / 66) * L;
+    const sx = sxBase * s.s, sy = syBase * (1 - (s.s - 1) * 0.55);
+    if (this.pullEl) {
+      // the whole glass bar stretches toward the finger when pulled, then springs back
+      const a = Math.abs(s.y);
+      this.pullEl.style.transform = 'translateY(' + (s.y * 0.35).toFixed(2) + 'px) scale(' + (1 - a / 600).toFixed(4) + ', ' + (1 + a / 110).toFixed(4) + ')';
+    }
+    if (this.lens) {
+      this.lens.style.transform = 'translate(' + (s.x - 56).toFixed(2) + 'px, 0px) scale(' + sx.toFixed(4) + ', ' + sy.toFixed(4) + ')';
+      this.lens.style.opacity = show.toFixed(3);
+    }
+    if (this.mbox) this.placeMirror(sx, sy);
+    if (this.pill) {
+      this.pill.style.transform = 'translateX(' + (s.x - this.tw / 2).toFixed(2) + 'px)';
+      this.pill.style.opacity = (1 - show).toFixed(3);
+    }
+  }
+
+  // Mirror mode: copy the current screen (list + bar) into the lens so it can be bent without backdrop-filter.
+  takeMirror() {
+    if (!this.mirrorMode || !this.mirror || !this.dock) return;
+    const root = this.dock.parentElement, src = root && root.querySelector('.scroll');
+    const box = document.createElement('div');
+    box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = 'position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;pointer-events:none;background:#000;overflow:hidden';
+    if (src) { const c = src.cloneNode(true); box.appendChild(c); c.scrollTop = src.scrollTop; this.mScroll = [c, src]; }
+    const d = this.dock.cloneNode(true);
+    d.querySelectorAll('[data-lens],[data-pill]').forEach((n) => n.remove());
+    const bar = d.querySelector('[data-bar]');
+    if (bar) { bar.style.backdropFilter = 'none'; bar.style.webkitBackdropFilter = 'none'; bar.style.background = 'rgba(46,46,50,0.94)'; }
+    d.removeAttribute('class');
+    box.appendChild(d);
+    this.mDock = d; this.mPull = d.querySelector('[data-pull]');
+    this.mirror.replaceChildren(box);
+    this.mbox = box;
+    if (this.mScroll) this.mScroll[0].scrollTop = this.mScroll[1].scrollTop;
+  }
+  dropMirror() {
+    if (this.mirror) this.mirror.replaceChildren();
+    this.mbox = null; this.mDock = null; this.mPull = null; this.mScroll = null;
+  }
+  placeMirror(sx, sy) {
+    const root = this.dock && this.dock.parentElement;
+    if (!root || !this.lens) return;
+    if (this.mDock) this.mDock.style.transform = this.dock.style.transform;
+    if (this.mPull && this.pullEl) this.mPull.style.transform = this.pullEl.style.transform;
+    const rr = root.getBoundingClientRect(), k = (rr.width || 390) / 390, lr = this.lens.getBoundingClientRect();
+    const cx = (lr.left + lr.width / 2 - rr.left) / k, cy = (lr.top + lr.height / 2 - rr.top) / k, M = 1.14;
+    this.mbox.style.transform = 'translate(56px, 33px) scale(' + (M / sx).toFixed(4) + ', ' + (M / sy).toFixed(4) + ') translate(' + (-cx).toFixed(2) + 'px, ' + (-cy).toFixed(2) + 'px)';
+  }
+
+  kick() {
+    if (this.raf) return;
+    this.lt = performance.now();
+    this.raf = requestAnimationFrame(this.step);
+  }
+
+  step(t) {
+    const s = this.sp;
+    const dt = Math.min(Math.max((t - this.lt) / 1000, 0), 1 / 30) / 2;
+    this.lt = t;
+    if (!this.pressing && t - this.releaseAt > 160) s.tL = 0;
+    for (let k = 0; k < 2; k++) {
+      const kx = this.pressing ? 760 : 400, dx = this.pressing ? 48 : 30;
+      s.vx += (kx * (s.tx - s.x) - dx * s.vx) * dt; s.x += s.vx * dt;
+      const ky = this.pressing ? 900 : 420, dy = this.pressing ? 50 : 20;
+      s.vy += (ky * (s.ty - s.y) - dy * s.vy) * dt; s.y += s.vy * dt;
+      const up = s.tL > 0.5, kL = up ? 520 : 330, dL = up ? 17 : 26;
+      s.vL += (kL * (s.tL - s.L) - dL * s.vL) * dt; s.L += s.vL * dt;
+      const ts = 1 + Math.min(Math.abs(s.vx) / 1700, 0.26) * Math.min(1, Math.max(0, s.L));
+      s.vs += (650 * (ts - s.s) - 30 * s.vs) * dt; s.s += s.vs * dt;
+    }
+    if (s.L < 0) { s.L = Math.max(s.L, -0.05); }
+    this.paint();
+    const rest = !this.pressing && s.tL === 0 && Math.abs(s.tx - s.x) < 0.05 && Math.abs(s.vx) < 0.5 && Math.abs(s.y) < 0.05 && Math.abs(s.vy) < 0.5 &&
+      Math.abs(s.L) < 0.003 && Math.abs(s.vL) < 0.01 && Math.abs(s.s - 1) < 0.002 && Math.abs(s.vs) < 0.01;
+    if (rest) { s.x = s.tx; s.vx = 0; s.y = 0; s.vy = 0; s.ty = 0; s.L = 0; s.vL = 0; s.s = 1; s.vs = 0; this.dropMirror(); this.paint(); this.raf = 0; return; }
+    this.raf = requestAnimationFrame(this.step);
+  }
+
+  select(i) {
+    const tab = this.TABS[i];
+    this.lastY = 0;
+    if (tab !== this.state.tab) this.setState({ tab, wiz: false, mini: false });
+  }
+
+  componentDidMount() { this.sp.x = this.sp.tx = this.cx(this.idx()); this.paint(); }
+  componentDidUpdate() { if (this.mbox) this.takeMirror(); this.paint(); }
+  componentWillUnmount() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; }
+
+  renderVals() {
+    const s = this.state;
+    const icons = {
+      Videos: 'M4 6h12v12H4zM16 10l4-2v8l-4-2',
+      Inbox: 'M4 4h16v16H4zM4 14h4l2 3h4l2-3h4',
+      Look: 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-1-.8-1.4-.8-2.4 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01',
+      Settings: 'M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4'
+    };
+    const tabs = this.TABS.map((t, i) => ({
+      label: t, icon: icons[t], fg: s.tab === t ? '#fff' : '#b8b8bd', cur: s.tab === t ? 'page' : 'false',
+      go: () => {
+        if (Date.now() - this.lastUp < 450) return;
+        this.sp.tx = this.cx(i); this.sp.tL = 1; this.releaseAt = performance.now(); if (!this.mbox) this.takeMirror(); this.kick(); this.select(i);
+      }
+    }));
+    const chips = ['All', 'Videos', 'Photos', 'Hidden'].map(c => ({ label: c, bg: s.chip === c ? '#fff' : 'transparent', fg: s.chip === c ? '#000' : '#bdbdbd', bd: s.chip === c ? '#fff' : '#2a2a2a', pick: () => this.setState({ chip: c }) }));
+    const names = ['Alex', 'Andrei', 'Maria', 'Vlad', 'Elena', 'Mihai', 'Ana', 'Radu', 'Sara', 'Dan', 'Ilinca', 'Tudor'];
+    const pos = ['20% 70%', '80% 90%', '50% 40%', '30% 95%', '90% 60%', '10% 85%', '60% 75%', '40% 55%', '70% 95%', '15% 50%', '85% 80%', '55% 88%'];
+    const avs = ['#fff', '#bdbdbd', '#8a8a8a'];
+    const tiles = names.map((n, i) => ({ n, i: n[0], pos: pos[i], z: 1.6 + (i % 3) * 0.4, av: avs[i % 3], vid: i % 3 !== 1, d: ['0:12', '', '0:08'][i % 3] }));
+    const mk = (k, label, sub) => { const on = s[k]; return { label, sub, on: on ? 'true' : 'false', bg: on ? '#fff' : '#2a2a2a', knob: on ? '#000' : '#8a8a8a', x: on ? '21px' : '3px', toggle: () => this.setState({ [k]: !on }) }; };
+    const fdefs = [['Reel', '9:16 for Instagram and TikTok', '22px', '36px'], ['Aftermovie', '16:9, 2 to 3 minutes', '38px', '22px'], ['Teaser', 'Short hype cut for next year', '28px', '28px']];
+    const fmts = fdefs.map((f, i) => ({ t: f[0], d: f[1], w: f[2], h: f[3], bd: s.fmt === i ? '#fff' : '#2a2a2a', pick: () => this.setState({ fmt: i }) }));
+    const real = this.chromium && !!this.maps;
+    const m = this.maps || { bar: { url: '', scale: 0 }, lens: { url: '', scale: 0 } };
+    return {
+      tabs, chips, tiles, fmts, wiz: s.wiz, latest: tiles.slice(0, 6),
+      isVideos: s.tab === 'Videos', isInbox: s.tab === 'Inbox', isLook: s.tab === 'Look', isSettings: s.tab === 'Settings',
+      openWiz: () => this.setState({ wiz: true }), closeWiz: () => this.setState({ wiz: false }),
+      pubOn: s.pub ? 'true' : 'false', pubBg: s.pub ? '#fff' : '#2a2a2a', pubKnob: s.pub ? '#000' : '#8a8a8a', pubX: s.pub ? '21px' : '3px', togPub: () => this.setState({ pub: !s.pub }),
+      notif: [mk('n1', 'Video is ready', 'Push when a video finishes'), mk('n2', 'Daily clip digest', 'How many clips came in today'), mk('n3', 'Every new clip', 'Gets loud during the festival')],
+      barMap: m.bar.url, barScale: m.bar.scale,
+      lensMap: m.lens.url, lensScaleR: m.lens.scale, lensScaleG: m.lens.scale * 1.045, lensScaleB: m.lens.scale * 1.09,
+      mirrorMap: m.mirror ? m.mirror.url : m.lens.url, mirrorScaleR: m.mirror ? m.mirror.scale : 0, mirrorScaleG: m.mirror ? m.mirror.scale * 1.045 : 0, mirrorScaleB: m.mirror ? m.mirror.scale * 1.09 : 0,
+      mirrorFilter: this.mirrorMode ? 'url(#lgLensMirror)' : 'none', setMirror: this.setMirror,
+      barFilter: real ? 'url(#lgBarGlass)' : 'blur(14px) saturate(170%)',
+      barFilterWk: real ? 'url(#lgBarGlass)' : 'blur(14px) saturate(170%)',
+      lensFilter: real ? 'url(#lgLens)' : (this.mirrorMode ? 'none' : 'blur(2px) saturate(150%) brightness(1.15)'),
+      lensFilterWk: real ? 'url(#lgLens)' : (this.mirrorMode ? 'none' : 'blur(2px) saturate(150%) brightness(1.15)'),
+      dockT: s.mini ? 'translateY(5px) scale(0.9)' : 'none',
+      setDock: this.setDock, setPill: this.setPill, setLens: this.setLens, setPull: this.setPull,
+      onDown: (e) => {
+        if (e.button) return;
+        this.pressing = true;
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+        this.downY = this.localY(e); this.sp.ty = 0;
+        this.sp.tx = this.clampX(this.localX(e)); this.sp.tL = 1; if (!this.mbox) this.takeMirror(); this.kick();
+      },
+      onMove: (e) => {
+        if (!this.pressing) return;
+        this.sp.tx = this.clampX(this.localX(e));
+        this.sp.ty = this.pullY(this.localY(e) - this.downY);
+      },
+      onUp: () => {
+        if (!this.pressing) return;
+        this.pressing = false;
+        const i = this.nearest(this.sp.tx);
+        this.sp.tx = this.cx(i); this.sp.ty = 0; this.releaseAt = performance.now(); this.lastUp = Date.now();
+        this.kick(); this.select(i);
+      },
+      onCancel: () => {
+        if (!this.pressing) return;
+        this.pressing = false;
+        const i = this.nearest(this.sp.tx);
+        this.sp.tx = this.cx(i); this.sp.ty = 0; this.releaseAt = performance.now(); this.lastUp = Date.now();
+        this.kick(); this.select(i);
+      },
+      onScroll: (e) => {
+        const y = e.currentTarget.scrollTop, d = y - this.lastY; this.lastY = y;
+        if (y < 24) { if (s.mini) this.setState({ mini: false }); }
+        else if (d > 2 && !s.mini) this.setState({ mini: true });
+        else if (d < -2 && s.mini) this.setState({ mini: false });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Festival dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Anton&amp;family=Geist:wght@800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.sq{corner-shape:squircle}
+.btn{height:40px;padding:0 16px;border-radius:12px;corner-shape:squircle;border:1px solid #2a2a2a;background:#141414;color:#fff;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+</style>
+</helmet>
+<div style="min-height: 920px; background: #000; color: #fff; font-family: 'Space Grotesk', sans-serif; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 220px; max-width: 250px; min-width: 200px; border-right: 1px solid #1f1f1f; padding: 28px 18px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+    <a href="Main.dc.html" style="font-weight: 700; font-size: 18px; letter-spacing: 0.04em; padding: 0 8px">CROWDCUT</a>
+    <div class="sq" style="display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: #141414; border: 1px solid #2a2a2a">
+      <img src="/_blob/850b49a66aa2ab1bc55b587daf68177f" alt="Beach, Please! logo" style="width: 38px; height: 32px; object-fit: contain; border-radius: 8px; background: #091217">
+      <div style="min-width: 0"><div style="font-size: 14px; font-weight: 600">Beach, Please!</div><div style="font-size: 12px; color: #8a8a8a">7–11 Jul 2027</div></div>
+    </div>
+    <nav style="display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+        <button type="button" onClick="{{ t.pick }}" class="sq" style="display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: {{ t.bg }}; color: {{ t.color }}; font-size: 14px; font-weight: 600; text-align: left">{{ t.label }}<span style="font-size: 12px; color: #8a8a8a">{{ t.count }}</span></button>
+      </sc-for>
+    </nav>
+    <div style="margin-top: auto; position: relative; border-top: 1px solid #1f1f1f; margin-left: -18px; margin-right: -18px; padding: 12px 10px 0">
+      <sc-if value="{{ acctOpen }}" hint-placeholder-val="{{ false }}">
+        <div role="menu" class="sq" style="position: absolute; left: 10px; right: 10px; bottom: 64px; padding: 6px; border-radius: 14px; background: #141414; border: 1px solid #2a2a2a; box-shadow: 0 12px 32px rgba(0,0,0,0.6); display: flex; flex-direction: column">
+          <div style="padding: 8px 10px 10px; font-size: 12px; color: #8a8a8a; border-bottom: 1px solid #1f1f1f; margin-bottom: 4px">bogdan@beachplease.example</div>
+          <button type="button" role="menuitem" onClick="{{ goAccount }}" class="sq" style="padding: 9px 10px; border: 0; border-radius: 8px; background: transparent; color: #fff; text-align: left; font-size: 14px">Settings</button>
+          <a role="menuitem" href="#" class="sq" style="padding: 9px 10px; border-radius: 8px; font-size: 14px">Switch festival</a>
+          <a role="menuitem" href="#" class="sq" style="padding: 9px 10px; border-radius: 8px; font-size: 14px">Invite teammate</a>
+          <a role="menuitem" href="Main.dc.html" class="sq" style="padding: 9px 10px; border-radius: 8px; font-size: 14px; color: #bdbdbd">Log out</a>
+        </div>
+      </sc-if>
+      <button type="button" onClick="{{ toggleAcct }}" aria-haspopup="menu" class="sq" style="width: 100%; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: #fff; text-align: left">
+        <span style="width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #000; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">B</span>
+        <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Bogdan <span style="color: #8a8a8a; font-weight: 400">· Organizer</span></span>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 600px; min-width: 0; padding: 28px 36px 40px; box-sizing: border-box">
+    <sc-if value="{{ showVideos }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+          <div><h1 style="margin: 0; font-size: 30px; font-weight: 700">Videos</h1><div style="margin-top: 4px; font-size: 14px; color: #8a8a8a">Made from your crowd's clips. Download, share, post.</div></div>
+          <button type="button" onClick="{{ openWiz }}" class="btn" style="background: #fff; color: #000; border-color: #fff"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>New video</button>
+        </div>
+
+        <section class="sq" style="display: flex; flex-wrap: wrap; gap: 28px; padding: 20px; border-radius: 20px; background: #0c0c0c; border: 1px solid #1f1f1f">
+          <div class="sq" style="position: relative; width: 220px; height: 390px; border-radius: 16px; overflow: hidden; flex-shrink: 0; background: #111">
+            <img src="/_blob/abb0d9321307c42ed752a72129c90c2f" alt="Reel preview" style="width: 100%; height: 100%; object-fit: cover; object-position: 60% 70%; transform: scale(1.6)">
+            <button type="button" aria-label="Play reel" style="position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#000"><path d="M7 4l13 8-13 8z"></path></svg></button>
+            <span style="position: absolute; right: 10px; bottom: 10px; padding: 3px 7px; border-radius: 6px; background: rgba(0,0,0,0.7); font-size: 12px; font-weight: 600">0:45</span>
+          </div>
+          <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: #fff"></span>Ready · just now</div>
+            <div><div style="font-size: 26px; font-weight: 700">Day 1 reel</div><div style="margin-top: 4px; font-size: 14px; color: #8a8a8a">Vertical 9:16 · 1080×1920 · 0:45 · from 312 clips</div></div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <button type="button" class="btn" style="background: #fff; color: #000; border-color: #fff"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"></path></svg>Download MP4</button>
+              <button type="button" class="btn"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>Share</button>
+              <button type="button" class="btn"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Copy link</button>
+            </div>
+            <div style="border-top: 1px solid #1f1f1f; padding-top: 16px; display: flex; flex-direction: column; gap: 10px">
+              <div style="font-size: 13px; color: #8a8a8a; font-weight: 600">CREDITED AT THE END · 47 PEOPLE</div>
+              <div style="display: flex; align-items: center">
+                <sc-for list="{{ faces }}" as="f" hint-placeholder-count="8">
+                  <span style="width: 34px; height: 34px; margin-right: -8px; border-radius: 50%; overflow: hidden; border: 2px solid #0c0c0c; background: #222"><img src="{{ f.src }}" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: {{ f.pos }}; transform: scale(3)"></span>
+                </sc-for>
+                <span style="margin-left: 18px; font-size: 13px; color: #bdbdbd">Alex M., Andrei P., Maria D. and 44 more</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section style="display: flex; flex-direction: column">
+          <div style="font-size: 13px; color: #8a8a8a; font-weight: 600; padding-bottom: 10px">ALL VIDEOS</div>
+          <sc-if value="{{ made }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid #1f1f1f">
+              <div class="sq" style="width: 72px; height: 44px; border-radius: 8px; background: #141414; display: flex; align-items: center; justify-content: center"><span style="width: 8px; height: 8px; border-radius: 50%; background: #fff"></span></div>
+              <div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">{{ madeTitle }} <span style="margin-left: 6px; padding: 2px 6px; border-radius: 6px; background: #fff; color: #000; font-size: 11px; font-weight: 700">NEW</span></div><div style="font-size: 13px; color: #8a8a8a">{{ madeSub }}</div></div>
+              <div style="width: 180px"><div style="height: 6px; border-radius: 3px; background: #1f1f1f"><div style="width: 6%; height: 6px; border-radius: 3px; background: #fff"></div></div><div style="margin-top: 6px; font-size: 12px; color: #8a8a8a">Editing · picking the best clips</div></div>
+            </div>
+          </sc-if>
+          <div style="display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid #1f1f1f">
+            <div class="sq" style="width: 72px; height: 44px; border-radius: 8px; overflow: hidden; background: #111"><img src="/_blob/abb0d9321307c42ed752a72129c90c2f" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 20% 70%; transform: scale(2)"></div>
+            <div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">Aftermovie 2027</div><div style="font-size: 13px; color: #8a8a8a">Horizontal 16:9 · from 1,284 clips</div></div>
+            <div style="width: 180px"><div style="height: 6px; border-radius: 3px; background: #1f1f1f"><div style="width: 62%; height: 6px; border-radius: 3px; background: #fff"></div></div><div style="margin-top: 6px; font-size: 12px; color: #8a8a8a">Editing · 62%</div></div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid #1f1f1f">
+            <div class="sq" style="width: 72px; height: 44px; border-radius: 8px; overflow: hidden; background: #111"><img src="/_blob/abb0d9321307c42ed752a72129c90c2f" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 60% 70%; transform: scale(2.4)"></div>
+            <div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">Day 1 reel</div><div style="font-size: 13px; color: #8a8a8a">Vertical 9:16 · 0:45</div></div>
+            <div style="width: 180px; display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="btn" style="height: 34px">Download</button></div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid #1f1f1f">
+            <div class="sq" style="width: 72px; height: 44px; border-radius: 8px; background: #261512; border: 1px solid #6D2722; box-sizing: border-box"></div>
+            <div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">Teaser 2028</div><div style="font-size: 13px; color: #FF6F66">Failed · the editor timed out</div></div>
+            <div style="width: 180px; display: flex; justify-content: flex-end"><button type="button" class="btn" style="height: 34px">Retry</button></div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid #1f1f1f; border-bottom: 1px solid #1f1f1f">
+            <div class="sq" style="width: 72px; height: 44px; border-radius: 8px; background: #141414"></div>
+            <div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">Day 2 reel</div><div style="font-size: 13px; color: #8a8a8a">Vertical 9:16</div></div>
+            <div style="width: 180px; text-align: right; font-size: 12px; color: #8a8a8a">Waiting for clips</div>
+          </div>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showInbox }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 22px">
+        <div><h1 style="margin: 0; font-size: 30px; font-weight: 700">Media inbox</h1><div style="margin-top: 4px; font-size: 14px; color: #8a8a8a">1,284 clips from 216 people · 38 new today</div></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <span class="sq" style="padding: 8px 14px; border-radius: 10px; background: #fff; color: #000; font-size: 13px; font-weight: 600">All</span>
+          <span class="sq" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #2a2a2a; font-size: 13px">Videos 1,031</span>
+          <span class="sq" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #2a2a2a; font-size: 13px">Photos 253</span>
+          <span class="sq" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #2a2a2a; font-size: 13px">Hidden 12</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px">
+          <sc-for list="{{ clips }}" as="c" hint-placeholder-count="10">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div class="sq" style="position: relative; height: 210px; border-radius: 14px; overflow: hidden; background: #111"><img src="{{ c.src }}" alt="{{ c.alt }}" style="width: 100%; height: 100%; object-fit: cover; object-position: {{ c.pos }}; transform: scale({{ c.scale }})"><span style="position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 6px; background: rgba(0,0,0,0.7); font-size: 11px; font-weight: 600">{{ c.len }}</span></div>
+              <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px"><span>{{ c.who }}</span><button type="button" style="border: 0; background: transparent; color: #8a8a8a; font-size: 12px; padding: 4px 0">Hide</button></div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showTheme }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 22px">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+          <div><h1 style="margin: 0; font-size: 30px; font-weight: 700">Theme</h1><div style="margin-top: 4px; font-size: 14px; color: #8a8a8a">Built from beach-please.ro. This is what fans see on your page.</div></div>
+          <button type="button" class="btn" style="background: #fff; color: #000; border-color: #fff">Save and publish</button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+          <div style="width: 270px; height: 560px; border-radius: 36px; border: 8px solid #1f1f1f; overflow: hidden; position: relative; background: #000; flex-shrink: 0">
+            <img src="/_blob/abb0d9321307c42ed752a72129c90c2f" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 360px; object-fit: cover">
+            <div style="position: absolute; left: 0; right: 0; top: 0; height: 360px; background: linear-gradient(180deg, transparent 50%, #000)"></div>
+            <div style="position: absolute; left: 14px; right: 14px; bottom: 22px; display: flex; flex-direction: column; gap: 12px">
+              <div style="font-family: Anton, sans-serif; font-size: 40px; line-height: 0.86; text-transform: uppercase">Beach, <span style="color: #00FF00">Please!</span></div>
+              <div style="font-family: Geist, sans-serif; font-weight: 900; font-size: 10px; text-transform: uppercase; line-height: 1.8">7–11 July 2027<br>Gates 16:00 – 06:00<br>Nibiru, Costinești</div>
+              <div style="height: 38px; border-radius: 999px; background: #00FF00; color: #000; font-family: Geist, sans-serif; font-weight: 800; font-size: 10px; letter-spacing: 0.6px; display: flex; align-items: center; justify-content: center">UPLOAD YOUR CLIPS</div>
+            </div>
+          </div>
+          <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+            <div><div style="font-size: 13px; color: #8a8a8a; font-weight: 600; margin-bottom: 10px">COLORS</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 14px">
+                <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #bdbdbd"><span style="width: 56px; height: 56px; border-radius: 14px; background: #000; border: 1px solid #2a2a2a; box-sizing: border-box"></span>Background<span style="color: #6a6a6a">#000000</span></div>
+                <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #bdbdbd"><span style="width: 56px; height: 56px; border-radius: 14px; background: #00FF00"></span>Primary<span style="color: #6a6a6a">#00FF00</span></div>
+                <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #bdbdbd"><span style="width: 56px; height: 56px; border-radius: 14px; background: #fff"></span>Text<span style="color: #6a6a6a">#FFFFFF</span></div>
+                <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #bdbdbd"><span style="width: 56px; height: 56px; border-radius: 14px; background: #091217; border: 1px solid #2a2a2a; box-sizing: border-box"></span>Surface<span style="color: #6a6a6a">#091217</span></div>
+              </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px">
+              <div class="sq" style="flex: 1 1 180px; padding: 14px 16px; border-radius: 14px; background: #111; border: 1px solid #1f1f1f"><div style="font-size: 12px; color: #8a8a8a">Title font</div><div style="font-family: Anton, sans-serif; font-size: 24px; text-transform: uppercase; margin-top: 4px">Condensed caps</div></div>
+              <div class="sq" style="flex: 1 1 180px; padding: 14px 16px; border-radius: 14px; background: #111; border: 1px solid #1f1f1f"><div style="font-size: 12px; color: #8a8a8a">Text font</div><div style="font-family: Geist, sans-serif; font-size: 20px; font-weight: 800; margin-top: 4px">Geist</div></div>
+            </div>
+            <div><div style="font-size: 13px; color: #8a8a8a; font-weight: 600; margin-bottom: 10px">BUTTON SHAPE</div>
+              <div style="display: flex; gap: 8px">
+                <span style="padding: 9px 16px; border-radius: 999px; background: #fff; color: #000; font-size: 13px; font-weight: 600">Pill</span>
+                <span class="sq" style="padding: 9px 16px; border-radius: 10px; border: 1px solid #2a2a2a; font-size: 13px">Rounded</span>
+                <span style="padding: 9px 16px; border: 1px solid #2a2a2a; font-size: 13px">Square</span>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="hint" style="font-size: 13px; color: #bdbdbd">Not quite you? Tell the AI what to change</label>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px"><input id="hint" value="darker photo, more green" style="flex: 1 1 220px; height: 44px; border-radius: 12px; corner-shape: squircle; border: 1px solid #2a2a2a; background: #0c0c0c; color: #fff; padding: 0 14px; font-family: inherit; font-size: 15px"><button type="button" class="btn" style="height: 44px">Try another look</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showListing }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 22px; max-width: 640px">
+        <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+          <div><h1 style="margin: 0; font-size: 30px; font-weight: 700">Listing</h1><div style="margin-top: 4px; font-size: 14px; color: #8a8a8a">How you appear on the home list.</div></div>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600"><span style="width: 44px; height: 26px; border-radius: 13px; background: #fff; position: relative"><span style="position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #000"></span></span>Published</label>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #9a9a9a">Festival name<input value="Beach, Please!" class="sq" style="height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid #2a2a2a; background: #141414; color: #fff; font-family: inherit; font-size: 15px"></label>
+        <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #9a9a9a">Website<input value="https://beach-please.ro" class="sq" style="height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid #2a2a2a; background: #141414; color: #fff; font-family: inherit; font-size: 15px"></label>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #9a9a9a">City<input value="Costinești" class="sq" style="height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid #2a2a2a; background: #141414; color: #fff; font-family: inherit; font-size: 15px; min-width: 0"></label>
+          <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #9a9a9a">Starts<input value="7 Jul 2027" class="sq" style="height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid #2a2a2a; background: #141414; color: #fff; font-family: inherit; font-size: 15px; min-width: 0"></label>
+          <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #9a9a9a">Ends<input value="11 Jul 2027" class="sq" style="height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid #2a2a2a; background: #141414; color: #fff; font-family: inherit; font-size: 15px; min-width: 0"></label>
+        </div>
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px">
+          <div class="sq" style="height: 120px; border-radius: 14px; overflow: hidden; border: 1px solid #2a2a2a"><img src="/_blob/a5de44e2f3f768d5d3b12f115b373114" alt="Cover photo" style="width: 100%; height: 100%; object-fit: cover"></div>
+          <div class="sq" style="height: 120px; border-radius: 14px; border: 1px solid #2a2a2a; background: #091217; display: flex; align-items: center; justify-content: center"><img src="/_blob/850b49a66aa2ab1bc55b587daf68177f" alt="Logo" style="height: 70px"></div>
+        </div>
+        <button type="button" class="btn" style="align-self: flex-start; background: #fff; color: #000; border-color: #fff">Save changes</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showAccount }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 24px; max-width: 640px">
+        <h1 style="margin: 0; font-size: 30px; font-weight: 700">Settings</h1>
+        <div style="display: flex; align-items: center; gap: 16px"><span style="width: 64px; height: 64px; border-radius: 50%; background: #fff; color: #000; font-size: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center">B</span><button type="button" class="btn">Change photo</button></div>
+        <div class="sq" style="border-radius: 16px; border: 1px solid #1f1f1f; overflow: hidden">
+          <div style="display: flex; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #1a1a1a; font-size: 15px"><span style="color: #8a8a8a">Name</span><span>Bogdan</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #1a1a1a; font-size: 15px"><span style="color: #8a8a8a">Role</span><span>Organizer</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 14px 16px; font-size: 15px"><span style="color: #8a8a8a">Email</span><span>bogdan@beachplease.example</span></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><div style="font-size: 13px; color: #8a8a8a; font-weight: 600">TEAM · BEACH, PLEASE!</div><button type="button" class="btn" style="height: 34px">Invite teammate</button></div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #1f1f1f"><span style="width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #000; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">B</span><span style="flex: 1">Bogdan</span><span style="font-size: 13px; color: #8a8a8a">Owner</span></div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #1f1f1f; border-bottom: 1px solid #1f1f1f"><span style="width: 32px; height: 32px; border-radius: 50%; background: #2a2a2a; color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">R</span><span style="flex: 1">Razvan <span style="color: #8a8a8a">· invited</span></span><span style="font-size: 13px; color: #8a8a8a">Content</span></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="font-size: 13px; color: #8a8a8a; font-weight: 600">NOTIFICATIONS</div>
+          <div class="sq" style="border-radius: 16px; border: 1px solid #1f1f1f; overflow: hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #1a1a1a; font-size: 15px"><span>Video is ready</span><span style="width: 44px; height: 26px; border-radius: 13px; background: #fff; position: relative"><span style="position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #000"></span></span></div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #1a1a1a; font-size: 15px"><span>Daily clip digest</span><span style="width: 44px; height: 26px; border-radius: 13px; background: #fff; position: relative"><span style="position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #000"></span></span></div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-size: 15px"><span>Every new clip</span><span style="width: 44px; height: 26px; border-radius: 13px; background: #2a2a2a; position: relative"><span style="position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #8a8a8a"></span></span></div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 24px; align-items: center"><a href="OrgLogin.dc.html" style="font-size: 14px; color: #bdbdbd">Log out</a><button type="button" style="border: 0; background: transparent; padding: 0; color: #FF6F66; font-size: 14px">Delete festival</button></div>
+      </div>
+    </sc-if>
+  </main>
+  <sc-if value="{{ wiz }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,0.72); display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box">
+      <div role="dialog" aria-label="New video" class="sq" style="width: 100%; max-width: 600px; border-radius: 22px; background: #0c0c0c; border: 1px solid #2a2a2a; box-shadow: 0 30px 80px rgba(0,0,0,0.7); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <div style="font-size: 13px; color: #8a8a8a; font-weight: 600">NEW VIDEO · STEP {{ stepNo }} OF 6</div>
+          <button type="button" aria-label="Close" onClick="{{ closeWiz }}" style="width: 32px; height: 32px; border-radius: 50%; border: 0; background: #1a1a1a; color: #fff; font-size: 18px; line-height: 32px; padding: 0">×</button>
+        </div>
+        <div style="height: 4px; border-radius: 2px; background: #1f1f1f"><div style="width: {{ pct }}; height: 4px; border-radius: 2px; background: #fff; transition: width .25s"></div></div>
+        <div><h2 style="margin: 0; font-size: 28px; font-weight: 700">{{ q }}</h2><div style="margin-top: 6px; font-size: 14px; color: #8a8a8a">{{ hint }}</div></div>
+        <sc-if value="{{ notSummary }}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px">
+            <sc-for list="{{ opts }}" as="o" hint-placeholder-count="3">
+              <button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" class="sq" style="position: relative; min-height: 96px; padding: 16px; border-radius: 16px; border: 1.5px solid {{ o.border }}; background: {{ o.bg }}; color: #fff; text-align: left; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px">
+                <span style="position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid {{ o.border }}; background: {{ o.dot }}; box-sizing: border-box"></span>
+                <span style="font-size: 18px; font-weight: 700">{{ o.label }}</span>
+                <span style="font-size: 13px; color: #9a9a9a">{{ o.sub }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isSummary }}" hint-placeholder-val="{{ false }}">
+          <div class="sq" style="border-radius: 16px; border: 1px solid #1f1f1f; overflow: hidden">
+            <sc-for list="{{ summary }}" as="r" hint-placeholder-count="5">
+              <div style="display: flex; justify-content: space-between; gap: 16px; padding: 14px 16px; border-bottom: 1px solid #1a1a1a; font-size: 15px"><span style="color: #8a8a8a">{{ r.k }}</span><span style="font-weight: 600; text-align: right">{{ r.v }}</span></div>
+            </sc-for>
+            <div style="padding: 14px 16px; font-size: 13px; color: #8a8a8a">Uses 1,284 clips from 216 people · ready in about 10 minutes</div>
+          </div>
+        </sc-if>
+        <div style="display: flex; justify-content: space-between; gap: 10px">
+          <button type="button" onClick="{{ back }}" class="btn" style="visibility: {{ backVis }}">Back</button>
+          <button type="button" onClick="{{ next }}" class="btn" style="background: #fff; color: #000; border-color: #fff; padding: 0 22px">{{ nextLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":920}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'Videos', acct: false, wiz: false, step: 0, fmt: 'Reel', days: ['Day 1'], len: '30 s', vibe: 'Hype', ex: ['Auto captions', 'Credits roll', 'Festival logo'], made: false }; }
+  renderVals() {
+    const tab = this.state.tab;
+    const counts = { Videos: '4', 'Media inbox': '1,284', Listing: '', Theme: '' };
+    const tabs = Object.keys(counts).map((l) => ({ label: l, count: counts[l],
+      bg: l === tab ? '#1a1a1a' : 'transparent', color: l === tab ? '#fff' : '#9a9a9a',
+      pick: () => this.setState({ tab: l }) }));
+    const H = '/_blob/abb0d9321307c42ed752a72129c90c2f', B = '/_blob/a5de44e2f3f768d5d3b12f115b373114';
+    const pos = ['10% 60%', '30% 80%', '50% 50%', '70% 75%', '90% 60%', '20% 90%', '60% 40%', '80% 95%'];
+    const faces = pos.map((p, i) => ({ src: i % 3 === 2 ? B : H, pos: p }));
+    const who = ['Alex M.', 'Andrei P.', 'Maria D.', 'Vlad S.', 'Elena R.', 'Mihai T.', 'Ana C.', 'Radu B.', 'Sara L.', 'Dan N.'];
+    const lens = ['0:24', '0:41', 'Photo', '0:12', '0:58', 'Photo', '0:33', '0:19', '0:07', 'Photo'];
+    const clips = who.map((w, i) => ({ who: w, len: lens[i], src: i % 4 === 3 ? B : H, pos: pos[i % 8], scale: 2 + (i % 3) * 0.4, alt: 'Clip from ' + w }));
+    const S = this.state, set = (o) => this.setState(o);
+    const single = (key, list) => list.map((x) => ({ label: x[0], sub: x[1], on: S[key] === x[0], pick: () => set({ [key]: x[0] }) }));
+    const multi = (key, list) => list.map((x) => ({ label: x[0], sub: x[1], on: S[key].includes(x[0]), pick: () => set({ [key]: S[key].includes(x[0]) ? S[key].filter((y) => y !== x[0]) : S[key].concat([x[0]]) }) }));
+    const lenOpts = S.fmt === 'Aftermovie' ? [['2 min', 'The classic recap'], ['3 min', 'Longer story']] : [['15 s', 'Quick hit'], ['30 s', 'Best for Reels'], ['60 s', 'Full moment']];
+    const steps = [
+      { q: 'What are we making?', hint: 'Pick a format. You can make more later.', opts: single('fmt', [['Reel', 'Vertical 9:16 for Instagram, TikTok'], ['Aftermovie', 'Horizontal 16:9 recap'], ['Teaser', 'Short hype cut for next year']]) },
+      { q: 'Which days?', hint: 'Choose one or more.', opts: (function (self) { const d = multi('days', [['Day 1', 'Wed 7 Jul · 412 clips'], ['Day 2', 'Thu 8 Jul · 388 clips'], ['Day 3', 'Fri 9 Jul · 301 clips'], ['All days', 'All 1,284 clips']]); return d; })(this) },
+      { q: 'How long?', hint: S.fmt === 'Aftermovie' ? 'Aftermovies run a few minutes.' : 'Short performs best on social.', opts: single('len', lenOpts) },
+      { q: 'What vibe?', hint: 'Sets the cut speed and the music mood (royalty-free).', opts: single('vibe', [['Hype', 'Fast cuts, drops, big crowd'], ['Chill', 'Slow, golden hour, smiles'], ['Emotional', 'Build-up, faces, goosebumps']]) },
+      { q: 'Extras', hint: 'Turn on what you want in the video.', opts: multi('ex', [['Auto captions', 'Burned-in subtitles'], ['Credits roll', 'Names + photos at the end'], ['Festival logo', 'Watermark in the corner']]) },
+      { q: 'Ready to generate', hint: 'Check it, then hit Generate.', opts: [] }
+    ];
+    const st = steps[S.step] || steps[0];
+    const opts = st.opts.map((o) => ({ ...o, border: o.on ? '#ffffff' : '#2a2a2a', bg: o.on ? '#1a1a1a' : '#111111', dot: o.on ? '#ffffff' : 'transparent' }));
+    const daysTxt = S.days.length ? S.days.join(', ') : 'None';
+    const summary = [{ k: 'Format', v: S.fmt }, { k: 'Days', v: daysTxt }, { k: 'Length', v: S.len }, { k: 'Vibe', v: S.vibe }, { k: 'Extras', v: S.ex.length ? S.ex.join(', ') : 'None' }];
+    const last = S.step === 5;
+    const wizVals = { wiz: S.wiz, stepNo: S.step + 1, pct: Math.round(((S.step + 1) / 6) * 100) + '%', q: st.q, hint: st.hint, opts, summary,
+      isSummary: last, notSummary: !last, backVis: S.step > 0 ? 'visible' : 'hidden', nextLabel: last ? 'Generate' : 'Next',
+      openWiz: () => set({ wiz: true, step: 0 }), closeWiz: () => set({ wiz: false }),
+      back: () => set({ step: Math.max(0, S.step - 1) }),
+      next: () => (last ? set({ wiz: false, made: true, tab: 'Videos' }) : set({ step: S.step + 1, len: S.step === 0 ? (S.fmt === 'Aftermovie' ? '2 min' : '30 s') : S.len })),
+      made: S.made, madeTitle: daysTxt + ' ' + S.fmt.toLowerCase(), madeSub: (S.fmt === 'Aftermovie' ? 'Horizontal 16:9' : 'Vertical 9:16') + ' · ' + S.len + ' · ' + S.vibe };
+    return { ...wizVals, acctOpen: this.state.acct, toggleAcct: () => this.setState({ acct: !this.state.acct }), tabs, faces, clips, showVideos: tab === 'Videos', showInbox: tab === 'Media inbox', showTheme: tab === 'Theme', showListing: tab === 'Listing', showAccount: tab === 'Account', goAccount: () => this.setState({ tab: 'Account', acct: false }) };
+  }
+}
+</script>
+</body>
+</html>

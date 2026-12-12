@@ -46,6 +46,8 @@ Headers: `Content-Type: application/json`, `X-Signature: sha256=<hex HMAC-SHA256
 }
 ```
 
+Added on 12 Dec 2026 by Razvan's request: every `media` item also has `"artist": { "id": "dj-snake", "name": "DJ Snake" }` or `null` (the fan chose "Not sure", or the festival has no line-up). It is who the fan says the clip shows, so the engine can cut reels per artist; `id` is stable within the festival, `name` is for titles and captions.
+
 Expected response: `202 { "engine_job_id": "string" }`. The app stores `engine_job_id` and sets the job to `sent`. Any non-2xx → job `failed` with the response text in `error`.
 
 ## 2. Engine → app: callback
@@ -88,6 +90,8 @@ On `done` the app downloads each `video_url` (and thumbnail) into bucket `output
 ## Who renders the credits
 
 The engine renders the end card with names and profile pictures, using `contributors` from the job. The app only stores who was credited.
+
+Since 12 Dec a fan can turn off "Show my name" / "Show my photo" in `/me/settings`: the app then sends `display_name: "a fan"` and/or `avatar_url: null` for them (draw the initial on a plain circle when there is no picture). Nothing changes in the request shape.
 
 ## Mock engine
 

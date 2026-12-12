@@ -1,0 +1,86 @@
+{
+  "_note": "Demo festivals: the local demo mode (no Supabase env) and scripts/seed.mjs both read this file. Branding (12 Dec 2026) is only a logo and one accent colour, Razvan's UI v2 choices (accents #00FF00 / #F1FF55 / #F1FF00, Untold's light wordmark, Electric Castle's classic logo); fonts and everything else are CrowdCut's fixed design. Untold 2027 dates were not on untold.com when the kit was cached: placeholder dates. Artists (added 12 Dec 2026): only names each site announces. Beach, Please! = the 5 named 2027 acts on beach-please.ro/line-up; Untold = the 17 acts on untold.com/artists (images through untold.com/_next/image because the raw S3 files are served as application/octet-stream); Electric Castle = none, its line-up page is a JS app whose data could not be read, so the list is empty (the fan picker is skipped).",
+  "festivals": [
+    {
+      "id": "demo-beach-please",
+      "slug": "beach-please",
+      "name": "Beach, Please!",
+      "website_url": "https://beach-please.ro",
+      "city": "Costinești",
+      "starts_on": "2027-07-07",
+      "ends_on": "2027-07-11",
+      "lat": 43.9486,
+      "lng": 28.6346,
+      "cover_url": "https://beach-please.ro/images/home/hero.webp",
+      "artists": [
+        { "id": "lil-uzi-vert", "name": "Lil Uzi Vert", "image_url": "https://beach-please.ro/images/lineup/lil-uzi-vert-2027.webp" },
+        { "id": "yeat", "name": "Yeat", "image_url": "https://beach-please.ro/images/lineup/yeat-2027.webp" },
+        { "id": "swae-lee", "name": "Swae Lee", "image_url": "https://beach-please.ro/images/lineup/swae-lee-2027.webp" },
+        { "id": "trippie-redd", "name": "Trippie Redd", "image_url": "https://beach-please.ro/images/lineup/trippie-redd-2027-v3.webp" },
+        { "id": "ken-carson", "name": "Ken Carson", "image_url": "https://beach-please.ro/images/lineup/ken-carson-2027.webp" }
+      ],
+      "theme": {
+        "version": 3,
+        "colors": { "primary": "#00FF00" },
+        "logoUrl": "https://beachpleaseapp.b-cdn.net/site/bplogo.svg",
+        "colorSource": "manual"
+      }
+    },
+    {
+      "id": "demo-untold",
+      "slug": "untold",
+      "name": "Untold",
+      "website_url": "https://untold.com",
+      "city": "Cluj-Napoca",
+      "starts_on": "2027-08-05",
+      "ends_on": "2027-08-08",
+      "lat": 46.7686,
+      "lng": 23.5719,
+      "cover_url": "https://img.youtube.com/vi/xB2VJCNL16o/maxresdefault.jpg",
+      "artists": [
+        { "id": "alan-walker", "name": "Alan Walker", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2F0e32f78d-3c61-46d0-8a78-b97b21f81bee.png&w=640&q=75" },
+        { "id": "alexandra-capitanescu", "name": "Alexandra Capitanescu", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2F0fffc6b0-e80f-4ede-9a4b-dbb214036a1c_Alexandra_capitanescu_2.png&w=640&q=75" },
+        { "id": "dj-snake", "name": "DJ Snake", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2Fdfd52bfb-ca73-4c1c-b530-69830443b59a.png&w=640&q=75" },
+        { "id": "guess-who", "name": "Guess Who", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2F288f4cb7-7595-4c21-bb7b-dfc8d301fe27_Guess_Who.png&w=640&q=75" },
+        { "id": "padre-guilherme", "name": "Padre Guilherme", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2F44e93fbf-12e8-46eb-b4da-aff7ab8f4e63.png&w=640&q=75" },
+        { "id": "pitbull", "name": "Pitbull", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2F22f47366-51eb-49f7-b342-238587de0f7e.png&w=640&q=75" },
+        { "id": "theo-rose", "name": "Theo Rose", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2F56822cbf-6002-40c2-bba4-c7030a5357cb_THeo_Rose.png&w=640&q=75" },
+        { "id": "timmy-trumpet", "name": "Timmy Trumpet", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2Ff27e66c2-d674-4fde-a6d2-acad9cac2939.png&w=640&q=75" },
+        { "id": "boris-brejcha", "name": "Boris Brejcha", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2F7080be05-f916-415a-8780-8772b4b3056e.png&w=640&q=75" },
+        { "id": "holy-priest", "name": "Holy Priest", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2Fe13af9ec-233f-47a8-8641-83a30c72314b.png&w=640&q=75" },
+        { "id": "u-uk-uk1mat-u", "name": "¥ØU$UK€ ¥UK1MAT$U", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2F2505f62c-0b61-45d3-b4c8-8974c28650f5.png&w=640&q=75" },
+        { "id": "grasu-xxl", "name": "GRASU XXL", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2Fadcab9e7-febd-4b64-ae42-3d7cdb79b9d5_Grasu_XXL.png&w=640&q=75" },
+        { "id": "idk", "name": "IDK", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2Fcc259756-f9ae-449b-80e9-771119ddf7d5_IDK.png&w=640&q=75" },
+        { "id": "marko-glass-x-bvcovia", "name": "MARKO GLASS X BVCOVIA", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2Fdde1fe6a-9760-4d0d-b048-a5afb8e12b69_Marko_Glass_Bvcovia.png&w=640&q=75" },
+        { "id": "puya", "name": "Puya", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2Fbb36a57a-b3eb-4285-b0eb-2531fc96c6a6_puya.png&w=640&q=75" },
+        { "id": "rava", "name": "RAVA", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2F7c6e908c-1fb9-4f6f-8d88-bf26386c6df3_Rava.png&w=640&q=75" },
+        { "id": "satra-b-e-n-z", "name": "ȘATRA B.E.N.Z.", "image_url": "https://untold.com/_next/image?url=https%3A%2F%2Funtold-universe-public-resources-prod.s3.eu-west-1.amazonaws.com%2F90bcfda7-c540-4b4f-9937-509305a8fd1c%2Fd428cdb8-6503-4985-a917-2c199ca5a204_Satra_BENZ_2.png&w=640&q=75" }
+      ],
+      "theme": {
+        "version": 3,
+        "colors": { "primary": "#F1FF55" },
+        "logoUrl": "https://untold-universe-public-resources-dev.s3.eu-west-1.amazonaws.com/untold-logo-light%403x.png",
+        "colorSource": "manual"
+      }
+    },
+    {
+      "id": "demo-electric-castle",
+      "slug": "electric-castle",
+      "name": "Electric Castle",
+      "website_url": "https://electriccastle.ro",
+      "city": "Bonțida",
+      "starts_on": "2027-07-14",
+      "ends_on": "2027-07-18",
+      "lat": 46.9112,
+      "lng": 23.8139,
+      "cover_url": "https://electriccastle.ro/assets/img/meta/ec13.jpg",
+      "artists": [],
+      "theme": {
+        "version": 3,
+        "colors": { "primary": "#F1FF00" },
+        "logoUrl": "https://electriccastle.ro/assets/img/logo-ec-classic.png",
+        "colorSource": "manual"
+      }
+    }
+  ]
+}

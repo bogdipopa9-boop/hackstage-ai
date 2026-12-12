@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Before filming</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: {{bg}}; color: #fff">
+
+  <img src="/_blob/b0b62f22252d40363ef57c20cc6bba82" alt="Live camera preview" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform: scaleX({{mirror}})">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: #000; opacity: {{tintNow}}; transition: opacity 0.3s ease"></div>
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 360px; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.7) 45%, #000000 80%, #000000 100%); pointer-events: none"></div>
+
+  <div style="position: absolute; inset: 0; opacity: {{chromeOpacity}}; pointer-events: {{chromePE}}; transition: opacity 0.25s ease">
+    <sc-if value="{{isBeach}}" hint-placeholder-val="{{ true }}">
+      <img src="/_blob/40fc37c2672d1ba42b903618e913bdbb" alt="Beach, Please!" style="position: absolute; top: 67px; left: 71px; width: 248px; height: 191px; display: block">
+    </sc-if>
+    <sc-if value="{{isUntold}}" hint-placeholder-val="{{ false }}">
+      <img src="/_blob/0e0fa6ec0e70182ddb1dd59d1993a179" alt="Untold" style="position: absolute; top: 132px; left: 95px; width: 200px; height: 32px; display: block">
+    </sc-if>
+    <sc-if value="{{isCastle}}" hint-placeholder-val="{{ false }}">
+      <img src="/_blob/d6a94c67280c4744df6d285d1b74d531" alt="Electric Castle" style="position: absolute; top: 135px; left: 82px; width: 226px; height: 26px; display: block">
+    </sc-if>
+
+    <a href="{{next}}" aria-label="Add a video from your gallery" style="position: absolute; left: 159px; top: 395px; width: 72px; height: 55px; border-radius: {{plusR}}; corner-shape: squircle; background: {{accent}}; display: flex; align-items: center; justify-content: center; text-decoration: none">
+      <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"></path></svg>
+    </a>
+
+    <button type="button" aria-label="Flip camera" onClick="{{ flipCamera }}" style="position: absolute; left: 57px; top: 720px; width: 52px; height: 52px; box-sizing: border-box; padding: 0; border-radius: 50%; background: rgba(9,18,23,0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"></path></svg></button>
+  </div>
+
+  <a href="{{next}}" draggable="false" aria-label="Hold to film" onPointerDown="{{ startFilming }}" onPointerUp="{{ stopFilming }}" onPointerLeave="{{ stopFilming }}" onPointerCancel="{{ stopFilming }}" onContextMenu="{{ noMenu }}" style="position: absolute; left: 149px; top: 700px; width: 92px; height: 92px; box-sizing: border-box; border-radius: 50%; background: {{btnBg}}; box-shadow: {{btnRing}}; text-decoration: none; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; touch-action: none; transform: scale({{btnScale}}); transition: transform 0.2s ease, background 0.2s ease">
+    <sc-if value="{{filming}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 30px; height: 30px; border-radius: 50%; background: #FF3B30"></span></sc-if>
+  </a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"fest":{"editor":"enum","options":["beach","untold","castle"],"default":"beach","section":"Festival"},"bg":{"editor":"color","options":["#000000","#111111","#141414","#1F1F1F"],"default":"#000000","section":"Background"},"tint":{"editor":"range","min":0,"max":0.9,"step":0.05,"default":0.75,"section":"Camera tint"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { filming: false, front: false };
+  }
+  renderVals() {
+    const themes = {
+      beach:  { accent: '#00FF00', plusR: '20px', next: 'V2Review.dc.html' },
+      untold: { accent: '#F1FF55', plusR: '20px', next: 'V2ReviewUntold.dc.html' },
+      castle: { accent: '#F1FF00', plusR: '0px',  next: 'V2ReviewCastle.dc.html' }
+    };
+    const key = themes[this.props.fest] ? this.props.fest : 'beach';
+    const filming = this.state.filming;
+    return Object.assign({}, themes[key], {
+      bg: this.props.bg ?? '#000000',
+      tintNow: filming ? 0 : (this.props.tint ?? 0.75),
+      mirror: this.state.front ? -1 : 1,
+      flipCamera: () => this.setState({ front: !this.state.front }),
+      isBeach: key === 'beach',
+      isUntold: key === 'untold',
+      isCastle: key === 'castle',
+      filming: filming,
+      chromeOpacity: filming ? 0 : 1,
+      chromePE: filming ? 'none' : 'auto',
+      btnBg: filming ? 'rgba(255,255,255,0.16)' : '#FFFFFF',
+      btnRing: filming ? 'inset 0 0 0 4px #FFFFFF' : 'inset 0 0 0 5px #FFFFFF, inset 0 0 0 7px rgba(0,0,0,0.16)',
+      btnScale: filming ? 1.1 : 1,
+      startFilming: () => { if (!this.state.filming) this.setState({ filming: true }); },
+      stopFilming: () => { if (this.state.filming) this.setState({ filming: false }); },
+      noMenu: (e) => { if (e && e.preventDefault) e.preventDefault(); }
+    });
+  }
+}
+</script>
+</body>
+</html>

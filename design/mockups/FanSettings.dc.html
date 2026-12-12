@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fan settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.grp{border-radius:18px;corner-shape:squircle;background:#0c0c0c;border:1px solid #1f1f1f;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid #1a1a1a;font-size:15px}
+.row:first-child{border-top:0}
+.lbl{font-size:12px;color:#8a8a8a;font-weight:600;letter-spacing:.08em;padding:0 4px 8px}
+.sub{display:block;font-size:12px;color:#8a8a8a;margin-top:2px}
+.tg{width:46px;height:28px;border-radius:14px;border:0;position:relative;flex-shrink:0;padding:0}
+.tg span{position:absolute;top:3px;width:22px;height:22px;border-radius:50%;transition:left .15s}
+</style>
+</helmet>
+<div style="width: 390px; height: 1100px; box-sizing: border-box; background: #000; color: #fff; font-family: 'Space Grotesk', sans-serif; padding: 56px 16px 40px; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="FanProfile.dc.html" aria-label="Back to profile" style="width: 40px; height: 40px; border-radius: 12px; corner-shape: squircle; background: #141414; border: 1px solid #2a2a2a; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <span style="font-size: 16px; font-weight: 600">Settings</span>
+    <span style="width: 40px"></span>
+  </div>
+
+  <div>
+    <div class="lbl">NOTIFICATIONS</div>
+    <div class="grp">
+      <sc-for list="{{ notif }}" as="t" hint-placeholder-count="3">
+        <div class="row"><span style="flex: 1">{{ t.label }}<span class="sub">{{ t.sub }}</span></span><button type="button" role="switch" aria-checked="{{ t.on }}" aria-label="{{ t.label }}" class="tg" onClick="{{ t.toggle }}" style="background: {{ t.bg }}"><span style="left: {{ t.x }}; background: {{ t.knob }}"></span></button></div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div>
+    <div class="lbl">IN THE CREDITS</div>
+    <div class="grp">
+      <sc-for list="{{ credit }}" as="t" hint-placeholder-count="2">
+        <div class="row"><span style="flex: 1">{{ t.label }}<span class="sub">{{ t.sub }}</span></span><button type="button" role="switch" aria-checked="{{ t.on }}" aria-label="{{ t.label }}" class="tg" onClick="{{ t.toggle }}" style="background: {{ t.bg }}"><span style="left: {{ t.x }}; background: {{ t.knob }}"></span></button></div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div>
+    <div class="lbl">GENERAL</div>
+    <div class="grp">
+      <div class="row"><span style="flex: 1">Language</span><span style="color: #8a8a8a">English</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a5a5a" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"></path></svg></div>
+      <div class="row"><span style="flex: 1">Location for "closest to you"</span><span style="color: #8a8a8a">While using</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a5a5a" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"></path></svg></div>
+      <div class="row"><span style="flex: 1">Upload over mobile data</span><span style="color: #8a8a8a">Ask first</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a5a5a" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"></path></svg></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="lbl">ABOUT</div>
+    <div class="grp">
+      <div class="row"><span style="flex: 1">How your clips are used</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a5a5a" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"></path></svg></div>
+      <div class="row"><span style="flex: 1">Terms and privacy</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a5a5a" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"></path></svg></div>
+      <div class="row"><span style="flex: 1">Are you a festival?</span><a href="OrgLogin.dc.html" style="color: #bdbdbd; font-size: 14px">List yours</a></div>
+    </div>
+  </div>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 4px; text-align: center">
+    <a href="FanOnboard.dc.html" style="color: #fff; font-size: 15px; font-weight: 600; padding: 10px">Log out</a>
+    <span style="font-size: 12px; color: #5a5a5a">CROWDCUT 0.1 · mockup</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { drop: true, fest: true, news: false, name: true, photo: true }; }
+  renderVals() {
+    const mk = (k, label, sub) => { const on = this.state[k]; return { label, sub, on: on ? 'true' : 'false', bg: on ? '#fff' : '#2a2a2a', knob: on ? '#000' : '#8a8a8a', x: on ? '21px' : '3px', toggle: () => this.setState({ [k]: !on }) }; };
+    return {
+      notif: [mk('drop', 'Your video is out', 'Email when a video with your clips is ready'), mk('fest', 'Festival is starting', 'A nudge on day 1 to send clips'), mk('news', 'New festivals near you', 'At most once a month')],
+      credit: [mk('name', 'Show my name', 'Off: you appear as "a fan"'), mk('photo', 'Show my photo', 'Off: your initial on a plain circle')]
+    };
+  }
+}
+</script>
+</body>
+</html>

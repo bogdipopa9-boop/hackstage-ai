@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beach, Please! uploading</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Geist:wght@400..900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #000; color: #fff; font-family: Geist, sans-serif; padding: 120px 20px 40px; display: flex; flex-direction: column">
+  <svg aria-hidden="true" width="390" height="844" style="position: absolute; inset: 0; opacity: 0.14; mix-blend-mode: overlay; pointer-events: none"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"></feTurbulence></filter><rect width="390" height="844" filter="url(#g)"></rect></svg>
+  <div style="font-family: Anton, sans-serif; font-size: 96px; line-height: 0.84; color: #00FF00">{{ pctTxt }}</div>
+  <h1 style="margin: 14px 0 0; font-family: Anton, sans-serif; font-weight: 400; font-size: 44px; line-height: 0.88; text-transform: uppercase">{{ title }}</h1>
+  <div style="margin-top: 10px; font-size: 14px; color: rgba(255,255,255,0.66)">Keep the app open. On mobile data this can take a minute.</div>
+  <div style="margin-top: 36px; display: flex; flex-direction: column; gap: 16px">
+    <sc-for list="{{ files }}" as="f" hint-placeholder-count="3">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <div style="width: 48px; height: 48px; border-radius: 12px; overflow: hidden; flex-shrink: 0"><img src="/_blob/abb0d9321307c42ed752a72129c90c2f" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: {{ f.pos }}; transform: scale(2.4)"></div>
+        <div style="flex: 1; min-width: 0">
+          <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px"><span>{{ f.name }}</span><span style="color: rgba(255,255,255,0.66)">{{ f.state }}</span></div>
+          <div style="margin-top: 8px; height: 6px; border-radius: 3px; background: #1F272B"><div style="width: {{ f.w }}; height: 6px; border-radius: 3px; background: #00FF00"></div></div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="margin-top: auto">
+    <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+      <a href="BPSent.dc.html" style="height: 52px; border-radius: 999px; background: #00FF00; color: #000; font-weight: 800; font-size: 14px; letter-spacing: 0.7px; text-transform: uppercase; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.5)">Continue</a>
+    </sc-if>
+    <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+      <div style="height: 52px; border-radius: 999px; border: 1px solid #1F272B; color: rgba(255,255,255,0.5); font-weight: 800; font-size: 14px; letter-spacing: 0.7px; text-transform: uppercase; display: flex; align-items: center; justify-content: center">Sending 3 clips…</div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { t: 0 }; }
+  componentDidMount() { this.iv = setInterval(() => { if (this.state.t >= 100) { clearInterval(this.iv); return; } this.setState({ t: Math.min(100, this.state.t + 4) }); }, 120); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    const t = this.state.t;
+    const spec = [['clip_01.mp4', '20% 70%', 1.6], ['clip_02.mp4', '90% 95%', 1.15], ['clip_03.mp4', '30% 92%', 0.9]];
+    const files = spec.map((f) => { const p = Math.min(100, Math.round(t * f[2])); return { name: f[0], pos: f[1], w: p + '%', state: p >= 100 ? 'Done' : p + '%' }; });
+    const done = t >= 100;
+    return { files, done, notDone: !done, pctTxt: t + '%', title: done ? 'All sent.' : 'Sending your clips' };
+  }
+}
+</script>
+</body>
+</html>

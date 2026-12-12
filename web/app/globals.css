@@ -27,6 +27,11 @@
   --card-radius: 18px;
   --corner-style: squircle;
   --surface: solid;
+
+  /* UI v2 festival extras (lib/theme/v2.ts). */
+  --v2-radius: 20px;
+  --v2-pill: 999px;
+  --v2-round: 50%;
 }
 
 @theme inline {
@@ -44,6 +49,9 @@
 
   --radius-fest-btn: var(--btn-radius);
   --radius-fest-card: var(--card-radius);
+  --radius-fest-v2: var(--v2-radius);
+  --radius-fest-pill: var(--v2-pill);
+  --radius-fest-round: var(--v2-round);
 
   --shadow-fest-btn: var(--btn-shadow);
 }
@@ -60,4 +68,34 @@ body {
   * {
     corner-shape: squircle;
   }
+}
+
+/* 300 ms fade into a festival theme (spec 05/06). */
+@keyframes fest-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.fest-fade {
+  animation: fest-fade-in 300ms ease both;
+}
+
+/* Themed headings (UI v2): festival heading font, always uppercase like the mockups. */
+.fest-heading {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  letter-spacing: var(--font-heading-tracking);
+  text-transform: uppercase;
+  line-height: 0.86;
+}
+
+.no-callout {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: none;
 }

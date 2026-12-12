@@ -10,8 +10,14 @@ const req = (name: string): string => {
   return v;
 };
 
-export const supabaseUrl = () => req("NEXT_PUBLIC_SUPABASE_URL");
-export const supabaseAnonKey = () => req("NEXT_PUBLIC_SUPABASE_ANON_KEY");
+// NEXT_PUBLIC_* must be read with a literal `process.env.NAME` so Next.js inlines them into the browser bundle.
+const pub = (name: string, v: string | undefined): string => {
+  if (!v) throw new Error(`Missing env var ${name}`);
+  return v;
+};
+export const supabaseUrl = () => pub("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL);
+export const supabaseAnonKey = () =>
+  pub("NEXT_PUBLIC_SUPABASE_ANON_KEY", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 export const supabaseServiceRoleKey = () => req("SUPABASE_SERVICE_ROLE_KEY");
 export const anthropicApiKey = () => req("ANTHROPIC_API_KEY");
 export const anthropicModel = () => opt("ANTHROPIC_MODEL") ?? "claude-sonnet-5-5";
@@ -25,5 +31,5 @@ export const videoEngineSecret = () => opt("VIDEO_ENGINE_SECRET");
 export const appUrl = () => opt("APP_URL") ?? "http://localhost:3000";
 
 export function isSupabaseConfigured(): boolean {
-  return Boolean(opt("NEXT_PUBLIC_SUPABASE_URL") && opt("NEXT_PUBLIC_SUPABASE_ANON_KEY"));
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 }

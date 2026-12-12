@@ -32,8 +32,8 @@ Artists (added on 12 Dec 2026 by Razvan's request): `GET /api/festivals/:slug` a
 
 | Method + path | Auth | Purpose |
 | --- | --- | --- |
-| `GET /api/me` | any signed-in | `{ id, kind, display_name, avatar_url, notify_email, role, onboarded }` |
-| `PUT /api/me` | any signed-in | Body: any of `{ display_name, avatar_path, notify_email, role }`, plus `onboarded: true`. Choosing "festival" in the role step also sets `onboarded_at` when it is null. `display_name` 1–40 chars. |
+| `GET /api/me` | any signed-in | `{ id, kind, display_name, avatar_url, notify_email, role, onboarded }`. **Since 12 Dec** also `kind_chosen` and the settings toggles `notify_festival_start`, `notify_nearby`, `credit_name`, `credit_photo` (booleans; defaults true, false, true, true until saved or before migration 0008). |
+| `PUT /api/me` | any signed-in | Body: any of `{ display_name, avatar_path, notify_email, role }`, plus `onboarded: true`. Choosing "festival" in the role step also sets `onboarded_at` when it is null. `display_name` 1–40 chars. **Since 12 Dec** also any of the booleans `notify_festival_start`, `notify_nearby`, `credit_name`, `credit_photo` (`/me/settings`). |
 | `POST /api/me/role` | any signed-in | Body `{ kind: 'attendee' \| 'festival' }`, the answer to "How are you using CrowdCut?" after sign-in. Sets `kind` and `kind_chosen_at`, once: the same answer again is a no-op, a different one is 409 `already_chosen`; `attendee` for an account that owns a festival is 409 `owns_festivals`. |
 | `GET /api/me/submissions` | attendee | Own clips grouped by festival, plus videos they are credited in. For the profile screen. |
 | `DELETE /api/me/media` | attendee | Removes all own media (storage + rows). Already rendered videos keep them. |

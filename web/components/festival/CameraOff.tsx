@@ -31,7 +31,7 @@ export function CameraOff({ denied, onChoose }: { denied: boolean; onChoose: () 
         <button
           type="button"
           onClick={onChoose}
-          className="h-[52px] rounded-fest-pill bg-fest-primary text-sm font-extrabold uppercase tracking-[0.05em] text-fest-on-primary"
+          className="h-[52px] rounded-fest-btn bg-fest-primary text-sm font-extrabold uppercase tracking-[0.05em] text-fest-on-primary"
         >
           Choose from library
         </button>

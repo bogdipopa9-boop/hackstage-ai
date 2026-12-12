@@ -44,6 +44,7 @@ import { fanLogOut } from "@/lib/client/log-out";
 import { useMe } from "@/lib/client/me";
 import { ensureSession, hasSession, SignedOutError } from "@/lib/client/session";
 import { isFanSignedIn } from "@/lib/data/fan-session";
+import { FAN_SETTINGS_DEFAULTS } from "@/lib/fan-settings";
 
 function configure(on: boolean) {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", on ? "https://x.supabase.co" : "");
@@ -251,7 +252,13 @@ describe("demo fan sign-in / out", () => {
   it("create account stores the name and email on this device and signs in", async () => {
     await submitAuth("sign_up", "fan", values({ name: "Ana", email: "Ana@Example.com" }));
     expect(isDemoFanSignedIn()).toBe(true);
-    expect(readDemoProfile()).toEqual({ email: "ana@example.com", display_name: "Ana", notify_email: null, kind: null });
+    expect(readDemoProfile()).toEqual({
+      email: "ana@example.com",
+      display_name: "Ana",
+      notify_email: null,
+      kind: null,
+      settings: FAN_SETTINGS_DEFAULTS,
+    });
     expect(await useMe.getState().load()).toMatchObject({ display_name: "Ana", onboarded: true });
   });
 

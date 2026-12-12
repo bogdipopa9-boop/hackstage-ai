@@ -4,6 +4,7 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
 import type { Me } from "@/lib/data/me";
+import { FAN_SETTINGS_DEFAULTS } from "@/lib/fan-settings";
 import type { Profile } from "@/lib/types/db";
 
 export const DEMO_ORG_COOKIE = "cc_demo_org";
@@ -35,6 +36,7 @@ export function demoOrgMe(email: string): Me {
     role: "owner",
     onboarded: true,
     kind_chosen: true,
+    ...FAN_SETTINGS_DEFAULTS,
   };
 }
 

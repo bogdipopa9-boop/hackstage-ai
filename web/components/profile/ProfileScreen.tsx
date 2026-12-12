@@ -2,35 +2,40 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { CreditedVideo, MySubmissionGroup } from "@/lib/data/me";
+import type { CreditedVideo, MySubmissionGroup, MyVideo } from "@/lib/data/me";
 import { api } from "@/lib/client/api";
 import { uploadAvatar } from "@/lib/client/avatar";
-import { formatDuration } from "@/lib/client/format";
 import { useMe } from "@/lib/client/me";
+import { profileLists, type ProfileTab } from "@/lib/client/profile-tabs";
 import { isDemoMode } from "@/lib/demo/festivals";
 import { Avatar } from "./Avatar";
 import { AvatarInputs } from "./AvatarInputs";
+import { ExploreFestivalsLink } from "./ExploreFestivalsLink";
+import { MyVideoList } from "./MyVideoList";
 import { ProfileFields } from "./ProfileFields";
+import { ProfileTabs } from "./ProfileTabs";
 import { ScreenHeader, SQUARE_BTN } from "./ScreenHeader";
 
-type Mine = { festivals: MySubmissionGroup[]; credited_videos: CreditedVideo[] };
+type Mine = { festivals: MySubmissionGroup[]; credited_videos: CreditedVideo[]; videos: MyVideo[] };
 
-const LABEL = "px-1 text-xs font-semibold tracking-[0.08em] text-[#8A8A8A]";
+const NONE: Mine = { festivals: [], credited_videos: [], videos: [] };
+const EMPTY_TAB = "rounded-2xl border border-dashed border-[#2A2A2A] p-4 text-sm text-[#8A8A8A]";
 
-/** /me (FanProfile): photo + name, notify email, your videos, clips you sent, remove clips. */
+/** /me (FanProfile): photo + name, notify email, "You're in" (videos) / "Sent" (clips) tabs, remove clips. */
 export function ProfileScreen() {
   const me = useMe((s) => s.me);
   const status = useMe((s) => s.status);
   const [mine, setMine] = useState<Mine | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [picked, setPicked] = useState<ProfileTab | null>(null);
   const libraryRef = useRef<HTMLInputElement>(null);
 
   const loadMine = () =>
     // Demo mode has no database: nothing was really sent, so don't ask the server (it would answer 500).
-    (isDemoMode() ? Promise.resolve<Mine>({ festivals: [], credited_videos: [] }) : api<Mine>("/api/me/submissions"))
-      .then(setMine)
-      .catch(() => setMine({ festivals: [], credited_videos: [] }));
+    (isDemoMode() ? Promise.resolve<Mine>(NONE) : api<Mine>("/api/me/submissions"))
+      .then((m) => setMine({ ...NONE, ...m }))
+      .catch(() => setMine(NONE));
 
   useEffect(() => {
     void useMe
@@ -39,9 +44,9 @@ export function ProfileScreen() {
       .then((m) => (m ? loadMine() : undefined));
   }, []);
 
-  const festivalName = (id: string) => mine?.festivals.find((g) => g.festival.id === id)?.festival.name ?? "Festival";
   const clips = (mine?.festivals ?? []).flatMap((g) => g.submissions.flatMap((s) => s.media));
-  const videos = mine?.credited_videos ?? [];
+  const videos = mine?.videos ?? [];
+  const lists = profileLists(mine && { videos: videos.length, clips: clips.length }, picked);
 
   const onPhoto = async (file: File) => {
     setBusy(true);
@@ -111,70 +116,61 @@ export function ProfileScreen() {
 
       <ProfileFields />
 
-      <section className="flex flex-col gap-2.5">
-        <div className={LABEL}>YOUR VIDEOS</div>
-        {mine === null ? (
+      {lists.kind === "loading" ? (
+        <div className="flex flex-col gap-2.5" aria-hidden="true">
+          <div className="h-12 rounded-[14px] border border-[#1F1F1F] bg-[#0C0C0C]" />
           <div className="h-[86px] rounded-2xl border border-[#1F1F1F] bg-[#0C0C0C]" />
-        ) : videos.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#2A2A2A] p-4 text-sm text-[#8A8A8A]">
-            No videos with your clips yet. We&apos;ll email you when one is out.
+        </div>
+      ) : lists.kind === "empty" ? (
+        <section className="flex flex-col items-center gap-4 rounded-[20px] border border-dashed border-[#2A2A2A] px-5 py-7 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-[14px] border border-[#2A2A2A] bg-[#141414]">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="6" width="13" height="12" rx="2.5" />
+              <path d="M16 10.5l5-3v9l-5-3" />
+            </svg>
+          </span>
+          <span className="flex flex-col gap-1">
+            <span className="text-[17px] font-semibold text-white">No clips or videos yet</span>
+            <span className="text-sm text-[#8A8A8A]">Pick a festival and film something. Videos made with your clips show up here.</span>
+          </span>
+          <ExploreFestivalsLink className="w-full" />
+        </section>
+      ) : (
+        <section className="flex flex-col gap-3">
+          <ProfileTabs tab={lists.tab} counts={{ videos: videos.length, clips: clips.length }} onPick={setPicked} />
+          <div id="profile-panel" role="tabpanel" aria-labelledby={`profile-tab-${lists.tab}`}>
+            {lists.tab === "in" ? (
+              videos.length === 0 ? (
+                <div className={EMPTY_TAB}>No videos with your clips yet. We&apos;ll email you when one is out.</div>
+              ) : (
+                <MyVideoList videos={videos} />
+              )
+            ) : clips.length === 0 ? (
+              <div className={`${EMPTY_TAB} flex flex-col items-start gap-3`}>
+                <span>No clips here right now. Film something at your next festival.</span>
+                <ExploreFestivalsLink variant="secondary" />
+              </div>
+            ) : (
+              <div className="grid grid-cols-4 gap-1.5">
+                {clips.slice(0, clips.length > 8 ? 7 : 8).map((c) => (
+                  <span key={c.id} className="h-[90px] overflow-hidden rounded-[10px] bg-[#141414]">
+                    {c.type === "video" ? (
+                      <video src={`${c.url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                    ) : (
+                      <img src={c.url} alt="" className="h-full w-full object-cover" />
+                    )}
+                  </span>
+                ))}
+                {clips.length > 8 ? (
+                  <span className="flex h-[90px] items-center justify-center rounded-[10px] bg-[#141414] text-[13px] text-[#8A8A8A]">
+                    +{clips.length - 7}
+                  </span>
+                ) : null}
+              </div>
+            )}
           </div>
-        ) : (
-          videos.map((v) => (
-            <Link key={v.id} href={`/v/${v.id}`} className="flex items-center gap-3 rounded-2xl border border-[#1F1F1F] bg-[#0C0C0C] p-2.5">
-              <span className="h-16 w-12 shrink-0 overflow-hidden rounded-[10px] bg-[#141414]">
-                {v.thumbnail_url ? <img src={v.thumbnail_url} alt="" className="h-full w-full object-cover" /> : null}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-semibold">
-                  {festivalName(v.festival_id)} · {v.kind === "reel" ? "Reel" : "Aftermovie"}
-                </span>
-                <span className="block text-[13px] text-[#8A8A8A]">
-                  You&apos;re in the credits{v.duration_s ? ` · ${formatDuration(v.duration_s)}` : ""}
-                </span>
-              </span>
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" strokeWidth="2.2" strokeLinecap="round">
-                <path d="M9 6l6 6-6 6" />
-              </svg>
-            </Link>
-          ))
-        )}
-      </section>
-
-      <section className="flex flex-col gap-2.5">
-        <div className={LABEL}>CLIPS YOU SENT</div>
-        {mine !== null && clips.length === 0 ? (
-          <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-[#2A2A2A] p-4 text-sm text-[#8A8A8A]">
-            <span>Nothing sent yet. Pick a festival and film something.</span>
-            <Link
-              href="/"
-              className="flex h-11 items-center gap-1.5 rounded-full bg-white px-5 text-sm font-semibold text-black focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white"
-            >
-              Browse festivals
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-4 gap-1.5">
-            {clips.slice(0, clips.length > 8 ? 7 : 8).map((c) => (
-              <span key={c.id} className="h-[90px] overflow-hidden rounded-[10px] bg-[#141414]">
-                {c.type === "video" ? (
-                  <video src={`${c.url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
-                ) : (
-                  <img src={c.url} alt="" className="h-full w-full object-cover" />
-                )}
-              </span>
-            ))}
-            {clips.length > 8 ? (
-              <span className="flex h-[90px] items-center justify-center rounded-[10px] bg-[#141414] text-[13px] text-[#8A8A8A]">
-                +{clips.length - 7}
-              </span>
-            ) : null}
-          </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {msg ? <div className="text-center text-sm text-[#BDBDBD]">{msg}</div> : null}
 

@@ -27,6 +27,20 @@ export async function isFanSignedIn(): Promise<boolean> {
   return (await signedInUserId()) !== null;
 }
 
+/** Supabase's session cookie (sb-<project>-auth-token, split into .0, .1, ... when large). */
+const SUPABASE_SESSION_COOKIE = /^sb-.+-auth-token(\.\d+)?$/;
+
+/**
+ * Does this request carry a session cookie at all? Cookie names only: no verification, no network.
+ * It only picks a loading state (home skeleton vs plain black) so `/` can paint at once; the real
+ * check (getFanState, isFanSignedIn) still decides what renders.
+ */
+export async function hasSessionCookie(): Promise<boolean> {
+  const jar = await cookies();
+  if (isDemoMode()) return isDemoFanFlag(jar.get(DEMO_FAN_COOKIE)?.value);
+  return jar.getAll().some((c) => SUPABASE_SESSION_COOKIE.test(c.name));
+}
+
 export type FanState = { state: "signed_out" } | { state: "choose" } | { state: "ok"; kind: "attendee" | "festival" };
 
 /**

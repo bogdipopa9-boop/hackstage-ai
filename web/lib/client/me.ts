@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type { Me } from "@/lib/data/me";
 import type { UpdateMeInput } from "@/lib/validation/me";
 import { isDemoMode } from "@/lib/demo/festivals";
+import { FAN_SETTINGS_KEYS } from "@/lib/fan-settings";
 import { api, ApiClientError } from "./api";
 import { isDemoFanSignedIn, readDemoProfile, writeDemoProfile } from "./demo-fan";
 import { browserClient, ensureSession, SignedOutError } from "./session";
@@ -18,6 +19,7 @@ function demoMe(): Me {
     role: null,
     onboarded: true,
     kind_chosen: saved.kind !== null,
+    ...saved.settings,
   };
 }
 
@@ -25,6 +27,10 @@ function saveDemoMe(patch: UpdateMeInput): Me {
   const saved = readDemoProfile();
   if ("display_name" in patch) saved.display_name = patch.display_name ?? null;
   if ("notify_email" in patch) saved.notify_email = patch.notify_email ?? null;
+  for (const k of FAN_SETTINGS_KEYS) {
+    const v = patch[k];
+    if (typeof v === "boolean") saved.settings[k] = v;
+  }
   writeDemoProfile(saved);
   return demoMe();
 }

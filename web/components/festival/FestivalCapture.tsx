@@ -26,9 +26,9 @@ export type CaptureFestival = {
 
 /** Black over the live camera, lifted while filming. The mockup's 75 % hid the preview in weak light (Razvan, 12 Dec). */
 const CAMERA_TINT = 0.5;
-const FLIP_SIZE = 52;
+export const FLIP_SIZE = 52;
 /** Flip button centre sits 112 px left of the record button centre (57 + 26 vs 149 + 46 in the mockup). */
-const FLIP_OFFSET = 112;
+export const FLIP_OFFSET = 112;
 
 /** Pointer released over the element it pressed (a touch slid off the button doesn't count). */
 function releasedInside(e: ReactPointerEvent<HTMLElement>): boolean {
@@ -150,7 +150,7 @@ export function FestivalCapture({
         </div>
 
         {/* pointer-events-none: this full-width box overlaps the back button and must not take its taps. */}
-        <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--top)_+_13px)] flex h-[191px] items-center justify-center px-6">
+        <div className="fest-fade pointer-events-none absolute inset-x-0 top-[calc(var(--top)_+_13px)] flex h-[191px] items-center justify-center px-6">
           <FestivalLogo theme={theme} name={festival.name} uploadedLogo={festival.logo_url} />
         </div>
 
@@ -158,7 +158,7 @@ export function FestivalCapture({
           type="button"
           aria-label="Add photos or videos from your gallery"
           onClick={openPicker}
-          className="absolute left-1/2 top-1/2 flex h-[55px] w-[72px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-fest-v2 bg-fest-primary"
+          className="fest-fade absolute left-1/2 top-1/2 flex h-[55px] w-[72px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-fest-v2 bg-fest-primary"
         >
           <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--c-on-primary)" strokeWidth="2.6" strokeLinecap="round">
             <path d="M12 4.5v15M4.5 12h15" />

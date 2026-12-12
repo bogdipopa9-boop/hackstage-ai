@@ -28,6 +28,7 @@ import { requireOwner } from "@/lib/api/auth";
 import { EMPTY_STATS } from "@/lib/client/media-filter";
 import { DEMO_FESTIVALS } from "@/lib/demo/festivals";
 import { demoOrgMe, parseDemoEmail } from "@/lib/demo/org-session";
+import { FAN_SETTINGS_DEFAULTS } from "@/lib/fan-settings";
 import { DELETE as demoLogout, POST as demoLogin } from "@/app/api/demo/login/route";
 import { POST as createFestival } from "@/app/api/festivals/route";
 import { PATCH as patchFestival } from "@/app/api/festivals/[id]/route";
@@ -73,6 +74,7 @@ describe("demo organizer session", () => {
         role: "owner",
         onboarded: true,
         kind_chosen: true,
+        ...FAN_SETTINGS_DEFAULTS,
       },
     });
   });

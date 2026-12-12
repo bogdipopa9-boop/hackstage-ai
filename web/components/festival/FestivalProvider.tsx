@@ -20,8 +20,10 @@ export function useFestival(): FestivalContextValue {
 const POLL_MS = 3000;
 
 /**
- * Wrapper for /f/[slug]/*: the festival accent (lib/theme/v2.ts; fonts and the rest are CrowdCut's),
- * a 300 ms fade in, and polling every 3 s while the theme is still generating.
+ * Wrapper for /f/[slug]/*: the festival accent (lib/theme/v2.ts; fonts and the rest are CrowdCut's)
+ * and polling every 3 s while the theme is still generating. No fade on the wrapper: it replaces the
+ * camera skeleton (CaptureSkeleton) whose buttons sit where the real ones are, so fading the whole
+ * screen in would blink them; the camera screen fades in only what is new (logo, + button, camera).
  */
 export function FestivalProvider({
   initial,
@@ -53,7 +55,7 @@ export function FestivalProvider({
   return (
     <FestivalContext.Provider value={value}>
       <div
-        className="fest-fade flex min-h-dvh flex-1 flex-col bg-black text-white font-fest-body"
+        className="flex min-h-dvh flex-1 flex-col bg-black text-white font-fest-body"
         style={festivalStyle(theme)}
       >
         <OfflineBanner />

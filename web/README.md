@@ -43,9 +43,10 @@ makes a throwaway self-signed certificate in `.certs/` (nothing goes into the ke
 ## Full setup (real uploads, organizer dashboard)
 
 1. Create a Supabase project. In the SQL editor run, in order, every file in
-   [`supabase/migrations/`](supabase/migrations/) (`0001` … `0007`; `0005_artists.sql` adds the festival
+   [`supabase/migrations/`](supabase/migrations/) (`0001` … `0008`; `0005_artists.sql` adds the festival
    line-up and the artist each clip shows; `0006_signup_profile.sql` copies the sign-up name into the profile;
-   `0007_kind_chosen.sql` marks whether the account answered "How are you using CrowdCut?").
+   `0007_kind_chosen.sql` marks whether the account answered "How are you using CrowdCut?";
+   `0008_fan_settings.sql` adds the fan settings toggles: notifications and name/photo in the credits).
 2. Auth settings:
    - **Email provider: on, "Confirm email": off** (fans and organizers sign in with email + password;
      sign-up signs in straight away). Anonymous sign-ins are not used since 12 Dec.

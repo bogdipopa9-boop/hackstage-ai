@@ -9,6 +9,7 @@ import {
   parseDemoKind,
   type DemoKind,
 } from "@/lib/demo/fan-session";
+import { FAN_SETTINGS_DEFAULTS, fanSettingsFrom, type FanSettings } from "@/lib/fan-settings";
 
 const PROFILE_KEY = "crowdcut-demo-me";
 
@@ -18,9 +19,17 @@ export type DemoProfile = {
   notify_email: string | null;
   /** "How are you using CrowdCut?" answer; null until chosen. */
   kind: DemoKind | null;
+  /** The /me/settings toggles. */
+  settings: FanSettings;
 };
 
-const EMPTY: DemoProfile = { email: null, display_name: null, notify_email: null, kind: null };
+const EMPTY: DemoProfile = {
+  email: null,
+  display_name: null,
+  notify_email: null,
+  kind: null,
+  settings: { ...FAN_SETTINGS_DEFAULTS },
+};
 
 export function readDemoProfile(): DemoProfile {
   try {
@@ -30,9 +39,10 @@ export function readDemoProfile(): DemoProfile {
       display_name: typeof saved.display_name === "string" ? saved.display_name : null,
       notify_email: typeof saved.notify_email === "string" ? saved.notify_email : null,
       kind: parseDemoKind(saved.kind),
+      settings: fanSettingsFrom(saved.settings),
     };
   } catch {
-    return { ...EMPTY };
+    return { ...EMPTY, settings: { ...FAN_SETTINGS_DEFAULTS } };
   }
 }
 
@@ -78,7 +88,7 @@ export function setDemoKind(kind: DemoKind): void {
 
 /**
  * Demo sign-in / sign-up: any email signs in on this device. Signing in again with the same email
- * keeps the saved name and role; a different email starts a fresh profile. A name (sign-up) replaces it.
+ * keeps the saved name, role and settings; a different email starts a fresh profile. A name (sign-up) replaces it.
  */
 export function demoFanSignIn({ email, name }: { email: string; name?: string }): DemoProfile {
   const saved = readDemoProfile();
@@ -88,6 +98,7 @@ export function demoFanSignIn({ email, name }: { email: string; name?: string })
     display_name: name ?? (same ? saved.display_name : null),
     notify_email: same ? saved.notify_email : null,
     kind: same ? saved.kind : null,
+    settings: same ? saved.settings : { ...FAN_SETTINGS_DEFAULTS },
   };
   writeDemoProfile(profile);
   setCookie(DEMO_FAN_COOKIE, "1");

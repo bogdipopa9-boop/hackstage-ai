@@ -68,6 +68,7 @@ export type VideoJob = {
   requested_by: string;
   kind: OutputKind;
   media_ids: string[];
+  options: Record<string, unknown> | null;
   status: JobStatus;
   engine_job_id: string | null;
   progress: number | null;

@@ -23,7 +23,6 @@ async function Festivals() {
     return (
       <LandingList
         festivals={demoFestivalList()}
-        banner="Demo mode: no database connected. Filming, review and trim work for real; sending is simulated."
       />
     );
   }

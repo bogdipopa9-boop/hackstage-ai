@@ -6,6 +6,7 @@ set -e
 cd "$(dirname "$0")/.."
 
 IP="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}')"
+PORT="${PORT:-3000}"
 DIR=.certs
 mkdir -p "$DIR"
 if [ ! -f "$DIR/dev-cert.pem" ] || [ "$(cat "$DIR/ip" 2>/dev/null)" != "$IP" ]; then
@@ -16,9 +17,9 @@ if [ ! -f "$DIR/dev-cert.pem" ] || [ "$(cat "$DIR/ip" 2>/dev/null)" != "$IP" ]; 
 fi
 
 echo ""
-echo "  On your phone (same Wi-Fi): https://${IP:-<this-mac-ip>}:3000"
+echo "  On your phone (same Wi-Fi): https://${IP:-<this-mac-ip>}:$PORT"
 echo "  Accept the certificate warning once; the camera then works."
 echo ""
 export CROWDCUT_DEV_HOST="$IP"
-exec npx next dev -H 0.0.0.0 --experimental-https \
+exec npx next dev -H 0.0.0.0 -p "$PORT" --experimental-https \
   --experimental-https-key "$DIR/dev-key.pem" --experimental-https-cert "$DIR/dev-cert.pem"

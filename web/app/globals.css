@@ -28,6 +28,13 @@
   --corner-style: squircle;
   --surface: solid;
 
+  /* Where the top row of a phone screen starts: just under the status bar / notch, 12 px lower.
+     (The mockups' 54 px assumed a drawn status bar; in a browser or home-screen app that sat too low.)
+     Use as top-[var(--top)] / pt-[var(--top)]. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --top: calc(var(--safe-top) + 12px);
+
   /* UI v2 festival extras (lib/theme/v2.ts). */
   --v2-radius: 20px;
   --v2-pill: 999px;

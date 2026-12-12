@@ -26,6 +26,8 @@ import {
 import { buttonShape, siteHost, withButtonShape } from "@/lib/client/theme-edit";
 import { videoFileName, withDownload } from "@/lib/client/share";
 import { DEFAULT_THEME } from "@/lib/theme/schema";
+import { listingBody, normalizeWebsite, validateListing, EMPTY_LISTING } from "@/lib/client/listing";
+import { SETUP_STEP_COUNT, setupDone, setupItems } from "@/lib/client/setup-steps";
 
 const run = (actions: WizardAction[], start: WizardState = initialWizard()) => actions.reduce(wizardReducer, start);
 
@@ -258,5 +260,62 @@ describe("theme tab and share helpers", () => {
     expect(withDownload("https://x.supabase.co/storage/v1/object/sign/outputs/a.mp4?token=t", "a.mp4")).toBe(
       "https://x.supabase.co/storage/v1/object/sign/outputs/a.mp4?token=t&download=a.mp4",
     );
+  });
+});
+
+
+describe("listing form", () => {
+  const draft = {
+    ...EMPTY_LISTING,
+    name: " Beach, Please! ",
+    website_url: "beach-please.ro",
+    city: "costinesti",
+    starts_on: "2027-07-07",
+    ends_on: "2027-07-11",
+  };
+  it("normalizes the website", () => {
+    expect(normalizeWebsite("beach-please.ro")).toBe("https://beach-please.ro/");
+    expect(normalizeWebsite("http://x.ro/a")).toBe("http://x.ro/a");
+    expect(normalizeWebsite("localhost")).toBeNull();
+    expect(normalizeWebsite("")).toBeNull();
+  });
+  it("validates required fields and date order", () => {
+    expect(validateListing(draft)).toEqual({});
+    const e = validateListing({ ...EMPTY_LISTING, starts_on: "2027-07-07", ends_on: "2027-07-01" });
+    expect(Object.keys(e).sort()).toEqual(["city", "ends_on", "name", "website_url"]);
+    expect(e.ends_on).toBe("Ends before it starts.");
+  });
+  it("builds the create body with coordinates from the city list", () => {
+    expect(listingBody({ ...draft, cover_path: "org-uploads/u/c.jpg" })).toEqual({
+      name: "Beach, Please!",
+      website_url: "https://beach-please.ro/",
+      city: "Costinești",
+      starts_on: "2027-07-07",
+      ends_on: "2027-07-11",
+      cover_path: "org-uploads/u/c.jpg",
+      lat: 43.9483,
+      lng: 28.6347,
+    });
+    const unknown = listingBody({ ...draft, city: "Atlantis" });
+    expect(unknown.city).toBe("Atlantis");
+    expect(unknown.lat).toBeUndefined();
+  });
+});
+
+describe("setup checklist", () => {
+  it("ticks on a timer while generating, never finishing early", () => {
+    expect(setupDone("generating", 0)).toBe(0);
+    expect(setupDone("generating", 3)).toBe(1);
+    expect(setupDone("generating", 100)).toBe(SETUP_STEP_COUNT - 1);
+    expect(setupDone("none", 4)).toBe(2);
+    expect(setupDone("ready", 0)).toBe(SETUP_STEP_COUNT);
+    expect(setupDone("failed", 9)).toBe(0);
+  });
+  it("shows real colors and fonts once the theme exists", () => {
+    expect(setupItems("https://beach-please.ro", null)[0].title).toBe("Reading beach-please.ro");
+    const items = setupItems("https://x.ro", { ...DEFAULT_THEME, colors: { ...DEFAULT_THEME.colors, primary: "#00FF00" } });
+    expect(items[2].detail).toBe("Primary #00FF00 · background #000000");
+    expect(items[3].detail).toBe("Space Grotesk for titles · Space Grotesk for text");
+    expect(items).toHaveLength(SETUP_STEP_COUNT);
   });
 });

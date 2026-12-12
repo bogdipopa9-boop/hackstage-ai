@@ -9,21 +9,23 @@ import { listOwnFestivals, type OwnFestival } from "@/lib/data/festivals";
 
 export default function MyFestivalsPage() {
   return (
-    <main className="flex min-h-dvh flex-1 flex-col bg-black px-5 py-8 text-white sm:px-10">
-      <Suspense fallback={<ListSkeleton />}>
-        <MyFestivals />
-      </Suspense>
-    </main>
+    <Suspense fallback={<ListSkeleton />}>
+      <MyFestivals />
+    </Suspense>
   );
 }
 
+const MAIN = "flex min-h-dvh flex-1 flex-col bg-black px-5 py-8 text-white sm:px-10";
+
 function ListSkeleton() {
   return (
-    <div className="mx-auto mt-24 flex w-full max-w-[760px] flex-col gap-3" aria-busy="true">
-      {[0, 1].map((i) => (
-        <div key={i} className="h-[90px] animate-pulse rounded-[18px] bg-[#0C0C0C]" />
-      ))}
-    </div>
+    <main className={MAIN}>
+      <div className="mx-auto mt-24 flex w-full max-w-[760px] flex-col gap-3" aria-busy="true">
+        {[0, 1].map((i) => (
+          <div key={i} className="h-[90px] animate-pulse rounded-[18px] bg-[#0C0C0C]" />
+        ))}
+      </div>
+    </main>
   );
 }
 
@@ -40,7 +42,7 @@ async function MyFestivals() {
     failed = true;
   }
   return (
-    <>
+    <main className={MAIN}>
       <OrgTopBar
         href="/org"
         right={
@@ -81,6 +83,6 @@ async function MyFestivals() {
           </div>
         )}
       </div>
-    </>
+    </main>
   );
 }

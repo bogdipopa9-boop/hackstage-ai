@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { demoFestivalList, isDemoMode } from "@/lib/demo/festivals";
 import { listPublishedFestivals, type FestivalListItem } from "@/lib/data/festivals";
-import { getFanState } from "@/lib/data/fan-session";
+import { getFanState, hasSessionCookie } from "@/lib/data/fan-session";
 import { safeNext } from "@/lib/client/safe-next";
 import { RoleChooser } from "@/components/auth/RoleChooser";
 import { SignInScreen } from "@/components/auth/SignInScreen";
@@ -19,9 +19,25 @@ export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="flex flex-1 flex-col bg-black text-white">
       <Suspense fallback={<div className="min-h-dvh flex-1 bg-black" />}>
-        <SignInOrHome searchParams={searchParams} />
+        <WhileLoading>
+          <SignInOrHome searchParams={searchParams} />
+        </WhileLoading>
       </Suspense>
     </main>
+  );
+}
+
+/**
+ * The loading state while the session is checked: with a session cookie, home's skeleton (header,
+ * search, festival blocks), so going back to `/` shows the list's shape at once instead of a black
+ * page; without one (about to see the sign-in screen), plain black as before. Reads cookie names only.
+ */
+async function WhileLoading({ children }: { children: ReactNode }) {
+  const signedIn = await hasSessionCookie();
+  return (
+    <Suspense fallback={signedIn ? <LandingSkeleton /> : <div className="min-h-dvh flex-1 bg-black" />}>
+      {children}
+    </Suspense>
   );
 }
 

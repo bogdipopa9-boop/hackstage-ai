@@ -1,3 +1,4 @@
+import { ApiError } from "@/lib/api/http";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publicUrl } from "@/lib/storage";
 import type { Festival, ThemeStatus } from "@/lib/types/db";
@@ -14,11 +15,12 @@ export async function runThemeGeneration(
   const db = createAdminClient();
   const { data } = await db.from("festivals").select("*").eq("id", festivalId).maybeSingle();
   const festival = data as Festival | null;
-  if (!festival) throw new Error("Festival not found");
+  if (!festival) throw new ApiError(404, "not_found", "Festival not found");
   const previous = ThemeSchema.safeParse(festival.theme);
   const previousTheme = previous.success ? previous.data : null;
 
-  await db.from("festivals").update({ theme_status: "generating" }).eq("id", festivalId);
+  const gen = await db.from("festivals").update({ theme_status: "generating" }).eq("id", festivalId);
+  if (gen.error) throw new Error(`theme_status write failed: ${gen.error.message}`);
   try {
     const coverUrl = festival.cover_path ? publicUrl("covers", festival.cover_path) : undefined;
     const logoUrl = festival.logo_path ? publicUrl("covers", festival.logo_path) : undefined;
@@ -41,14 +43,16 @@ export async function runThemeGeneration(
     };
     theme = fixContrast(theme);
 
-    await db
+    const saved = await db
       .from("festivals")
       .update({ theme, theme_source: signals, theme_status: "ready" })
       .eq("id", festivalId);
+    if (saved.error) throw new Error(`theme save failed: ${saved.error.message}`);
     return { theme_status: "ready", theme };
   } catch (err) {
     console.error("theme generation failed", err);
-    await db.from("festivals").update({ theme_status: "failed" }).eq("id", festivalId);
+    const failed = await db.from("festivals").update({ theme_status: "failed" }).eq("id", festivalId);
+    if (failed.error) console.error("failed to mark theme_status=failed", failed.error);
     return { theme_status: "failed", theme: previousTheme };
   }
 }

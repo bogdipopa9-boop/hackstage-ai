@@ -18,6 +18,11 @@ export function decideCallback(current: JobStatus): CallbackDecision {
 
 const OPEN: JobStatus[] = ["queued", "sent", "processing"];
 
+/** Clean up partial outputs only if this callback moved the job to failed. */
+export function shouldCleanup(rowsUpdated: number): boolean {
+  return rowsUpdated > 0;
+}
+
 /** HTTP callbacks are accepted only with a real engine configured; mock mode uses processCallback in-process. */
 export function httpCallbackAllowed(): boolean {
   return Boolean(videoEngineUrl());
@@ -116,13 +121,16 @@ export async function applyCallback(body: CallbackBody): Promise<"applied" | "ig
   try {
     for (const [i, o] of body.outputs.entries()) await storeOutput(job.festival_id, job.id, i, o);
   } catch (err) {
-    await discardOutputs(job.festival_id, job.id);
-    const { error: fe } = await db
+    // Fail first (guarded); only clean up if this callback is the one that failed the job,
+    // so a concurrent successful `done` never loses its outputs.
+    const { data: failedRows, error: fe } = await db
       .from("video_jobs")
       .update({ status: "failed", error: `Storing output failed: ${(err as Error).message}`.slice(0, 1000), updated_at: new Date().toISOString() })
       .eq("id", job.id)
-      .in("status", OPEN);
+      .in("status", OPEN)
+      .select("id");
     if (fe) console.error("could not mark job failed", fe);
+    if (shouldCleanup(failedRows?.length ?? 0)) await discardOutputs(job.festival_id, job.id);
     throw err;
   }
   const { data: flipped, error: ce } = await db

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sign, verify, resolveSecret, DEV_SECRET } from "@/lib/engine/signature";
 import { callbackSchema, jobRequestSchema } from "@/lib/engine/types";
-import { decideCallback, httpCallbackAllowed, outputId } from "@/lib/engine/callback";
+import { decideCallback, httpCallbackAllowed, outputId, shouldCleanup } from "@/lib/engine/callback";
 import { engineMode } from "@/lib/engine/client";
 import { createVideoJobSchema } from "@/lib/validation/jobs";
 
@@ -113,5 +113,12 @@ describe("callback hardening", () => {
     expect(outputId(id, 0)).toBe(outputId(id, 0));
     expect(outputId(id, 0)).not.toBe(outputId(id, 1));
     expect(outputId(id, 0)).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  });
+});
+
+describe("shouldCleanup", () => {
+  it("cleans up only when this callback failed the job", () => {
+    expect(shouldCleanup(1)).toBe(true);
+    expect(shouldCleanup(0)).toBe(false);
   });
 });

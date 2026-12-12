@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { FestivalListItem } from "@/lib/data/festivals";
+import { useDeviceSettings } from "@/lib/client/device-settings";
 import { landingLayout, nearbyCity, type LatLng } from "@/lib/client/landing";
 import { EmptySearch } from "./EmptySearch";
 import { FestivalBlock } from "./FestivalBlock";
@@ -20,16 +21,19 @@ export function LandingList({
   banner?: string;
 }) {
   const [query, setQuery] = useState("");
-  const [position, setPosition] = useState<LatLng | null>(null);
+  const [located, setPosition] = useState<LatLng | null>(null);
+  // Settings > Location "Off": never ask the browser, and forget a position found earlier on this page.
+  const locationOn = useDeviceSettings().location !== "off";
+  const position = locationOn ? located : null;
 
   useEffect(() => {
-    if (!festivals.length || typeof navigator === "undefined" || !navigator.geolocation) return;
+    if (!locationOn || !festivals.length || typeof navigator === "undefined" || !navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
       (p) => setPosition({ lat: p.coords.latitude, lng: p.coords.longitude }),
       () => setPosition(null),
       { maximumAge: 10 * 60 * 1000, timeout: 10_000 },
     );
-  }, [festivals.length]);
+  }, [festivals.length, locationOn]);
 
   const layout = useMemo(() => landingLayout(festivals, { query, position }), [festivals, query, position]);
   const city = useMemo(() => nearbyCity(festivals, position), [festivals, position]);

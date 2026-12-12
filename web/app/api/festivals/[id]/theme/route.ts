@@ -1,10 +1,11 @@
-import { handle, ok, parseBody } from "@/lib/api/http";
+import { assertNotDemo, handle, ok, parseBody } from "@/lib/api/http";
 import { requireOwner } from "@/lib/api/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ThemeSchema } from "@/lib/theme/schema";
 
 export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }) {
   return handle(async () => {
+    assertNotDemo();
     const { id } = await ctx.params;
     await requireOwner(id);
     const theme = await parseBody(req, ThemeSchema);

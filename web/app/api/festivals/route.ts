@@ -1,5 +1,5 @@
 import { after, connection } from "next/server";
-import { handle, ok, parseBody, ApiError } from "@/lib/api/http";
+import { ApiError, assertNotDemo, handle, ok, parseBody } from "@/lib/api/http";
 import { requireFestivalAccount } from "@/lib/api/auth";
 import { assertFestivalAsset } from "@/lib/api/paths";
 import { createFestival, listPublishedFestivals } from "@/lib/data/festivals";
@@ -19,6 +19,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   return handle(async () => {
+    assertNotDemo();
     const { userId } = await requireFestivalAccount();
     const body = await parseBody(req, createFestivalSchema);
     if (body.ends_on < body.starts_on) throw new ApiError(400, "validation", "ends_on is before starts_on");

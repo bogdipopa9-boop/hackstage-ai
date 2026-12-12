@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { ApiError, handle, ok, parseBody } from "@/lib/api/http";
+import { ApiError, assertNotDemo, handle, ok, parseBody } from "@/lib/api/http";
 import { requireUser } from "@/lib/api/auth";
 import { isAllowedAvatarPath } from "@/lib/api/paths";
 import { deleteMe, getMe, updateMe } from "@/lib/data/me";
@@ -16,6 +16,7 @@ export async function GET() {
 
 export async function PUT(req: Request) {
   return handle(async () => {
+    assertNotDemo();
     const { userId } = await requireUser();
     const body = await parseBody(req, updateMeSchema);
     if (body.avatar_path !== undefined && !isAllowedAvatarPath(body.avatar_path, userId)) {

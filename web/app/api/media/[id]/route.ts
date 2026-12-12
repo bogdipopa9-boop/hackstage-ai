@@ -1,10 +1,11 @@
-import { ApiError, handle, ok, parseBody } from "@/lib/api/http";
+import { ApiError, assertNotDemo, handle, ok, parseBody } from "@/lib/api/http";
 import { requireOwner } from "@/lib/api/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { updateMediaSchema } from "@/lib/validation/submissions";
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   return handle(async () => {
+    assertNotDemo();
     const { id } = await ctx.params;
     const body = await parseBody(req, updateMediaSchema);
     const db = createAdminClient();

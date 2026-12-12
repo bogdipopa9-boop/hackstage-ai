@@ -1,4 +1,4 @@
-import { handle, ok } from "@/lib/api/http";
+import { assertNotDemo, handle, ok } from "@/lib/api/http";
 import { requireOwner } from "@/lib/api/auth";
 import { runArtistExtraction } from "@/lib/theme/artists";
 
@@ -12,6 +12,7 @@ export const maxDuration = 60;
  */
 export async function POST(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   return handle(async () => {
+    assertNotDemo();
     const { id } = await ctx.params;
     const festival = await requireOwner(id);
     return ok(await runArtistExtraction(festival.id));

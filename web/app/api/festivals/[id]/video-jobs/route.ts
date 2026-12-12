@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { handle, ok, parseBody } from "@/lib/api/http";
+import { assertNotDemo, handle, ok, parseBody } from "@/lib/api/http";
 import { requireOwner } from "@/lib/api/auth";
 import { createJob, getJob, listJobs } from "@/lib/data/jobs";
 import { sendJob } from "@/lib/engine/client";
@@ -19,6 +19,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   return handle(async () => {
+    assertNotDemo();
     const { id } = await ctx.params;
     const festival = await requireOwner(id);
     const body = await parseBody(req, createVideoJobSchema);

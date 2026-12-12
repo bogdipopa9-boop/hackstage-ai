@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError, type ZodType } from "zod";
+import { isDemoMode } from "@/lib/demo/festivals";
 
 export class ApiError extends Error {
   constructor(
@@ -10,6 +11,13 @@ export class ApiError extends Error {
     super(message);
     this.name = "ApiError";
   }
+}
+
+export const DEMO_MODE_MESSAGE = "Demo mode: changes aren't saved. Connect Supabase to save.";
+
+/** Call first in every write route the organizer UI uses: demo mode (no Supabase) saves nothing (409 demo_mode). */
+export function assertNotDemo(): void {
+  if (isDemoMode()) throw new ApiError(409, "demo_mode", DEMO_MODE_MESSAGE);
 }
 
 export function ok<T>(data: T, status = 200) {

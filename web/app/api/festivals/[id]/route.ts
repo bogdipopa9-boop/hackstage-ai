@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { ApiError, handle, ok, parseBody } from "@/lib/api/http";
+import { ApiError, assertNotDemo, handle, ok, parseBody } from "@/lib/api/http";
 import { requireOwner } from "@/lib/api/auth";
 import { assertFestivalAsset } from "@/lib/api/paths";
 import { buildArtists } from "@/lib/artists";
@@ -24,6 +24,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   return handle(async () => {
+    assertNotDemo();
     const { id } = await ctx.params;
     const festival = await requireOwner(id);
     const { artists, ...body } = await parseBody(req, updateFestivalSchema);

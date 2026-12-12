@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>List your festival</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit}
+.f{display:flex;flex-direction:column;gap:8px;font-size:13px;color:#9a9a9a}
+.i{height:48px;padding:0 14px;border-radius:12px;corner-shape:squircle;border:1px solid #2a2a2a;background:#141414;color:#fff;font-size:15px;outline:none;box-sizing:border-box;width:100%}
+</style>
+</helmet>
+<div style="min-height: 900px; background: #000; color: #fff; font-family: 'Space Grotesk', sans-serif; padding: 32px 40px 48px; box-sizing: border-box">
+  <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto">
+    <span style="font-weight: 700; font-size: 18px; letter-spacing: 0.04em">CROWDCUT</span>
+    <span style="font-size: 13px; color: #8a8a8a">Step 1 of 2 · Your listing</span>
+  </div>
+  <div style="max-width: 1100px; margin: 40px auto 0; display: flex; flex-wrap: wrap; gap: 56px">
+    <div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <div><h1 style="margin: 0; font-size: 36px; font-weight: 700">List your festival</h1><p style="margin: 8px 0 0; font-size: 15px; color: #9a9a9a">Attendees find you on the home list. Your website link lets us build your festival's own look.</p></div>
+      <label class="f">Festival name<input class="i" value="Beach, Please!"></label>
+      <label class="f">Website<input class="i" value="https://beach-please.ro"></label>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <label class="f">City<input class="i" value="Costinești"></label>
+        <label class="f">Starts<input class="i" value="7 Jul 2027"></label>
+        <label class="f">Ends<input class="i" value="11 Jul 2027"></label>
+      </div>
+      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px">
+        <div class="f">Cover photo
+          <div style="position: relative; height: 120px; border-radius: 14px; corner-shape: squircle; overflow: hidden; border: 1px solid #2a2a2a"><img src="/_blob/a5de44e2f3f768d5d3b12f115b373114" alt="Uploaded cover photo" style="width: 100%; height: 100%; object-fit: cover"><button type="button" style="position: absolute; right: 8px; bottom: 8px; height: 30px; padding: 0 10px; border-radius: 8px; border: 0; background: rgba(0,0,0,0.75); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer">Replace</button></div>
+        </div>
+        <div class="f">Logo
+          <div style="height: 120px; border-radius: 14px; corner-shape: squircle; border: 1px solid #2a2a2a; background: #091217; display: flex; align-items: center; justify-content: center"><img src="/_blob/850b49a66aa2ab1bc55b587daf68177f" alt="Uploaded logo" style="height: 70px"></div>
+        </div>
+      </div>
+      <a href="OrgThemeGen.dc.html" style="margin-top: 8px; height: 52px; border-radius: 14px; corner-shape: squircle; background: #fff; color: #000; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">Create and build my festival's look</a>
+    </div>
+    <div style="flex: 0 1 360px; display: flex; flex-direction: column; gap: 12px">
+      <div style="font-size: 13px; color: #8a8a8a; font-weight: 600">HOW IT SHOWS ON THE HOME LIST</div>
+      <div style="padding: 16px; border-radius: 24px; background: #0c0c0c; border: 1px solid #1f1f1f">
+        <div style="position: relative; height: 300px; border-radius: 20px; corner-shape: squircle; overflow: hidden; border: 1px solid #2a2a2a">
+          <img src="/_blob/a5de44e2f3f768d5d3b12f115b373114" alt="" style="width: 100%; height: 100%; object-fit: cover">
+          <div style="position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,0.85) 75%, #000)"></div>
+          <div style="position: absolute; right: 14px; bottom: 14px; text-align: right"><div style="font-size: 22px; font-weight: 700">Beach, Please!</div><div style="margin-top: 3px; font-size: 13px; color: #b0b0b0">Costinești · 7–11 Jul</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

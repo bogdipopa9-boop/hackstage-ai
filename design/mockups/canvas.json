@@ -1,0 +1,397 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "BPCamera.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Stretch · Themed in-app camera",
+      "w": 390,
+      "x": 1410,
+      "y": 1340
+    },
+    "BPPicker.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Beach, Please! · 2 · iOS photo picker",
+      "w": 390,
+      "x": 470,
+      "y": 1340
+    },
+    "BPReview.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Beach, Please! · 3 · Selected clips + Submit",
+      "w": 390,
+      "x": 940,
+      "y": 1340
+    },
+    "BPSent.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Beach, Please! · 5 · Sent",
+      "w": 390,
+      "x": 2350,
+      "y": 1340
+    },
+    "BPUploading.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Beach, Please! · 4 · Uploading",
+      "w": 390,
+      "x": 1880,
+      "y": 1340
+    },
+    "BPVideoOut.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Beach, Please! · 6 · Your video is out",
+      "w": 390,
+      "x": 2820,
+      "y": 1340
+    },
+    "BeachPlease.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Beach, Please! · festival page",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "ElectricCastle.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Electric Castle · festival page",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "FanOnboard.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Fan · first-time onboarding",
+      "w": 390,
+      "x": 0,
+      "y": 6340
+    },
+    "FanProfile.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Fan · profile",
+      "w": 390,
+      "x": 470,
+      "y": 6340
+    },
+    "FanSettings.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Fan · settings",
+      "w": 390,
+      "x": 940,
+      "y": 6340
+    },
+    "FanStates.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Fan states · camera off · over limit · ended",
+      "w": 1250,
+      "x": 2890,
+      "y": 3900
+    },
+    "Main.dc.html": {
+      "h": 1040,
+      "is_interactive": true,
+      "title": "Home · festival list",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "OrgCreate.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "Festival · 2 · List your festival",
+      "w": 1280,
+      "x": 1360,
+      "y": 5100
+    },
+    "OrgDashboard.dc.html": {
+      "expand": "fill",
+      "h": 920,
+      "is_interactive": true,
+      "title": "Festival · 5 · Dashboard (video ready)",
+      "w": 1280,
+      "x": 0,
+      "y": 2600
+    },
+    "OrgEmpty.dc.html": {
+      "expand": "fill",
+      "h": 860,
+      "is_interactive": true,
+      "title": "Festival · 4 · Live, no clips yet",
+      "w": 1280,
+      "x": 4080,
+      "y": 5100
+    },
+    "OrgLogin.dc.html": {
+      "expand": "fill",
+      "h": 800,
+      "is_interactive": true,
+      "title": "Festival · 1 · Magic-link login",
+      "w": 1280,
+      "x": 0,
+      "y": 5100
+    },
+    "OrgOnboard.dc.html": {
+      "expand": "fill",
+      "h": 800,
+      "is_interactive": true,
+      "title": "Festival · 1b · Onboarding",
+      "w": 1280,
+      "x": 5440,
+      "y": 5100
+    },
+    "OrgPhone.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Festival · dashboard on phone",
+      "w": 390,
+      "x": 1330,
+      "y": 2600
+    },
+    "OrgThemeFail.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "Festival · 3b · Theme failed",
+      "w": 1280,
+      "x": 6800,
+      "y": 5100
+    },
+    "OrgThemeGen.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "Festival · 3 · Building your look",
+      "w": 1280,
+      "x": 2720,
+      "y": 5100
+    },
+    "States.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Empty · offline · error states",
+      "w": 1250,
+      "x": 0,
+      "y": 3900
+    },
+    "Transition.dc.html": {
+      "h": 780,
+      "title": "Theme switch transition (300 ms)",
+      "w": 1480,
+      "x": 1330,
+      "y": 3900
+    },
+    "Untold.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Untold · festival page",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "V2SignUp.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "UI v2 · 1 · Sign up",
+      "w": 390,
+      "x": 0,
+      "y": 8080
+    },
+    "V2Capture.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "UI v2 · 2 · Before filming · Beach, Please!",
+      "w": 390,
+      "x": 470,
+      "y": 8080
+    },
+    "V2Review.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "UI v2 · 3 · After recording · Beach, Please!",
+      "w": 390,
+      "x": 940,
+      "y": 8080
+    },
+    "V2CaptureUntold.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "UI v2 · Untold · 2 · Before filming",
+      "w": 390,
+      "x": 0,
+      "y": 9420
+    },
+    "V2ReviewUntold.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "UI v2 · Untold · 3 · After recording",
+      "w": 390,
+      "x": 470,
+      "y": 9420
+    },
+    "V2CaptureCastle.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "UI v2 · Electric Castle · 2 · Before filming",
+      "w": 390,
+      "x": 940,
+      "y": 9420
+    },
+    "V2ReviewCastle.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "UI v2 · Electric Castle · 3 · After recording",
+      "w": 390,
+      "x": 1410,
+      "y": 9420
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-07T15:43:03Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "n1": {
+      "fill": "gray",
+      "text": "Mockup, not app code. Play from the home page (attendee) or from Festival · 1 · Login (organizer). Gate hours are placeholders.",
+      "w": 300,
+      "x": 1880,
+      "y": 0
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 2740,
+      "text": "Attendee flow · Beach, Please!",
+      "w": 240,
+      "x": 470,
+      "y": 1040
+    },
+    "t5": {
+      "kind": "title1",
+      "maxW": 1720,
+      "text": "Festival side · neutral CROWDCUT style",
+      "w": 240,
+      "x": 0,
+      "y": 2300
+    },
+    "t6": {
+      "kind": "title1",
+      "maxW": 4140,
+      "text": "States + the theme switch",
+      "w": 240,
+      "x": 0,
+      "y": 3620
+    },
+    "t7": {
+      "kind": "title1",
+      "maxW": 5360,
+      "text": "Festival onboarding · login → listing → look → live",
+      "w": 240,
+      "x": 0,
+      "y": 4840
+    },
+    "t8": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "Fan account",
+      "w": 240,
+      "x": 0,
+      "y": 6080
+    },
+    "v2section": {
+      "kind": "section",
+      "name": "Razvan's versions · UI v2",
+      "x": -80,
+      "y": 7700,
+      "w": 2290,
+      "h": 2644
+    },
+    "v2t1": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "UI v2 · sign up → film → review",
+      "w": 240,
+      "x": 0,
+      "y": 7780
+    },
+    "v2t2": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Same screens, each festival in its own color",
+      "w": 240,
+      "x": 0,
+      "y": 9120
+    },
+    "v2n1": {
+      "fill": "gray",
+      "text": "Between sign-up and the camera comes Bogdan's festival list (Home). The festival you pick, or the one you're at, sets the logo and the color of the + box. Before filming sits on a plain CROWDCUT gray (#141414, Bogdan's palette).",
+      "w": 320,
+      "x": 1410,
+      "y": 8080
+    },
+    "v2n2": {
+      "fill": "orange",
+      "text": "Recording\n• Built (try it in Play): solid gray screen with the festival logo, the + gallery box in the middle and a white record button. Hold the button: the logo and + fade out while it records. Let go → After recording.\n• Not built yet: after 5 s of holding it locks, so you can let go and it keeps recording.\n• Not built yet: double tap flips to the front camera. Double tap again goes back.",
+      "w": 320,
+      "x": 1410,
+      "y": 8540
+    },
+    "v2n3": {
+      "fill": "teal",
+      "text": "To do: Next → choose the artist you filmed, then send. Not designed yet.",
+      "w": 320,
+      "x": 1810,
+      "y": 8080
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "BeachPlease.dc.html",
+    "ElectricCastle.dc.html",
+    "Untold.dc.html",
+    "BPPicker.dc.html",
+    "BPReview.dc.html",
+    "BPCamera.dc.html",
+    "OrgDashboard.dc.html",
+    "BPUploading.dc.html",
+    "BPSent.dc.html",
+    "BPVideoOut.dc.html",
+    "States.dc.html",
+    "Transition.dc.html",
+    "OrgLogin.dc.html",
+    "OrgCreate.dc.html",
+    "OrgThemeGen.dc.html",
+    "OrgEmpty.dc.html",
+    "FanStates.dc.html",
+    "FanOnboard.dc.html",
+    "FanProfile.dc.html",
+    "OrgOnboard.dc.html",
+    "OrgThemeFail.dc.html",
+    "OrgPhone.dc.html",
+    "FanSettings.dc.html",
+    "V2SignUp.dc.html",
+    "V2Capture.dc.html",
+    "V2Review.dc.html",
+    "V2CaptureUntold.dc.html",
+    "V2ReviewUntold.dc.html",
+    "V2CaptureCastle.dc.html",
+    "V2ReviewCastle.dc.html"
+  ],
+  "pages": [],
+  "title": "Festival clips app: screen mockups"
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Before filming</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: {{bg}}; color: #fff">
+
+  <div style="position: absolute; inset: 0; opacity: {{chromeOpacity}}; pointer-events: {{chromePE}}; transition: opacity 0.25s ease">
+    <sc-if value="{{isBeach}}" hint-placeholder-val="{{ true }}">
+      <img src="/_blob/40fc37c2672d1ba42b903618e913bdbb" alt="Beach, Please!" style="position: absolute; top: 88px; left: 117px; width: 156px; height: 120px; display: block">
+    </sc-if>
+    <sc-if value="{{isUntold}}" hint-placeholder-val="{{ false }}">
+      <img src="/_blob/0e0fa6ec0e70182ddb1dd59d1993a179" alt="Untold" style="position: absolute; top: 132px; left: 95px; width: 200px; height: 32px; display: block">
+    </sc-if>
+    <sc-if value="{{isCastle}}" hint-placeholder-val="{{ false }}">
+      <img src="/_blob/d6a94c67280c4744df6d285d1b74d531" alt="Electric Castle" style="position: absolute; top: 135px; left: 82px; width: 226px; height: 26px; display: block">
+    </sc-if>
+
+    <a href="{{next}}" aria-label="Add a video from your gallery" style="position: absolute; left: 159px; top: 386px; width: 72px; height: 72px; border-radius: {{plusR}}; corner-shape: squircle; background: {{accent}}; display: flex; align-items: center; justify-content: center; text-decoration: none">
+      <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"></path></svg>
+    </a>
+  </div>
+
+  <a href="{{next}}" draggable="false" aria-label="Hold to film" onPointerDown="{{ startFilming }}" onPointerUp="{{ stopFilming }}" onPointerLeave="{{ stopFilming }}" onPointerCancel="{{ stopFilming }}" onContextMenu="{{ noMenu }}" style="position: absolute; left: 153px; top: 704px; width: 84px; height: 84px; box-sizing: border-box; border-radius: 50%; background: {{btnBg}}; box-shadow: {{btnRing}}; text-decoration: none; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; touch-action: none; transform: scale({{btnScale}}); transition: transform 0.2s ease, background 0.2s ease">
+    <sc-if value="{{filming}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 50%; background: #FF3B30"></span></sc-if>
+  </a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"fest":{"editor":"enum","options":["beach","untold","castle"],"default":"beach","section":"Festival"},"bg":{"editor":"color","options":["#111111","#141414","#1F1F1F","#2A2A2A"],"default":"#141414","section":"Background"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { filming: false };
+  }
+  renderVals() {
+    const themes = {
+      beach:  { accent: '#00FF00', plusR: '20px', next: 'V2Review.dc.html' },
+      untold: { accent: '#F1FF55', plusR: '20px', next: 'V2ReviewUntold.dc.html' },
+      castle: { accent: '#F1FF00', plusR: '0px',  next: 'V2ReviewCastle.dc.html' }
+    };
+    const key = themes[this.props.fest] ? this.props.fest : 'beach';
+    const filming = this.state.filming;
+    return Object.assign({}, themes[key], {
+      bg: this.props.bg ?? '#141414',
+      isBeach: key === 'beach',
+      isUntold: key === 'untold',
+      isCastle: key === 'castle',
+      filming: filming,
+      chromeOpacity: filming ? 0 : 1,
+      chromePE: filming ? 'none' : 'auto',
+      btnBg: filming ? 'rgba(255,255,255,0.16)' : '#FFFFFF',
+      btnRing: filming ? 'inset 0 0 0 4px #FFFFFF' : 'inset 0 0 0 5px #FFFFFF, inset 0 0 0 7px rgba(0,0,0,0.16)',
+      btnScale: filming ? 1.1 : 1,
+      startFilming: () => { if (!this.state.filming) this.setState({ filming: true }); },
+      stopFilming: () => { if (this.state.filming) this.setState({ filming: false }); },
+      noMenu: (e) => { if (e && e.preventDefault) e.preventDefault(); }
+    });
+  }
+}
+</script>
+</body>
+</html>

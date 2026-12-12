@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Building your festival look</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Anton&amp;family=Geist:wght@800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.fade{transition:opacity .5s, filter .5s}
+</style>
+</helmet>
+<div style="min-height: 900px; background: #000; color: #fff; font-family: 'Space Grotesk', sans-serif; padding: 32px 40px 48px; box-sizing: border-box">
+  <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto">
+    <span style="font-weight: 700; font-size: 18px; letter-spacing: 0.04em">CROWDCUT</span>
+    <span style="font-size: 13px; color: #8a8a8a">Step 2 of 2 · Your festival's look</span>
+  </div>
+  <div style="max-width: 1100px; margin: 40px auto 0; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start">
+    <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
+      <div><h1 style="margin: 0; font-size: 36px; font-weight: 700">{{ title }}</h1><p style="margin: 8px 0 0; font-size: 15px; color: #9a9a9a">We read your website and build a festival page that looks like you, not like us.</p></div>
+      <div style="display: flex; flex-direction: column">
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid #1a1a1a; opacity: {{ s.op }}">
+            <span style="width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid {{ s.ring }}; background: {{ s.fill }}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-sizing: border-box"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{ s.tick }}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></span>
+            <div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">{{ s.t }}</div><div style="font-size: 13px; color: #8a8a8a">{{ s.d }}</div></div>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <a href="OrgEmpty.dc.html" style="height: 48px; padding: 0 20px; border-radius: 14px; corner-shape: squircle; background: #fff; color: #000; font-size: 15px; font-weight: 600; display: flex; align-items: center">Looks good, publish</a>
+          <button type="button" onClick="{{ again }}" style="height: 48px; padding: 0 18px; border-radius: 14px; corner-shape: squircle; border: 1px solid #2a2a2a; background: #141414; color: #fff; font-size: 15px; font-weight: 600">Try another look</button>
+        </div>
+      </sc-if>
+    </div>
+    <div style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px">
+      <div style="width: 300px; height: 620px; border-radius: 40px; border: 8px solid #1f1f1f; overflow: hidden; position: relative; background: #0d0d0d; font-family: Geist, sans-serif">
+        <div class="fade" style="position: absolute; left: 0; top: 0; width: 100%; height: 400px; opacity: {{ pPhoto }}; filter: blur({{ blur }})"><img src="/_blob/abb0d9321307c42ed752a72129c90c2f" alt="" style="width: 100%; height: 100%; object-fit: cover"><div style="position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, #000)"></div></div>
+        <div class="fade" style="position: absolute; inset: 0; background: #000; opacity: {{ pBlack }}"></div>
+        <div style="position: absolute; left: 16px; right: 16px; bottom: 26px; display: flex; flex-direction: column; gap: 14px">
+          <div class="fade" style="height: 82px; position: relative">
+            <div class="fade" style="position: absolute; inset: 0; border-radius: 10px; background: #1f1f1f; opacity: {{ pSkel }}"></div>
+            <div class="fade" style="position: absolute; inset: 0; font-family: Anton, sans-serif; font-size: 44px; line-height: 0.88; text-transform: uppercase; opacity: {{ pType }}">Beach, <span style="color: {{ green }}">Please!</span></div>
+          </div>
+          <div class="fade" style="font-weight: 900; font-size: 11px; text-transform: uppercase; line-height: 1.8; opacity: {{ pType }}">7–11 July 2027<br>Gates 16:00 – 06:00<br>Nibiru, Costinești</div>
+          <div class="fade" style="height: 42px; border-radius: 999px; background: {{ btnBg }}; color: #000; font-weight: 800; font-size: 11px; letter-spacing: 0.6px; display: flex; align-items: center; justify-content: center">{{ btnTxt }}</div>
+        </div>
+      </div>
+      <div style="font-size: 13px; color: #8a8a8a">Live preview</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { k: 0 }; }
+  componentDidMount() { this.run(); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  run() { clearInterval(this.iv); this.iv = setInterval(() => { if (this.state.k >= 5) { clearInterval(this.iv); return; } this.setState({ k: this.state.k + 1 }); }, 900); }
+  renderVals() {
+    const k = this.state.k;
+    const defs = [
+      ['Reading beach-please.ro', 'Title, photos, styles'],
+      ['Found your logo and hero photo', 'og:image + header logo'],
+      ['Colors', 'Black #000000 · green #00FF00'],
+      ['Fonts', 'Geist for text · condensed caps for titles'],
+      ['Building your festival page', 'Title, details, upload button']
+    ];
+    const steps = defs.map((d, i) => { const ok = i < k, now = i === k; return { t: d[0], d: d[1], op: ok || now ? 1 : 0.35, ring: ok ? '#fff' : '#3a3a3a', fill: ok ? '#fff' : 'transparent', tick: ok ? '#000' : 'transparent' }; });
+    const done = k >= 5;
+    return { steps, done, title: done ? 'Your festival page is ready' : 'Building your festival’s look…',
+      pPhoto: k >= 2 ? 1 : 0, blur: k >= 3 ? '0px' : '8px', pBlack: k >= 2 ? 0 : 1, pSkel: k >= 4 ? 0 : 1, pType: k >= 4 ? 1 : 0,
+      green: k >= 3 ? '#00FF00' : '#ffffff', btnBg: k >= 3 ? '#00FF00' : '#2a2a2a', btnTxt: k >= 5 ? 'UPLOAD YOUR CLIPS' : '',
+      again: () => { this.setState({ k: 0 }); this.run(); } };
+  }
+}
+</script>
+</body>
+</html>

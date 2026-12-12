@@ -17,4 +17,8 @@ describe("ThemeSchema", () => {
     const t = { ...DEFAULT_THEME, copy: { ...DEFAULT_THEME.copy, tagline: "x".repeat(61) } };
     expect(ThemeSchema.safeParse(t).success).toBe(false);
   });
+  it("requires 3-5 vibe words", () => {
+    expect(ThemeSchema.safeParse({ ...DEFAULT_THEME, vibe: ["a", "b"] }).success).toBe(false);
+    expect(ThemeSchema.safeParse({ ...DEFAULT_THEME, vibe: ["a", "b", "c", "d", "e", "f"] }).success).toBe(false);
+  });
 });

@@ -118,8 +118,8 @@ create trigger on_auth_user_created
 
 -- ---------------------------------------------------------------------------
 -- Row-level security
--- The service role bypasses RLS; all writes that the spec marks "API only"
--- have no policy for authenticated/anon users.
+-- All writes go through the API using the service role (which bypasses RLS),
+-- so no INSERT/UPDATE/DELETE policy exists on any table. Clients get SELECT only.
 -- ---------------------------------------------------------------------------
 alter table profiles      enable row level security;
 alter table festivals     enable row level security;
@@ -134,38 +134,22 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from festivals where id = fid and owner_id = auth.uid());
 $$;
 
--- profiles: own row; owners can read profiles that submitted to their festivals
+-- profiles: own row only (the API reads contributor name + avatar with the service role)
 create policy profiles_select_own on profiles for select using (id = auth.uid());
-create policy profiles_select_contributor on profiles for select using (
-  exists (
-    select 1 from submissions s
-    where s.contributor_id = profiles.id and public.is_festival_owner(s.festival_id)
-  )
-);
-create policy profiles_update_own on profiles for update using (id = auth.uid()) with check (id = auth.uid());
 
--- festivals: public if published, owner always; owner writes
+-- festivals: public if published, owner always
 create policy festivals_select on festivals for select using (is_published or owner_id = auth.uid());
-create policy festivals_insert_owner on festivals for insert with check (owner_id = auth.uid());
-create policy festivals_update_owner on festivals for update using (owner_id = auth.uid()) with check (owner_id = auth.uid());
-create policy festivals_delete_owner on festivals for delete using (owner_id = auth.uid());
 
--- submissions: contributor (own) and festival owner read; contributor inserts own
+-- submissions / media: contributor (own) and festival owner read
 create policy submissions_select on submissions for select
   using (contributor_id = auth.uid() or public.is_festival_owner(festival_id));
-create policy submissions_insert_own on submissions for insert with check (contributor_id = auth.uid());
-
--- media: contributor (own) and festival owner read; contributor inserts own; owner changes status
 create policy media_select on media for select
   using (contributor_id = auth.uid() or public.is_festival_owner(festival_id));
-create policy media_insert_own on media for insert with check (contributor_id = auth.uid());
-create policy media_update_owner on media for update
-  using (public.is_festival_owner(festival_id)) with check (public.is_festival_owner(festival_id));
 
--- video_jobs: owner reads; writes through the service role only
+-- video_jobs: owner reads
 create policy video_jobs_select_owner on video_jobs for select using (public.is_festival_owner(festival_id));
 
--- video_outputs: owner reads; anyone if public; writes through the service role only
+-- video_outputs: owner reads; anyone if public
 create policy video_outputs_select on video_outputs for select
   using (is_public or public.is_festival_owner(festival_id));
 

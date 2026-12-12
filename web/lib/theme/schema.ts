@@ -40,7 +40,7 @@ export const ThemeSchema = z.object({
   gradient: z.object({ from: hex, to: hex, angle: z.number() }).optional(),
   logoUrl: z.string().optional(),
   heroImageUrl: z.string().optional(),
-  vibe: z.array(z.string()).min(1).max(5),
+  vibe: z.array(z.string()).min(3).max(5),
   copy: z.object({
     tagline: z.string().max(60),
     ctaLabel: z.string().max(24),

@@ -4,11 +4,12 @@ import { useMemo, useState, type FormEvent } from "react";
 import { artistCount, parseArtists, type Artist } from "@/lib/artists";
 import type { OwnFestival } from "@/lib/data/festivals";
 import { addArtistName, artistsPatch, findArtistsOnSite, isDirty, removeArtist, withFound } from "@/lib/client/artists-editor";
+import { errorText } from "@/lib/client/api";
 import { patchFestival } from "@/lib/client/org-festival";
 import { BTN, BTN_WHITE, CARD, ERROR_TEXT, INPUT } from "../styles";
 import { CloseIcon } from "./icons";
 
-type FindState = { kind: "idle" } | { kind: "busy" } | { kind: "found"; n: number } | { kind: "none" } | { kind: "error" };
+type FindState = { kind: "idle" } | { kind: "busy" } | { kind: "found"; n: number } | { kind: "none" } | { kind: "error"; message: string };
 
 /**
  * Listing tab → Artists (added 12 Dec): the line-up fans pick from on the artist picker. Removable
@@ -22,6 +23,7 @@ export function ArtistsEditor({ festival, onSaved }: { festival: OwnFestival; on
   const [addError, setAddError] = useState<string | null>(null);
   const [find, setFind] = useState<FindState>({ kind: "idle" });
   const [save, setSave] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [saveError, setSaveError] = useState("");
   const dirty = isDirty(draft, saved);
 
   const add = (e: FormEvent) => {
@@ -53,8 +55,8 @@ export function ArtistsEditor({ festival, onSaved }: { festival: OwnFestival; on
       } else {
         setFind({ kind: "none" });
       }
-    } catch {
-      setFind({ kind: "error" });
+    } catch (err) {
+      setFind({ kind: "error", message: errorText(err, "Couldn't reach the site. Try again.") });
     }
   };
 
@@ -64,7 +66,8 @@ export function ArtistsEditor({ festival, onSaved }: { festival: OwnFestival; on
       await patchFestival(festival.id, artistsPatch(draft));
       await onSaved();
       setSave("saved");
-    } catch {
+    } catch (err) {
+      setSaveError(errorText(err, "Couldn't save. Try again."));
       setSave("error");
     }
   };
@@ -162,7 +165,7 @@ export function ArtistsEditor({ festival, onSaved }: { festival: OwnFestival; on
               : find.kind === "none"
                 ? "Couldn't find a lineup on the site"
                 : find.kind === "error"
-                  ? "Couldn't reach the site. Try again."
+                  ? find.message
                   : ""}
         </span>
       </div>
@@ -175,7 +178,7 @@ export function ArtistsEditor({ festival, onSaved }: { festival: OwnFestival; on
           {save === "saved" && !dirty
             ? "Saved"
             : save === "error"
-              ? "Couldn't save. Try again."
+              ? saveError
               : dirty
                 ? "Unsaved changes"
                 : ""}

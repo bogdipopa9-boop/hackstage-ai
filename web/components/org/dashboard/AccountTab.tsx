@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { api } from "@/lib/client/api";
+import { api, errorText } from "@/lib/client/api";
 import type { Me } from "@/lib/data/me";
 import { DISPLAY_NAME_MAX } from "@/lib/limits";
 import { AvatarPicker } from "../AvatarPicker";
@@ -38,6 +38,7 @@ export function AccountTab({
   const [name, setName] = useState(me.display_name ?? "");
   const [role, setRole] = useState<OrgRole>((me.role as OrgRole) ?? "organizer");
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
   const dirty = name.trim() !== (me.display_name ?? "") || role !== ((me.role as OrgRole) ?? "organizer");
 
   const save = async () => {
@@ -46,7 +47,8 @@ export function AccountTab({
     try {
       onMe(await api<Me>("/api/me", { method: "PUT", body: { display_name: name.trim(), role } }));
       setState("saved");
-    } catch {
+    } catch (err) {
+      setErrorMsg(errorText(err, "Couldn't save. Try again."));
       setState("error");
     }
   };
@@ -84,7 +86,7 @@ export function AccountTab({
             {state === "saving" ? "Saving…" : "Save"}
           </button>
           <span aria-live="polite" className={state === "error" ? ERROR_TEXT : "text-[13px] text-[#8A8A8A]"}>
-            {state === "saved" ? "Saved" : state === "error" ? (name.trim() ? "Couldn't save. Try again." : "Add your name.") : ""}
+            {state === "saved" ? "Saved" : state === "error" ? (name.trim() ? errorMsg : "Add your name.") : ""}
           </span>
         </div>
       </div>

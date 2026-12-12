@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { errorText } from "@/lib/client/api";
 import { uploadAvatar } from "@/lib/client/avatar";
 import type { Me } from "@/lib/data/me";
 import { OrgAvatar } from "./OrgAvatar";
@@ -32,8 +33,8 @@ export function AvatarPicker({
     setError(null);
     try {
       onUploaded(await uploadAvatar(file));
-    } catch {
-      setError("Couldn't upload that photo. Try another one.");
+    } catch (err) {
+      setError(errorText(err, "Couldn't upload that photo. Try another one."));
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { errorText } from "@/lib/client/api";
 import { Switch } from "./Switch";
 
 /** "Published" switch: PATCH is_published straight away. */
@@ -14,7 +15,7 @@ export function PublishToggle({
   withLabel?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   return (
     <span className="flex items-center gap-2.5 text-sm font-semibold">
       <Switch
@@ -23,17 +24,17 @@ export function PublishToggle({
         label="Published"
         onChange={async (next) => {
           setBusy(true);
-          setError(false);
+          setError(null);
           try {
             await onChange(next);
-          } catch {
-            setError(true);
+          } catch (err) {
+            setError(errorText(err, "Couldn't save"));
           } finally {
             setBusy(false);
           }
         }}
       />
-      {withLabel ? <span>{error ? "Couldn't save" : published ? "Published" : "Hidden"}</span> : null}
+      {withLabel ? <span>{error ?? (published ? "Published" : "Hidden")}</span> : null}
     </span>
   );
 }

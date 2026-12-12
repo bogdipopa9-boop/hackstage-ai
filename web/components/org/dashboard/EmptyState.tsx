@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { errorText } from "@/lib/client/api";
 import { BTN_WHITE, ERROR_TEXT, SECTION_LABEL } from "../styles";
 import { ShareFestival } from "./ShareFestival";
 import { UnlockHint } from "./UnlockHint";
@@ -41,8 +42,8 @@ export function EmptyState({
                 setError(null);
                 try {
                   await onPublish();
-                } catch {
-                  setError("Couldn't publish. Try again.");
+                } catch (err) {
+                  setError(errorText(err, "Couldn't publish. Try again."));
                 } finally {
                   setBusy(false);
                 }

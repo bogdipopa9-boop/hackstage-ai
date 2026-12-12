@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import type { OwnFestival } from "@/lib/data/festivals";
+import { errorText } from "@/lib/client/api";
 import { patchFestival, useOwnFestival } from "@/lib/client/org-festival";
 import { TICK_MS, setupDone, setupItems, setupStuck } from "@/lib/client/setup-steps";
 import { siteHost } from "@/lib/client/theme-edit";
@@ -43,9 +44,9 @@ export function SetupScreen({ initial }: { initial: OwnFestival }) {
     try {
       await patchFestival(festival.id, { is_published: true });
       router.push(`/org/festivals/${festival.id}`);
-    } catch {
+    } catch (err) {
       setPublishing(false);
-      setError("Couldn't publish. Try again.");
+      setError(errorText(err, "Couldn't publish. Try again."));
     }
   };
 

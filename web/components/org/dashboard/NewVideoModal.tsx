@@ -17,7 +17,7 @@ import {
   summaryRows,
   wizardReducer,
 } from "@/lib/client/video-wizard";
-import { ApiClientError } from "@/lib/client/api";
+import { ApiClientError, errorText } from "@/lib/client/api";
 import { formatCount } from "@/lib/client/media-filter";
 import { BTN, BTN_WHITE, ERROR_TEXT } from "../styles";
 import { CloseIcon } from "./icons";
@@ -74,7 +74,7 @@ export function NewVideoModal({
       setError(
         err instanceof ApiClientError && err.status === 400
           ? "There are no clips to cut yet. Share your festival link first."
-          : "Couldn't start the video. Try again.",
+          : errorText(err, "Couldn't start the video. Try again."),
       );
     }
   };

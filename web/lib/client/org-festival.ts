@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { OwnFestival } from "@/lib/data/festivals";
 import type { Theme } from "@/lib/theme/schema";
 import type { ThemeStatus } from "@/lib/types/db";
-import { api } from "./api";
+import { api, errorText } from "./api";
 
 export const POLL_MS = 3000;
 
@@ -55,8 +55,8 @@ export function useOwnFestival(initial: OwnFestival, pollWhile: readonly ThemeSt
           body: hint?.trim() ? { hint: hint.trim() } : {},
         });
         setFestival((f) => ({ ...f, theme_status: res.theme_status, theme: res.theme ?? f.theme }));
-      } catch {
-        setGenerateError("Couldn't start a new look. Try again.");
+      } catch (err) {
+        setGenerateError(errorText(err, "Couldn't start a new look. Try again."));
         await refresh().catch(() => null);
       }
     },

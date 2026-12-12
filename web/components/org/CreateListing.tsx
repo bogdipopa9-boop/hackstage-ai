@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { api, ApiClientError } from "@/lib/client/api";
+import { api, ApiClientError, errorText } from "@/lib/client/api";
 import { EMPTY_LISTING, listingBody, validateListing, type ListingDraft, type ListingErrors } from "@/lib/client/listing";
 import type { Festival } from "@/lib/types/db";
 import { ListingFields } from "./ListingFields";
@@ -40,7 +40,11 @@ export function CreateListing() {
       router.push(`/org/festivals/${festival.id}/setup`);
     } catch (err) {
       setBusy(false);
-      setError(err instanceof ApiClientError && err.status === 400 ? "Check the fields and try again." : "Couldn't create the listing. Try again.");
+      setError(
+        err instanceof ApiClientError && err.status === 400
+          ? "Check the fields and try again."
+          : errorText(err, "Couldn't create the listing. Try again."),
+      );
     }
   };
 

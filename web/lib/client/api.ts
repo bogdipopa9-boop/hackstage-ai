@@ -11,6 +11,14 @@ export class ApiClientError extends Error {
   }
 }
 
+/**
+ * Text for a failed request: the server's own message when demo mode refused a write (409
+ * `demo_mode`, see lib/api/http.ts assertNotDemo), otherwise the screen's usual `fallback`.
+ */
+export function errorText(err: unknown, fallback: string): string {
+  return err instanceof ApiClientError && err.code === "demo_mode" ? err.message : fallback;
+}
+
 export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
   const res = await fetch(path, {
     method: init?.method ?? "GET",

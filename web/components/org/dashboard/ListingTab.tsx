@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { OwnFestival } from "@/lib/data/festivals";
+import { errorText } from "@/lib/client/api";
 import { listingPatch, validateListing, type ListingDraft, type ListingErrors } from "@/lib/client/listing";
 import { patchFestival } from "@/lib/client/org-festival";
 import { ListingFields } from "../ListingFields";
@@ -32,6 +33,7 @@ export function ListingTab({
   const [errors, setErrors] = useState<ListingErrors>({});
   const [uploading, setUploading] = useState(0);
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
 
   const change = (patch: Partial<ListingDraft>) => {
     setDraft((d) => ({ ...d, ...patch }));
@@ -49,7 +51,8 @@ export function ListingTab({
       await onSaved();
       setDraft((d) => ({ ...d, cover_path: undefined, logo_path: undefined }));
       setState("saved");
-    } catch {
+    } catch (err) {
+      setErrorMsg(errorText(err, "Couldn't save. Try again."));
       setState("error");
     }
   };
@@ -77,7 +80,7 @@ export function ListingTab({
             {state === "saving" ? "Saving…" : uploading > 0 ? "Uploading…" : "Save changes"}
           </button>
           <span aria-live="polite" className={state === "error" ? ERROR_TEXT : "text-[13px] text-[#8A8A8A]"}>
-            {state === "saved" ? "Saved" : state === "error" ? "Couldn't save. Try again." : ""}
+            {state === "saved" ? "Saved" : state === "error" ? errorMsg : ""}
           </span>
         </div>
       </form>

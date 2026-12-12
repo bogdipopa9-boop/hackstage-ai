@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { api } from "@/lib/client/api";
+import { api, errorText } from "@/lib/client/api";
 import type { Me } from "@/lib/data/me";
 import { DISPLAY_NAME_MAX } from "@/lib/limits";
 import { AvatarPicker } from "./AvatarPicker";
@@ -30,9 +30,9 @@ export function OrgOnboard({ me: initial }: { me: Me }) {
     try {
       await api<Me>("/api/me", { method: "PUT", body: { display_name, role, onboarded: true } });
       router.replace("/org/festivals/new");
-    } catch {
+    } catch (err) {
       setBusy(false);
-      setError("Couldn't save. Try again.");
+      setError(errorText(err, "Couldn't save. Try again."));
     }
   };
 

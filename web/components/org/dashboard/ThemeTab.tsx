@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { OwnFestival } from "@/lib/data/festivals";
 import { DEFAULT_THEME, type Theme } from "@/lib/theme/schema";
 import { parseTheme } from "@/lib/theme/v2";
-import { api } from "@/lib/client/api";
+import { api, errorText } from "@/lib/client/api";
 import { GENERATING_STUCK_MS } from "@/lib/client/setup-steps";
 import { buttonShape, siteHost, withButtonShape, type ButtonShape } from "@/lib/client/theme-edit";
 import { PhonePreview } from "../PhonePreview";
@@ -36,6 +36,7 @@ export function ThemeTab({
   const [shape, setShape] = useState<ButtonShape | null>(null);
   const [hint, setHint] = useState("");
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
   const generating = festival.theme_status === "generating";
   // A run that dies (time limit) never writes `failed`: after a while let the organizer start again.
   const [stuck, setStuck] = useState(false);
@@ -67,7 +68,8 @@ export function ThemeTab({
       onSaved({ ...(stored || shape ? { theme: edited, theme_status: "ready" as const } : {}), is_published: true });
       setShape(null);
       setState("saved");
-    } catch {
+    } catch (err) {
+      setErrorMsg(errorText(err, "Couldn't save. Try again."));
       setState("error");
     }
   };
@@ -86,7 +88,7 @@ export function ThemeTab({
         </div>
         <div className="flex items-center gap-3">
           <span aria-live="polite" className={state === "error" ? ERROR_TEXT : "text-[13px] text-[#8A8A8A]"}>
-            {state === "saved" ? "Saved and published" : state === "error" ? "Couldn't save. Try again." : ""}
+            {state === "saved" ? "Saved and published" : state === "error" ? errorMsg : ""}
           </span>
           <button type="button" onClick={saveAndPublish} disabled={generating || state === "saving"} className={BTN_WHITE}>
             {state === "saving" ? "Saving…" : "Save and publish"}

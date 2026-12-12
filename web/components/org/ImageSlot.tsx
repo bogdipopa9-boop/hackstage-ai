@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { errorText } from "@/lib/client/api";
 import { LISTING_IMAGE_TYPES, uploadListingImage } from "@/lib/client/cover-upload";
 import { ERROR_TEXT } from "./styles";
 
@@ -42,7 +43,7 @@ export function ImageSlot({
       onUploaded(path, local);
     } catch (err) {
       setPreview(null);
-      setError(err instanceof Error && err.message.startsWith("Use a") ? err.message : "Upload failed. Try again.");
+      setError(err instanceof Error && err.message.startsWith("Use a") ? err.message : errorText(err, "Upload failed. Try again."));
     } finally {
       setBusy(false);
       onBusy?.(false);

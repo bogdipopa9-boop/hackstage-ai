@@ -1,7 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { isSupabaseConfigured } from "@/lib/env";
+import { isDemoMode } from "@/lib/demo/festivals";
+import { api, ApiClientError } from "@/lib/client/api";
 import { browserClient } from "@/lib/client/session";
 import { BTN_PRIMARY, ERROR_TEXT, FIELD, INPUT } from "./styles";
 
@@ -10,28 +12,40 @@ const LINK_ERRORS: Record<string, string> = {
   unconfigured: "Sign-in needs the database, and Supabase is not configured yet.",
 };
 
-/** /org/login (OrgLogin): email form -> "Check your email". The same link creates the account. */
+/**
+ * /org/login (OrgLogin): email form -> "Check your email". The same link creates the account.
+ * Demo mode (no Supabase): any email signs in on this device via POST /api/demo/login.
+ */
 export function LoginForm({ error: linkError }: { error: string | null }) {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(linkError ? (LINK_ERRORS[linkError] ?? LINK_ERRORS.link) : null);
-  const configured = isSupabaseConfigured();
+  const demo = isDemoMode();
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
     const sb = browserClient();
     const value = email.trim();
-    if (!sb) {
-      setError(LINK_ERRORS.unconfigured);
-      return;
-    }
     if (!/^\S+@\S+\.\S+$/.test(value)) {
       setError("Enter your work email.");
       return;
     }
     setBusy(true);
     setError(null);
+    if (!sb) {
+      // Demo mode (no Supabase client): the demo cookie is the session.
+      try {
+        await api("/api/demo/login", { method: "POST", body: { email: value } });
+        router.replace("/org");
+        router.refresh();
+      } catch (err) {
+        setBusy(false);
+        setError(err instanceof ApiClientError && err.status === 400 ? "Enter your work email." : "Couldn't sign you in. Try again.");
+      }
+      return;
+    }
     const { error: err } = await sb.auth.signInWithOtp({
       email: value,
       options: {
@@ -77,7 +91,7 @@ export function LoginForm({ error: linkError }: { error: string | null }) {
       <div>
         <h1 className="m-0 text-[34px] font-bold leading-[1.05] sm:text-[40px]">Let your crowd make your content.</h1>
         <p className="mb-0 mt-3 text-base leading-[1.45] text-[#9A9A9A]">
-          Sign in with your festival email. No password, we send you a link.
+          {demo ? "Sign in with your festival email." : "Sign in with your festival email. No password, we send you a link."}
         </p>
       </div>
       <label className={FIELD}>
@@ -97,11 +111,11 @@ export function LoginForm({ error: linkError }: { error: string | null }) {
           {error}
         </p>
       ) : null}
-      <button type="submit" disabled={busy || !configured} className={BTN_PRIMARY}>
-        {busy ? "Sending…" : "Send me a sign-in link"}
+      <button type="submit" disabled={busy} className={BTN_PRIMARY}>
+        {demo ? (busy ? "Signing in…" : "Sign in") : busy ? "Sending…" : "Send me a sign-in link"}
       </button>
       <div className="text-center text-[13px] text-[#6A6A6A]">
-        {configured ? "New here? The same link creates your account." : "Sign-in is off: Supabase is not configured yet."}
+        {demo ? "Demo mode: any email signs you in on this device." : "New here? The same link creates your account."}
       </div>
     </form>
   );

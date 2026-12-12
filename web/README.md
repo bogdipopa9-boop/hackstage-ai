@@ -17,8 +17,15 @@ npm run dev            # http://localhost:3000
 With no Supabase env vars the app runs in **demo mode**: the landing page lists three built-in festivals
 (Beach, Please!, Untold, Electric Castle, themed as in UI v2) from [`lib/demo/festivals.json`](lib/demo/festivals.json).
 On a festival page the camera, flip, hold-to-film, review and trim all work for real in the browser;
-"Submit" runs a simulated upload (nothing leaves the device) and shows the sent screens. The organizer
-pages say the database isn't connected.
+"Submit" runs a simulated upload (nothing leaves the device) and shows the sent screens.
+
+**Organizer side in demo mode:** `/org/login` signs in with any email (no link is sent): `POST
+/api/demo/login` sets an httpOnly `cc_demo_org` cookie for 7 days, and the demo organizer owns the three
+built-in festivals (published, theme ready, no clips yet, so the dashboard shows its empty state with the
+QR code). Changes are not saved: the organizer's write routes answer 409 `demo_mode` and the screen shows
+"Demo mode: changes aren't saved. Connect Supabase to save." Log out clears the cookie. All of this keys
+off `isDemoMode()` only (no Supabase env): with Supabase configured `/api/demo/login` is a 404 and the
+cookie is ignored.
 
 **On a phone** (same Wi-Fi as the Mac): `npm run dev:phone`, open the `https://<mac-ip>:3000` address it
 prints and accept the certificate warning once. The camera needs HTTPS outside `localhost`; the script

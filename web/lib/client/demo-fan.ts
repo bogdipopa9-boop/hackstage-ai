@@ -1,7 +1,14 @@
 // Demo-mode fan account (no Supabase): the profile lives in this browser only, and a flag cookie
 // (lib/demo/fan-session.ts) says "signed in" so the server can show home instead of the sign-in screen.
 
-import { DEMO_FAN_COOKIE, DEMO_FAN_MAX_AGE, isDemoFanFlag } from "@/lib/demo/fan-session";
+import {
+  DEMO_FAN_COOKIE,
+  DEMO_FAN_MAX_AGE,
+  DEMO_ROLE_COOKIE,
+  isDemoFanFlag,
+  parseDemoKind,
+  type DemoKind,
+} from "@/lib/demo/fan-session";
 
 const PROFILE_KEY = "crowdcut-demo-me";
 
@@ -9,9 +16,11 @@ export type DemoProfile = {
   email: string | null;
   display_name: string | null;
   notify_email: string | null;
+  /** "How are you using CrowdCut?" answer; null until chosen. */
+  kind: DemoKind | null;
 };
 
-const EMPTY: DemoProfile = { email: null, display_name: null, notify_email: null };
+const EMPTY: DemoProfile = { email: null, display_name: null, notify_email: null, kind: null };
 
 export function readDemoProfile(): DemoProfile {
   try {
@@ -20,6 +29,7 @@ export function readDemoProfile(): DemoProfile {
       email: typeof saved.email === "string" ? saved.email : null,
       display_name: typeof saved.display_name === "string" ? saved.display_name : null,
       notify_email: typeof saved.notify_email === "string" ? saved.notify_email : null,
+      kind: parseDemoKind(saved.kind),
     };
   } catch {
     return { ...EMPTY };
@@ -34,24 +44,41 @@ export function writeDemoProfile(profile: DemoProfile): void {
   }
 }
 
-function setFlag(on: boolean): void {
+function setCookie(name: string, value: string | null): void {
   if (typeof document === "undefined") return;
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = on
-    ? `${DEMO_FAN_COOKIE}=1; Path=/; Max-Age=${DEMO_FAN_MAX_AGE}; SameSite=Lax${secure}`
-    : `${DEMO_FAN_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+  document.cookie = value
+    ? `${name}=${value}; Path=/; Max-Age=${DEMO_FAN_MAX_AGE}; SameSite=Lax${secure}`
+    : `${name}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+}
+
+function readCookie(name: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  return document.cookie
+    .split("; ")
+    .find((c) => c.startsWith(`${name}=`))
+    ?.slice(name.length + 1);
 }
 
 /** The flag cookie, read in the browser. */
 export function isDemoFanSignedIn(): boolean {
-  if (typeof document === "undefined") return false;
-  const pair = document.cookie.split("; ").find((c) => c.startsWith(`${DEMO_FAN_COOKIE}=`));
-  return isDemoFanFlag(pair?.slice(DEMO_FAN_COOKIE.length + 1));
+  return isDemoFanFlag(readCookie(DEMO_FAN_COOKIE));
+}
+
+/** The demo role for the signed-in demo account, or null when not chosen yet. */
+export function demoKind(): DemoKind | null {
+  return parseDemoKind(readCookie(DEMO_ROLE_COOKIE));
+}
+
+/** Remembers the demo answer (profile + cookie), like the demo sign-in itself. */
+export function setDemoKind(kind: DemoKind): void {
+  writeDemoProfile({ ...readDemoProfile(), kind });
+  setCookie(DEMO_ROLE_COOKIE, kind);
 }
 
 /**
  * Demo sign-in / sign-up: any email signs in on this device. Signing in again with the same email
- * keeps the saved name; a different email starts a fresh profile. A name (sign-up) replaces it.
+ * keeps the saved name and role; a different email starts a fresh profile. A name (sign-up) replaces it.
  */
 export function demoFanSignIn({ email, name }: { email: string; name?: string }): DemoProfile {
   const saved = readDemoProfile();
@@ -60,13 +87,16 @@ export function demoFanSignIn({ email, name }: { email: string; name?: string })
     email,
     display_name: name ?? (same ? saved.display_name : null),
     notify_email: same ? saved.notify_email : null,
+    kind: same ? saved.kind : null,
   };
   writeDemoProfile(profile);
-  setFlag(true);
+  setCookie(DEMO_FAN_COOKIE, "1");
+  setCookie(DEMO_ROLE_COOKIE, profile.kind);
   return profile;
 }
 
-/** Demo log out: drops the flag; the profile stays so the same email gets its name back. */
+/** Demo log out: drops the cookies; the profile stays so the same email gets its name and role back. */
 export function demoFanSignOut(): void {
-  setFlag(false);
+  setCookie(DEMO_FAN_COOKIE, null);
+  setCookie(DEMO_ROLE_COOKIE, null);
 }

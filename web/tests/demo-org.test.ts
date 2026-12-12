@@ -72,6 +72,7 @@ describe("demo organizer session", () => {
         notify_email: null,
         role: "owner",
         onboarded: true,
+        kind_chosen: true,
       },
     });
   });

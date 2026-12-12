@@ -11,12 +11,13 @@ function demoMe(): Me {
   const saved = readDemoProfile();
   return {
     id: "demo",
-    kind: "attendee",
+    kind: saved.kind ?? "attendee",
     display_name: saved.display_name,
     avatar_url: null,
     notify_email: saved.notify_email,
     role: null,
     onboarded: true,
+    kind_chosen: saved.kind !== null,
   };
 }
 

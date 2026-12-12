@@ -6,7 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Festival, Profile } from "@/lib/types/db";
 
-export async function requireUser(): Promise<{ userId: string; profile: Profile }> {
+/** Signed-in user + profile (401 otherwise). `anonymous`: a leftover anonymous session (none since 12 Dec). */
+export async function requireUser(): Promise<{ userId: string; profile: Profile; anonymous: boolean }> {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) throw new ApiError(401, "unauthorized", "Sign in required");
@@ -16,7 +17,7 @@ export async function requireUser(): Promise<{ userId: string; profile: Profile 
     .eq("id", data.user.id)
     .maybeSingle();
   if (!profile) throw new ApiError(401, "unauthorized", "Profile not found");
-  return { userId: data.user.id, profile: profile as Profile };
+  return { userId: data.user.id, profile: profile as Profile, anonymous: data.user.is_anonymous === true };
 }
 
 export async function requireFestivalAccount(): Promise<{ userId: string; profile: Profile }> {

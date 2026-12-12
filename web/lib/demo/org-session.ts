@@ -34,6 +34,7 @@ export function demoOrgMe(email: string): Me {
     notify_email: null,
     role: "owner",
     onboarded: true,
+    kind_chosen: true,
   };
 }
 
@@ -47,6 +48,7 @@ export function demoOrgProfile(email: string): Profile {
     notify_email: null,
     role: "owner",
     onboarded_at: "2026-12-12T00:00:00.000Z",
+    kind_chosen_at: "2026-12-12T00:00:00.000Z",
     created_at: "2026-12-12T00:00:00.000Z",
   };
 }

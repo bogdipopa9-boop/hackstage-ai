@@ -12,6 +12,8 @@ export type Me = {
   notify_email: string | null;
   role: string | null;
   onboarded: boolean;
+  /** False until the person answered "How are you using CrowdCut?" after sign-in. */
+  kind_chosen: boolean;
 };
 
 function toMe(p: Profile): Me {
@@ -23,6 +25,7 @@ function toMe(p: Profile): Me {
     notify_email: p.notify_email,
     role: p.role,
     onboarded: p.onboarded_at !== null,
+    kind_chosen: p.kind_chosen_at !== null,
   };
 }
 
@@ -42,6 +45,24 @@ export async function updateMe(userId: string, input: UpdateMeInput): Promise<Me
     const { error } = await db.from("profiles").update(patch).eq("id", userId);
     if (error) throw error;
   }
+  return getMe(userId);
+}
+
+/**
+ * The answer to "How are you using CrowdCut?" (asked once, after sign-in): sets `kind` and
+ * `kind_chosen_at`. Asking again with the same answer is a no-op; a different answer after choosing is
+ * 409. A new festival account without a role goes through /org/welcome (not onboarded) even if the
+ * sign-up name already marked it onboarded as a fan.
+ */
+export async function chooseKind(userId: string, profile: Profile, kind: Profile["kind"]): Promise<Me> {
+  if (profile.kind_chosen_at) {
+    if (profile.kind !== kind) throw new ApiError(409, "already_chosen", "You already chose how you use CrowdCut.");
+    return getMe(userId);
+  }
+  const patch: Record<string, unknown> = { kind, kind_chosen_at: new Date().toISOString() };
+  if (kind === "festival" && !profile.role) patch.onboarded_at = null;
+  const { error } = await createAdminClient().from("profiles").update(patch).eq("id", userId);
+  if (error) throw error;
   return getMe(userId);
 }
 

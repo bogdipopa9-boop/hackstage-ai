@@ -2,10 +2,10 @@
 -- /welcome step any more. supabase.auth.signUp({ options: { data: { display_name } } }) puts it in
 -- auth.users.raw_user_meta_data; copy it into the profile and mark the fan as onboarded.
 --
--- Same function as 0004 otherwise: a 'festival' profile still needs a real (non-anonymous) email
--- sign-up. Organizers sign up without a name (kind: 'festival'), so they stay not onboarded and go
--- to /org/welcome as before. The name is trimmed and capped at 40 characters (DISPLAY_NAME_MAX in
--- lib/limits.ts); blank means no name and not onboarded.
+-- Same function as 0004 otherwise (the 'festival' metadata rule stays, though the app no longer sends
+-- kind: the "How are you using CrowdCut?" step sets it, see 0007). Organizers sign up without a
+-- name, so they stay not onboarded and go to /org/welcome as before. The name is trimmed and capped
+-- at 40 characters (DISPLAY_NAME_MAX in lib/limits.ts); blank means no name and not onboarded.
 
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$

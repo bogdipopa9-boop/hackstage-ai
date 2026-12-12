@@ -1,10 +1,10 @@
 // Email + password sign-in for fans (`/`) and organizers (`/org/login`), since 12 Dec. No email
 // confirmation: sign-up returns a session straight away (project setting in supabase/config.toml).
-// Demo mode (no Supabase): fans get a local profile + flag cookie, organizers the Task 8 demo cookie.
+// Demo mode (no Supabase): a local profile + flag cookie. After signing in, the role step
+// (lib/client/role.ts) asks attendee or festival once.
 
 import { z } from "zod";
 import { DISPLAY_NAME_MAX } from "@/lib/limits";
-import { api, ApiClientError } from "./api";
 import { demoFanSignIn } from "./demo-fan";
 import { safeNext } from "./safe-next";
 import { browserClient } from "./session";
@@ -98,17 +98,9 @@ export async function submitAuth(mode: AuthMode, side: AuthSide, values: AuthVal
   const sb = browserClient();
 
   if (!sb) {
-    // Demo mode: nothing leaves this device (any email + password of 8+ characters works).
-    if (side === "fan") {
-      demoFanSignIn({ email, ...(mode === "sign_up" ? { name } : {}) });
-      return;
-    }
-    try {
-      await api("/api/demo/login", { method: "POST", body: { email } });
-    } catch (err) {
-      if (err instanceof ApiClientError && err.status === 400) throw new AuthFailure(AUTH_MESSAGES.email);
-      throw err;
-    }
+    // Demo mode: nothing leaves this device (any email + password of 8+ characters works). The role
+    // step after this (lib/client/role.ts) signs a festival account in to the demo dashboard.
+    demoFanSignIn({ email, ...(mode === "sign_up" && side === "fan" ? { name } : {}) });
     return;
   }
 
@@ -118,8 +110,12 @@ export async function submitAuth(mode: AuthMode, side: AuthSide, values: AuthVal
     return;
   }
 
-  const data: Record<string, string> = side === "festival" ? { kind: "festival" } : { display_name: name };
-  const { data: res, error } = await sb.auth.signUp({ email, password: values.password, options: { data } });
+  // The role (attendee or festival) is not sent here: the "How are you using CrowdCut?" step sets it.
+  const { data: res, error } = await sb.auth.signUp({
+    email,
+    password: values.password,
+    ...(side === "fan" ? { options: { data: { display_name: name } } } : {}),
+  });
   if (error) throw error;
   // With email confirmation off, sign-up signs in. If the project still asks for confirmation there is
   // no session (and an existing email comes back as a user with no identities).

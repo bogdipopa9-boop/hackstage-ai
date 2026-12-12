@@ -10,3 +10,13 @@ export const DEMO_FAN_MAX_AGE = 30 * 24 * 60 * 60;
 export function isDemoFanFlag(value: string | null | undefined): boolean {
   return value === "1";
 }
+
+/** The demo answer to "How are you using CrowdCut?", mirrored into a cookie for the server at `/`. */
+export const DEMO_ROLE_COOKIE = "cc_demo_role";
+
+export type DemoKind = "attendee" | "festival";
+
+/** The role cookie's value, or null when missing or not a role. */
+export function parseDemoKind(value: string | null | undefined): DemoKind | null {
+  return value === "attendee" || value === "festival" ? value : null;
+}

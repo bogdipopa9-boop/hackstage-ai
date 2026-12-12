@@ -205,13 +205,9 @@ describe("submitAuth (Supabase configured)", () => {
     });
   });
 
-  it("festival sign-up sends kind: festival and no name", async () => {
+  it("festival sign-up sends no name and no kind (the role step sets it)", async () => {
     await submitAuth("sign_up", "festival", values({ name: "" }));
-    expect(auth.signUp).toHaveBeenCalledWith({
-      email: "ana@example.com",
-      password: "festival1",
-      options: { data: { kind: "festival" } },
-    });
+    expect(auth.signUp).toHaveBeenCalledWith({ email: "ana@example.com", password: "festival1" });
   });
 
   it("sign-in uses the password; a refused sign-in throws the Supabase error", async () => {
@@ -245,7 +241,7 @@ describe("demo fan sign-in / out", () => {
   it("create account stores the name and email on this device and signs in", async () => {
     await submitAuth("sign_up", "fan", values({ name: "Ana", email: "Ana@Example.com" }));
     expect(isDemoFanSignedIn()).toBe(true);
-    expect(readDemoProfile()).toEqual({ email: "ana@example.com", display_name: "Ana", notify_email: null });
+    expect(readDemoProfile()).toEqual({ email: "ana@example.com", display_name: "Ana", notify_email: null, kind: null });
     expect(await useMe.getState().load()).toMatchObject({ display_name: "Ana", onboarded: true });
   });
 

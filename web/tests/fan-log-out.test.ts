@@ -8,7 +8,7 @@ describe("fan log out", () => {
   it("forgets the profile and clears the device's clips and upload queue", async () => {
     const file = new File(["x"], "clip.mp4", { type: "video/mp4" });
     useMe.setState({
-      me: { id: "u1", kind: "attendee", display_name: "Ana", avatar_url: null, notify_email: null, role: null, onboarded: true },
+      me: { id: "u1", kind: "attendee", display_name: "Ana", avatar_url: null, notify_email: null, role: null, onboarded: true, kind_chosen: true },
       status: "ready",
     });
     useMediaStore.setState({

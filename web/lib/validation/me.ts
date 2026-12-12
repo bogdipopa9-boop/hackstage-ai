@@ -10,6 +10,10 @@ export const updateMeSchema = z.object({
 });
 export type UpdateMeInput = z.infer<typeof updateMeSchema>;
 
+/** POST /api/me/role: the answer to "How are you using CrowdCut?". */
+export const chooseKindSchema = z.object({ kind: z.enum(["attendee", "festival"]) });
+export type ChooseKindInput = z.infer<typeof chooseKindSchema>;
+
 /** Photo types only; the `avatars` bucket enforces the same list (0004_hardening.sql). */
 export const avatarUploadSchema = z.object({
   mime_type: z.enum(IMAGE_MIME_TYPES).optional(),

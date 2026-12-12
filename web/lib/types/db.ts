@@ -13,6 +13,8 @@ export type Profile = {
   notify_email: string | null;
   role: string | null;
   onboarded_at: string | null;
+  /** Set once the person picked attendee or festival after sign-in (0007_kind_chosen.sql). */
+  kind_chosen_at: string | null;
   created_at: string;
 };
 

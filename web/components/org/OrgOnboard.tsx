@@ -5,16 +5,14 @@ import { useState, type FormEvent } from "react";
 import { api, errorText } from "@/lib/client/api";
 import type { Me } from "@/lib/data/me";
 import { DISPLAY_NAME_MAX } from "@/lib/limits";
-import { AvatarPicker } from "./AvatarPicker";
 import { RoleChips, type OrgRole } from "./RoleChips";
 import { BTN_PRIMARY, ERROR_TEXT, FIELD, INPUT } from "./styles";
 
-/** /org/welcome (OrgOnboard): photo or initial, name, role -> create listing. */
-export function OrgOnboard({ me: initial }: { me: Me }) {
+/** /org/welcome (OrgOnboard): name, role -> create listing. */
+export function OrgOnboard({ me }: { me: Me }) {
   const router = useRouter();
-  const [me, setMe] = useState(initial);
-  const [name, setName] = useState(initial.display_name ?? "");
-  const [role, setRole] = useState<OrgRole>((initial.role as OrgRole) ?? "organizer");
+  const [name, setName] = useState(me.display_name ?? "");
+  const [role, setRole] = useState<OrgRole>((me.role as OrgRole) ?? "organizer");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,12 +40,6 @@ export function OrgOnboard({ me: initial }: { me: Me }) {
         <h1 className="m-0 text-[32px] font-bold leading-[1.1] sm:text-[36px]">Welcome. Who&rsquo;s running the show?</h1>
         <p className="mb-0 mt-2.5 text-[15px] text-[#9A9A9A]">Your teammates see this when you invite them.</p>
       </div>
-      <AvatarPicker
-        url={me.avatar_url}
-        name={name || "?"}
-        note="Or keep your initial"
-        onUploaded={(next) => setMe(next)}
-      />
       <label className={FIELD}>
         Your name
         <input

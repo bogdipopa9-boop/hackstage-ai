@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useMe } from "@/lib/client/me";
 import { clips } from "@/lib/client/format";
 import { CreditsPreview } from "./CreditsPreview";
-import { NotifyEmail } from "./NotifyEmail";
 
-/** BPSent: "You're in." with the end-credits preview, ping-me email, Done / Add more clips. */
+/** BPSent: "You're in." with the end-credits preview, Done / Add more clips. */
 export function SentView({ sentCount, slug }: { sentCount: number; slug: string }) {
   const me = useMe((s) => s.me);
   return (
@@ -25,9 +24,6 @@ export function SentView({ sentCount, slug }: { sentCount: number; slug: string 
           </p>
           <div className="mt-[22px]">
             <CreditsPreview name={me?.display_name ?? ""} avatarUrl={me?.avatar_url ?? null} />
-          </div>
-          <div className="mt-[18px]">
-            <NotifyEmail />
           </div>
         </>
       ) : (

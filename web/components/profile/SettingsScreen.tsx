@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { fanLogOut } from "@/lib/client/log-out";
-import { useMe } from "@/lib/client/me";
 import { ScreenHeader } from "./ScreenHeader";
 
 const GROUP = "overflow-hidden rounded-[18px] border border-[#1F1F1F] bg-[#0C0C0C]";
@@ -16,10 +15,9 @@ function Row({ children, first = false }: { children: ReactNode; first?: boolean
   );
 }
 
-/** /me/settings (FanSettings), limited to what the MVP backs: notify email, location note, about, log out. */
+/** /me/settings (FanSettings), limited to what the MVP backs: location note, about, log out. */
 export function SettingsScreen() {
   const router = useRouter();
-  const me = useMe((s) => s.me);
 
   const logOut = async () => {
     if (!window.confirm("Log out of CROWDCUT on this device?")) return;
@@ -39,7 +37,7 @@ export function SettingsScreen() {
             <span className="flex-1">
               Your video is out
               <span className="mt-0.5 block text-xs text-[#8A8A8A]">
-                {me?.notify_email ? `Email to ${me.notify_email}` : "Add an email on your profile to get one"}
+                Email to your account address
               </span>
             </span>
             <Link href="/me" className="text-sm text-[#BDBDBD]">

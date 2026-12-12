@@ -5,13 +5,11 @@ import { useEffect, useState } from "react";
 import { NAV_BACK, NAV_FORWARD } from "@/components/app/PageTransition";
 import { useMe } from "@/lib/client/me";
 import { buildNotifications, EMPTY_MINE, fetchMine, markSeen, type NotificationItem } from "@/lib/client/notifications";
-import { updateMeSchema } from "@/lib/validation/me";
 import { SQUARE_BTN } from "./ScreenHeader";
 
-const LABEL = "px-1 text-xs font-semibold tracking-[0.08em] text-[#8A8A8A]";
 const CARD = "rounded-2xl border border-[#1F1F1F] bg-[#0C0C0C]";
 
-/** /me/notifications: "your video is out" items (newest first) and the email preference for them. */
+/** /me/notifications: "your video is out" items (newest first). */
 export function NotificationsScreen() {
   const [items, setItems] = useState<NotificationItem[] | null>(null);
   const [fresh, setFresh] = useState<string[]>([]);
@@ -89,102 +87,7 @@ export function NotificationsScreen() {
         )}
       </section>
 
-      <EmailPreference />
+      <p className="px-1 text-xs leading-snug text-[#8A8A8A]">We&apos;ll email your account address when your video is out.</p>
     </div>
-  );
-}
-
-/** "Email me when my video is out": the saved notify_email with Change, or a field to add one. */
-function EmailPreference() {
-  const saved = useMe((s) => s.me?.notify_email ?? "");
-  // Profile still loading: a placeholder instead of an empty field that flips to the saved email.
-  const loading = useMe((s) => s.me === null && (s.status === "idle" || s.status === "loading"));
-  const [draft, setDraft] = useState<string | null>(null);
-  const [state, setState] = useState<"idle" | "saving" | "error" | "failed">("idle");
-  const editing = draft !== null || !saved;
-  const value = draft ?? "";
-
-  const save = async () => {
-    const v = value.trim();
-    if (!v && !saved) return setState("error");
-    // Empty with a saved email = stop using it (same as clearing it on the profile).
-    const parsed = updateMeSchema.shape.notify_email.safeParse(v || null);
-    if (!parsed.success) return setState("error");
-    setState("saving");
-    try {
-      await useMe.getState().save({ notify_email: parsed.data ?? null });
-      setDraft(null);
-      setState("idle");
-    } catch {
-      setState("failed");
-    }
-  };
-
-  return (
-    <section className="flex flex-col gap-2.5">
-      <div className={LABEL}>EMAIL ME WHEN MY VIDEO IS OUT</div>
-      <div className={`flex flex-col gap-3 p-4 ${CARD}`}>
-        {loading ? (
-          <div className="h-11 rounded-xl bg-[#141414]" />
-        ) : editing ? (
-          <div className="flex items-center gap-2">
-            <label htmlFor="notify-email" className="sr-only">
-              Email
-            </label>
-            <input
-              id="notify-email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              placeholder="you@email.com"
-              value={value}
-              onChange={(e) => {
-                setDraft(e.currentTarget.value);
-                setState("idle");
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") void save();
-              }}
-              className="h-11 min-w-0 flex-1 rounded-xl border border-[#2A2A2A] bg-[#141414] px-3.5 text-base text-white outline-none placeholder:text-[#5A5A5A] focus-visible:border-[#5A5A5A]"
-            />
-            <button
-              type="button"
-              disabled={state === "saving"}
-              onClick={() => void save()}
-              className="h-11 shrink-0 rounded-full bg-white px-4 text-sm font-semibold text-black disabled:opacity-50"
-            >
-              {state === "saving" ? "Saving" : "Save"}
-            </button>
-            {saved ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setDraft(null);
-                  setState("idle");
-                }}
-                className="h-11 shrink-0 px-1.5 text-sm text-[#BDBDBD]"
-              >
-                Cancel
-              </button>
-            ) : null}
-          </div>
-        ) : (
-          <div className="flex items-center gap-3">
-            <span className="min-w-0 flex-1 truncate text-[15px]">{saved}</span>
-            <button type="button" onClick={() => setDraft(saved)} className="shrink-0 text-sm font-semibold text-[#BDBDBD]">
-              Change
-            </button>
-          </div>
-        )}
-        {state === "error" ? <span className="text-xs text-[#FF6F66]">Check the email address.</span> : null}
-        {state === "failed" ? <span className="text-xs text-[#FF6F66]">Couldn&apos;t save the email. Try again.</span> : null}
-        <p className="text-xs leading-snug text-[#8A8A8A]">
-          {loading || (saved && !editing)
-            ? "We'll use this email to tell you when your video is out."
-            : "Add an email and we'll use it to tell you when your video is out."}
-          {saved && editing ? " Leave it empty to stop." : ""}
-        </p>
-      </div>
-    </section>
   );
 }

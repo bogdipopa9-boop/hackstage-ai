@@ -1,17 +1,14 @@
-/** Loading state for `/` while festivals stream in. */
+/** Loading state for `/` while festivals stream in (same header row and first deck card as LandingList). */
 export function LandingSkeleton() {
   return (
     <div className="mx-auto flex w-full max-w-[560px] flex-col gap-3.5 px-4 pb-10" aria-busy="true">
-      <div className="flex flex-col gap-4 pb-1.5 pt-[var(--top)]">
-        <div className="flex items-center justify-between px-2">
-          <div className="text-xl font-bold uppercase tracking-[0.04em]">CROWDCUT</div>
-          <span className="h-[34px] w-[34px] rounded-full border border-[#2A2A2A] bg-[#141414]" />
-        </div>
-        <div className="h-[54px] rounded-2xl border border-[#2A2A2A] bg-[#141414]" />
+      <div className="flex h-10 items-center gap-3.5 px-1 pt-[var(--top)] box-content pb-0.5">
+        <div className="text-xl font-bold uppercase tracking-[0.04em]">CROWDCUT</div>
+        <span className="h-10 flex-1 rounded-[14px] border border-[#2A2A2A] bg-[#141414]" />
+        <span className="h-10 w-10 rounded-full border border-[#2A2A2A] bg-[#141414]" />
+        <span className="h-[38px] w-[38px] rounded-full border border-[#2A2A2A] bg-[#141414]" />
       </div>
-      <div className="h-[360px] rounded-[20px] border border-[#1F1F1F] bg-[#111111]" />
-      <div className="h-[180px] rounded-[18px] border border-[#1F1F1F] bg-[#111111]" />
-      <div className="h-[180px] rounded-[18px] border border-[#1F1F1F] bg-[#111111]" />
+      <div className="h-[min(64svh,520px)] rounded-[28px] border border-[#1F1F1F] bg-[#111111]" />
     </div>
   );
 }

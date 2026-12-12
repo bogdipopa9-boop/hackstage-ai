@@ -7,26 +7,29 @@ import { fetchMine, readSeen, unreadIds } from "@/lib/client/notifications";
 import { isDemoMode } from "@/lib/demo/festivals";
 import { Avatar } from "@/components/profile/Avatar";
 import { NAV_FORWARD } from "@/components/app/PageTransition";
+import { SearchBar } from "./SearchBar";
 
-/** CROWDCUT wordmark, the user's city, the notifications bell and the avatar linking to /me. */
-export function LandingHeader({ city }: { city: string | null }) {
+/**
+ * Home header: CROWDCUT wordmark, the search bar, the notifications bell and the avatar linking to /me.
+ * While the search is open the wordmark folds away and the bar takes its room.
+ */
+export function LandingHeader({ query, onQueryChange }: { query: string; onQueryChange: (q: string) => void }) {
   const me = useMe((s) => s.me);
+  const [searchOpen, setSearchOpen] = useState(false);
   return (
-    <header className="flex items-center justify-between px-2">
-      <div className="text-xl font-bold uppercase tracking-[0.04em]">CROWDCUT</div>
-      <div className="flex items-center gap-3">
-        {city ? (
-          <div className="flex items-center gap-1.5 text-[13px] text-[#8A8A8A]">
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
-              <circle cx="12" cy="9.5" r="2.5" />
-            </svg>
-            {city}
-          </div>
-        ) : null}
+    <header className="flex h-10 items-center px-1">
+      <div
+        aria-hidden={searchOpen}
+        className="overflow-hidden whitespace-nowrap text-xl font-bold uppercase tracking-[0.04em] transition-[max-width,opacity,margin] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={{ maxWidth: searchOpen ? 0 : 160, opacity: searchOpen ? 0 : 1, marginRight: searchOpen ? 0 : 14 }}
+      >
+        CROWDCUT
+      </div>
+      <SearchBar value={query} onChange={onQueryChange} onExpandedChange={setSearchOpen} />
+      <div className="ml-2.5 flex shrink-0 items-center gap-2.5">
         <NotificationsBell userId={me?.id ?? null} />
         <Link href="/me" aria-label="Your profile" className="rounded-full border border-[#2A2A2A]">
-          <Avatar url={me?.avatar_url} name={me?.display_name} size={34} />
+          <Avatar url={me?.avatar_url} name={me?.display_name} size={38} />
         </Link>
       </div>
     </header>
@@ -73,7 +76,7 @@ function NotificationsBell({ userId }: { userId: string | null }) {
       href="/me/notifications"
       transitionTypes={[NAV_FORWARD]}
       aria-label={count > 0 ? `Notifications, ${count} new` : "Notifications"}
-      className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#2A2A2A] bg-[#141414]"
+      className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#2A2A2A] bg-[#141414]"
     >
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
         <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />

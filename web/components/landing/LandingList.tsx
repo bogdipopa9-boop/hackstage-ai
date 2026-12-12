@@ -2,13 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { FestivalListItem } from "@/lib/data/festivals";
-import { landingLayout, nearbyCity, type LatLng } from "@/lib/client/landing";
+import { landingLayout, type LatLng } from "@/lib/client/landing";
 import { EmptySearch } from "./EmptySearch";
-import { FestivalBlock } from "./FestivalBlock";
 import { LandingHeader } from "./LandingHeader";
-import { SearchBar } from "./SearchBar";
+import { StackedFestivals } from "./StackedFestivals";
 
-/** `/` (spec 05 Landing): sticky header + search, closest festival expanded, compact blocks below. */
+/** `/` (spec 05 Landing): sticky header with the search inside it, festivals as a scroll-stacked deck (closest first). */
 export function LandingList({
   festivals,
   notice,
@@ -32,14 +31,13 @@ export function LandingList({
   }, [festivals.length]);
 
   const layout = useMemo(() => landingLayout(festivals, { query, position }), [festivals, query, position]);
-  const city = useMemo(() => nearbyCity(festivals, position), [festivals, position]);
+  const deck = useMemo(() => (layout.expanded ? [layout.expanded, ...layout.rest] : layout.rest), [layout]);
   const searching = query.trim().length > 0;
 
   return (
     <div className="mx-auto flex w-full max-w-[560px] flex-col gap-3.5 px-4 pb-10">
-      <div className="sticky top-0 z-10 flex flex-col gap-4 bg-black pb-1.5 pt-[var(--top)]">
-        <LandingHeader city={city} />
-        <SearchBar value={query} onChange={setQuery} />
+      <div className="sticky top-0 z-50 -mx-4 bg-black px-4 pb-0.5 pt-[var(--top)]">
+        <LandingHeader query={query} onQueryChange={setQuery} />
       </div>
 
       {banner ? (
@@ -56,17 +54,13 @@ export function LandingList({
         <EmptySearch query={query} onClear={() => setQuery("")} />
       ) : null}
 
-      {layout.expanded ? (
-        <FestivalBlock festival={layout.expanded} expanded distanceKm={layout.distanceKm} />
+      {deck.length > 0 ? (
+        <StackedFestivals
+          festivals={deck}
+          closestId={layout.distanceKm !== null ? (layout.expanded?.id ?? null) : null}
+          distanceKm={layout.distanceKm}
+        />
       ) : null}
-
-      {layout.rest.length > 0 && !searching ? (
-        <div className="px-2 pt-3 text-xs font-semibold tracking-[0.12em] text-[#8A8A8A]">ALL FESTIVALS</div>
-      ) : null}
-
-      {layout.rest.map((f) => (
-        <FestivalBlock key={f.id} festival={f} />
-      ))}
     </div>
   );
 }

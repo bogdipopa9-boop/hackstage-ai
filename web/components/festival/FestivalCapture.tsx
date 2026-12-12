@@ -4,14 +4,14 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Theme } from "@/lib/theme/schema";
 import { festivalStyle } from "@/lib/theme/v2";
-import { useCamera, type Recording } from "@/lib/client/camera";
+import { isMirrored, useCamera, type Recording } from "@/lib/client/camera";
 import { useMediaStore } from "@/lib/client/media-store";
 import { MediaInput } from "@/components/upload/MediaInput";
-import { BackIcon, RoundButton } from "./RoundButton";
+import { BackIcon, GLASS, RoundButton } from "./RoundButton";
 import { CameraOff } from "./CameraOff";
 import { FestivalFonts } from "./FestivalFonts";
 import { FestivalLogo } from "./FestivalLogo";
-import { HoldToFilm } from "./HoldToFilm";
+import { HoldToFilm, RECORD_BOTTOM, RECORD_SIZE } from "./HoldToFilm";
 import { UploadClosed } from "./UploadClosed";
 
 export type CaptureFestival = {
@@ -22,9 +22,18 @@ export type CaptureFestival = {
   cover_url?: string | null;
 };
 
+/** V2Capture: black over the live camera (75 %), lifted while filming. */
+const CAMERA_TINT = 0.75;
+const FLIP_SIZE = 52;
+/** Flip button centre sits 112 px left of the record button centre (57 + 26 vs 149 + 46 in the mockup). */
+const FLIP_OFFSET = 112;
+
 /**
- * UI v2 "Before filming" (V2Capture): logo, accent + (native multi file input), white hold-to-film
- * button, round back button. `preview` renders the same screen inert (dashboard Theme tab).
+ * UI v2 "Before filming" (V2Capture): the live camera fills the screen under a black tint, fading to
+ * solid black behind the bottom row; festival logo at the top, the accent + box (gallery, multiple)
+ * in the middle, the flip-camera button left of the white hold-to-film button. Holding the button
+ * lifts the tint and fades everything else out. `preview` renders the same screen inert (dashboard
+ * Theme tab) on black.
  */
 export function FestivalCapture({
   festival,
@@ -41,7 +50,7 @@ export function FestivalCapture({
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [filming, setFilming] = useState(false);
-  const { status: cameraStatus, start: startCamera, setVideo } = useCamera(!preview && !ended);
+  const { status: cameraStatus, facing, start: startCamera, flip, setVideo } = useCamera(!preview && !ended);
   const processing = useMediaStore((s) => s.processing);
   const reviewHref = `/f/${festival.slug}/review`;
 
@@ -69,10 +78,12 @@ export function FestivalCapture({
   if (ended && !preview) return <UploadClosed festival={festival} />;
 
   const cameraOff = cameraStatus === "denied" || cameraStatus === "unavailable";
+  const live = !preview && cameraStatus === "ready";
+  const chrome = { opacity: filming ? 0 : 1, pointerEvents: filming ? "none" : "auto" } as const;
 
   return (
     <div
-      className="relative h-full min-h-[inherit] w-full overflow-hidden bg-[#141414] text-white font-fest-body"
+      className="relative h-full min-h-[inherit] w-full overflow-hidden bg-black text-white font-fest-body"
       style={festivalStyle(theme)}
     >
       <FestivalFonts theme={theme} />
@@ -85,17 +96,24 @@ export function FestivalCapture({
           playsInline
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
-          style={{ opacity: cameraStatus === "ready" ? (filming ? 1 : 0.35) : 0 }}
+          style={{ opacity: live ? 1 : 0, transform: isMirrored(facing) ? "scaleX(-1)" : undefined }}
         />
       ) : null}
-
       <div
-        className="absolute inset-0 transition-opacity duration-[250ms] ease-out"
-        style={{ opacity: filming ? 0 : 1, pointerEvents: filming ? "none" : "auto" }}
-      >
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-300 ease-out"
+        style={{ opacity: filming ? 0 : CAMERA_TINT }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[360px]"
+        style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.7) 45%, #000 80%, #000 100%)" }}
+      />
+
+      <div className="absolute inset-0 transition-opacity duration-[250ms] ease-out" style={chrome}>
         <div className="absolute left-4 top-[54px]">
           {preview ? (
-            <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[rgba(9,18,23,0.6)]">
+            <span className={`h-11 w-11 ${GLASS}`}>
               <BackIcon />
             </span>
           ) : (
@@ -105,7 +123,7 @@ export function FestivalCapture({
           )}
         </div>
 
-        <div className="absolute inset-x-0 top-[13%] flex justify-center px-10">
+        <div className="absolute inset-x-0 top-[67px] flex h-[191px] items-center justify-center px-6">
           <FestivalLogo theme={theme} name={festival.name} uploadedLogo={festival.logo_url} />
         </div>
 
@@ -113,12 +131,32 @@ export function FestivalCapture({
           type="button"
           aria-label="Add photos or videos from your gallery"
           onClick={openPicker}
-          className="absolute left-1/2 top-[45.7%] flex h-[72px] w-[72px] -translate-x-1/2 items-center justify-center rounded-fest-v2 bg-fest-primary"
+          className="absolute left-1/2 top-1/2 flex h-[55px] w-[72px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-fest-v2 bg-fest-primary"
         >
           <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--c-on-primary)" strokeWidth="2.6" strokeLinecap="round">
             <path d="M12 4.5v15M4.5 12h15" />
           </svg>
         </button>
+
+        {!cameraOff || preview ? (
+          <button
+            type="button"
+            aria-label="Flip camera"
+            onClick={() => !preview && void flip()}
+            className={GLASS}
+            style={{
+              position: "absolute",
+              width: FLIP_SIZE,
+              height: FLIP_SIZE,
+              left: `calc(50% - ${FLIP_OFFSET + FLIP_SIZE / 2}px)`,
+              bottom: `calc(${RECORD_BOTTOM + (RECORD_SIZE - FLIP_SIZE) / 2}px + env(safe-area-inset-bottom))`,
+            }}
+          >
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" />
+            </svg>
+          </button>
+        ) : null}
       </div>
 
       {cameraOff && !preview ? (

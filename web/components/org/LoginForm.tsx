@@ -75,7 +75,7 @@ export function LoginForm({ error: linkError }: { error: string | null }) {
   return (
     <form onSubmit={send} noValidate className="flex flex-col gap-[22px]">
       <div>
-        <h1 className="m-0 text-[34px] font-bold leading-[1.05] sm:text-[40px]">Let your crowd make your aftermovie.</h1>
+        <h1 className="m-0 text-[34px] font-bold leading-[1.05] sm:text-[40px]">Let your crowd make your content.</h1>
         <p className="mb-0 mt-3 text-base leading-[1.45] text-[#9A9A9A]">
           Sign in with your festival email. No password, we send you a link.
         </p>

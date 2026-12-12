@@ -4,6 +4,10 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from "rea
 import { useRecorder, type Recording } from "@/lib/client/camera";
 import { formatDuration } from "@/lib/client/format";
 
+/** V2Capture: 92 px record button, 52 px above the bottom edge (the flip button lines up with its centre). */
+export const RECORD_SIZE = 92;
+export const RECORD_BOTTOM = 52;
+
 /**
  * White hold-to-film button (V2Capture): records while held (pointer capture, so releasing
  * anywhere stops), auto-stops at 60 s. The first press may only ask for camera permission.
@@ -73,14 +77,21 @@ export function HoldToFilm({
   };
 
   return (
-    <div className="absolute inset-x-0 bottom-14 flex flex-col items-center gap-3">
-      {filming ? (
-        <div className="flex items-center gap-2 text-sm font-bold tabular-nums text-white">
-          <span className="h-2 w-2 rounded-full bg-[#FF3B30]" />
-          {formatDuration(recorder.elapsed)} / 1:00
+    <>
+      {filming || hint ? (
+        <div
+          className="pointer-events-none absolute inset-x-0 flex justify-center"
+          style={{ bottom: `calc(${RECORD_BOTTOM}px + ${RECORD_SIZE}px + 16px + env(safe-area-inset-bottom))` }}
+        >
+          {filming ? (
+            <div className="flex items-center gap-2 text-sm font-bold tabular-nums text-white">
+              <span className="h-2 w-2 rounded-full bg-[#FF3B30]" />
+              {formatDuration(recorder.elapsed)} / 1:00
+            </div>
+          ) : (
+            <div className="text-sm font-semibold text-white/75">{hint}</div>
+          )}
         </div>
-      ) : hint ? (
-        <div className="text-sm font-semibold text-white/75">{hint}</div>
       ) : null}
       <button
         type="button"
@@ -90,17 +101,20 @@ export function HoldToFilm({
         onPointerUp={onUp}
         onPointerCancel={onUp}
         onContextMenu={(e) => e.preventDefault()}
-        className="no-callout flex h-[84px] w-[84px] items-center justify-center rounded-full transition-[transform,background] duration-200"
+        className="no-callout absolute left-1/2 flex touch-none select-none items-center justify-center rounded-full transition-[transform,background] duration-200"
         style={{
+          width: RECORD_SIZE,
+          height: RECORD_SIZE,
+          bottom: `calc(${RECORD_BOTTOM}px + env(safe-area-inset-bottom))`,
           background: filming ? "rgba(255,255,255,0.16)" : "#FFFFFF",
           boxShadow: filming
             ? "inset 0 0 0 4px #FFFFFF"
             : "inset 0 0 0 5px #FFFFFF, inset 0 0 0 7px rgba(0,0,0,0.16)",
-          transform: `scale(${filming ? 1.1 : 1})`,
+          transform: `translateX(-50%) scale(${filming ? 1.1 : 1})`,
         }}
       >
-        {filming ? <span aria-hidden="true" className="h-7 w-7 rounded-full bg-[#FF3B30]" /> : null}
+        {filming ? <span aria-hidden="true" className="h-[30px] w-[30px] rounded-full bg-[#FF3B30]" /> : null}
       </button>
-    </div>
+    </>
   );
 }

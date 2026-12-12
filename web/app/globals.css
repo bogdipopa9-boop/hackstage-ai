@@ -68,6 +68,13 @@ body {
   * {
     corner-shape: squircle;
   }
+  /* Circles and pills stay true circles and pills (as in the mockups): a squircle at full radius
+     turns the round record button into a rounded square. */
+  .rounded-full,
+  .rounded-fest-pill,
+  .rounded-fest-round {
+    corner-shape: round;
+  }
 }
 
 /* 300 ms fade into a festival theme (spec 05/06). */
@@ -98,4 +105,14 @@ body {
   user-select: none;
   -webkit-user-drag: none;
   touch-action: none;
+}
+
+/* V2Review trim handles: a bigger touch target than the 14 px handle itself. */
+.trim-handle::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  bottom: -12px;
+  left: -10px;
+  right: -10px;
 }

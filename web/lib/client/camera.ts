@@ -6,7 +6,7 @@ import { MAX_VIDEO_SECONDS } from "@/lib/limits";
 
 export type CameraStatus = "idle" | "requesting" | "ready" | "denied" | "unavailable";
 
-export const CAMERA_CONSTRAINTS = (facingMode: "user" | "environment"): MediaStreamConstraints => ({
+export const CAMERA_CONSTRAINTS = (facingMode: Facing): MediaStreamConstraints => ({
   video: { facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } },
   audio: true,
 });
@@ -40,14 +40,25 @@ function cameraSupported(): boolean {
   );
 }
 
+export type Facing = "user" | "environment";
+
+/** Front camera previews mirrored, like a selfie (the recorded file itself is never mirrored). */
+export const isMirrored = (facing: Facing) => facing === "user";
+
+export const otherFacing = (facing: Facing): Facing => (facing === "user" ? "environment" : "user");
+
 /**
  * Live camera stream. Starts on its own only if permission was already granted (no prompt on load);
- * otherwise `start()` is called on user intent (first press of the hold button).
+ * otherwise `start()` is called on user intent (first press of the hold button or the flip button).
+ * Starts on the back camera (filming the stage); `flip()` switches to the other one.
  */
 export function useCamera(enabled: boolean) {
   const [status, setStatus] = useState<CameraStatus>("idle");
+  const [facing, setFacing] = useState<Facing>("environment");
+  const facingRef = useRef<Facing>("environment");
   const streamRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const startingRef = useRef<Promise<MediaStream | null> | null>(null);
 
   const attach = useCallback(() => {
     const v = videoRef.current;
@@ -57,22 +68,22 @@ export function useCamera(enabled: boolean) {
     }
   }, []);
 
-  const start = useCallback(async (): Promise<MediaStream | null> => {
-    if (streamRef.current) return streamRef.current;
+  const open = useCallback(async (): Promise<MediaStream | null> => {
     if (!cameraSupported()) {
       setStatus("unavailable");
       return null;
     }
     setStatus("requesting");
+    const constraints = CAMERA_CONSTRAINTS(facingRef.current);
     try {
       let stream: MediaStream;
       try {
-        stream = await navigator.mediaDevices.getUserMedia(CAMERA_CONSTRAINTS("environment"));
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
       } catch (err) {
         const name = (err as DOMException)?.name;
         if (name === "NotAllowedError" || name === "SecurityError") throw err;
         // No microphone or constraints not satisfiable: try video only.
-        stream = await navigator.mediaDevices.getUserMedia({ video: CAMERA_CONSTRAINTS("environment").video });
+        stream = await navigator.mediaDevices.getUserMedia({ video: constraints.video });
       }
       streamRef.current = stream;
       setStatus("ready");
@@ -84,6 +95,26 @@ export function useCamera(enabled: boolean) {
       return null;
     }
   }, [attach]);
+
+  const start = useCallback((): Promise<MediaStream | null> => {
+    if (streamRef.current) return Promise.resolve(streamRef.current);
+    // One request at a time (a press during the permission prompt reuses it).
+    startingRef.current ??= open().finally(() => {
+      startingRef.current = null;
+    });
+    return startingRef.current;
+  }, [open]);
+
+  /** Switches front/back. Stops the old stream first: many phones can't open both cameras at once. */
+  const flip = useCallback(async (): Promise<void> => {
+    if (startingRef.current) await startingRef.current;
+    const next = otherFacing(facingRef.current);
+    facingRef.current = next;
+    setFacing(next);
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    await start();
+  }, [start]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -124,7 +155,7 @@ export function useCamera(enabled: boolean) {
     [attach],
   );
 
-  return { status, start, setVideo };
+  return { status, facing, start, flip, setVideo };
 }
 
 export type Recording = { file: File; durationS: number };
@@ -161,7 +192,8 @@ export function useRecorder(onAutoStop: () => void) {
       startedAt.current = performance.now();
       setElapsed(0);
       tick.current = setInterval(() => setElapsed((performance.now() - startedAt.current) / 1000), 250);
-      timer.current = setTimeout(onAutoStop, MAX_VIDEO_SECONDS * 1000);
+      // A little under the limit, so the file never measures over 60 s.
+      timer.current = setTimeout(onAutoStop, (MAX_VIDEO_SECONDS - 0.2) * 1000);
       return true;
     },
     [onAutoStop],

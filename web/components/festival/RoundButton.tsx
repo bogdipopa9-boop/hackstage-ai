@@ -1,10 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-const CLS =
-  "flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[rgba(9,18,23,0.6)] backdrop-blur-xl";
+/** v2 glass circle (Bogdan's BPCamera style): dark translucent fill, blur, thin light border. No size. */
+export const GLASS =
+  "flex items-center justify-center rounded-full border border-white/15 bg-[rgba(9,18,23,0.6)] backdrop-blur-xl";
 
-/** 44 px round glass button (v2 back / discard). */
+const CLS = `h-11 w-11 ${GLASS}`;
+
+/** 44 px round glass button (v2 back / discard); pass a size class to change it. */
 export function RoundButton({
   href,
   onClick,

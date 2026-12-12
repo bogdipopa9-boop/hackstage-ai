@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk } from "next/font/google";
+import { Suspense } from "react";
+import { NavDirection } from "@/components/app/NavDirection";
 import { PressHaptics } from "@/components/app/PressHaptics";
 import "./globals.css";
 
@@ -39,6 +41,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-fest-bg text-fest-text font-fest-body">
         <PressHaptics />
+        <Suspense fallback={null}>
+          <NavDirection />
+        </Suspense>
         {children}
       </body>
     </html>

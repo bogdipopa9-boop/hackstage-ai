@@ -222,10 +222,9 @@ body {
   }
 }
 
-/* Fade into a festival theme (spec 05/06). Opacity only (no transform left behind for the fixed
-   banner inside). On a hard load it fades the festival in; on a client navigation it runs on the live
-   page underneath the view-transition snapshots (the festival wrapper isn't captured), so it never
-   doubles up with the page transition below. */
+/* Fade in what a festival adds (spec 05/06): the camera screen's logo and + button, the themed video
+   page. Opacity only (no transform left behind for fixed / translated children). Runs on the live page,
+   so on a client navigation it plays inside the page transition's snapshot of the new page. */
 @keyframes fest-fade-in {
   from {
     opacity: 0;
@@ -238,98 +237,118 @@ body {
   animation: fest-fade-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
-/* Page transitions (components/app/PageTransition.tsx, used by the template.tsx files under app/):
-   React <ViewTransition> runs the browser's View Transitions on every Link / router.push navigation.
-   - .page-fade (untagged navigations): a plain cross-fade, 200 ms.
-   - .page-forward (transitionTypes nav-forward): the new page comes in from 28 px right while the old
-     one drifts 14 px left; .page-back (nav-back, the Back buttons) is the mirror image.
-   The old page fades with ease-in and the new one with ease-out, so both are mostly opaque in the
-   middle: no dip to black between two black full-screen pages (that dip read as a flicker). Only
-   opacity and transform on the snapshots (compositor-only, also in Safari); nothing is left on the
-   live DOM, so fixed / sticky / h-dvh screens are untouched. Reduced motion: the cross-fade alone.
-   Browsers without view transitions just swap pages. */
-@keyframes vt-fade-in {
+/* Page transitions (components/app/PageTransition.tsx, used by the template.tsx files under app/;
+   direction from components/app/NavDirection.tsx). React <ViewTransition> runs the browser's View
+   Transitions on every Link / router.push / router.replace navigation:
+   - push (forward, deeper into a stack): the new page slides in from the right edge over the old one,
+     which drifts 30 % left and dims, like a native navigation stack.
+   - pop (back): the mirror image: the current page slides off to the right, the one underneath comes
+     back from 30 % left and brightens.
+   - fade (sideways between sections, other apps, sign-in redirects): a 160 ms cross-fade, no motion.
+   Classes: nav-push-* / nav-pop-* when a link names its direction (transitionTypes), nav-in / nav-out
+   otherwise, with the direction read from <html data-nav>. The page on the move is stacked on top
+   (z-index on its group). 280 ms on an ease-out curve that starts fast (a tap feels answered at once)
+   and settles softly. Only transform and opacity on the snapshots (compositor-only, also in Safari);
+   nothing touches the live DOM, so fixed / sticky / h-dvh screens are untouched. Every page is black,
+   so the dim is a fade toward the black behind it, never a white flash.
+   Reduced motion: the 160 ms cross-fade for everything. Browsers without view transitions just swap
+   pages instantly. */
+:root {
+  --nav-push: 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  --nav-fade-in: 160ms cubic-bezier(0, 0, 0.2, 1);
+  --nav-fade-out: 160ms cubic-bezier(0.4, 0, 1, 1);
+}
+@keyframes nav-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes nav-to-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes nav-from-under {
+  from {
+    transform: translateX(-30%);
+    opacity: 0.5;
+  }
+}
+@keyframes nav-to-under {
+  to {
+    transform: translateX(-30%);
+    opacity: 0.5;
+  }
+}
+@keyframes nav-fade-in {
   from {
     opacity: 0;
   }
 }
-@keyframes vt-fade-out {
+@keyframes nav-fade-out {
   to {
     opacity: 0;
-  }
-}
-@keyframes vt-in-from-right {
-  from {
-    transform: translateX(28px);
-  }
-}
-@keyframes vt-in-from-left {
-  from {
-    transform: translateX(-28px);
-  }
-}
-@keyframes vt-out-to-left {
-  to {
-    transform: translateX(-14px);
-  }
-}
-@keyframes vt-out-to-right {
-  to {
-    transform: translateX(14px);
   }
 }
 ::view-transition {
   pointer-events: none; /* taps during the transition reach the new page */
 }
 ::view-transition-group(*) {
-  animation-duration: 260ms;
+  animation-duration: 280ms;
 }
-::view-transition-old(.page-fade) {
-  animation: vt-fade-out 200ms cubic-bezier(0.4, 0, 1, 1) both;
+
+/* Push */
+::view-transition-group(.nav-push-in),
+html[data-nav="forward"]::view-transition-group(.nav-in) {
+  z-index: 2;
 }
-::view-transition-new(.page-fade) {
-  animation: vt-fade-in 200ms cubic-bezier(0, 0, 0.2, 1) both;
+::view-transition-new(.nav-push-in),
+html[data-nav="forward"]::view-transition-new(.nav-in) {
+  animation: nav-from-right var(--nav-push) both;
 }
-::view-transition-old(.page-forward) {
-  animation:
-    vt-fade-out 180ms cubic-bezier(0.4, 0, 1, 1) both,
-    vt-out-to-left 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+::view-transition-old(.nav-push-out),
+html[data-nav="forward"]::view-transition-old(.nav-out) {
+  animation: nav-to-under var(--nav-push) both;
 }
-::view-transition-new(.page-forward) {
-  animation:
-    vt-fade-in 180ms cubic-bezier(0, 0, 0.2, 1) both,
-    vt-in-from-right 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+/* Pop */
+::view-transition-group(.nav-pop-out),
+html[data-nav="back"]::view-transition-group(.nav-out) {
+  z-index: 2;
 }
-::view-transition-old(.page-back) {
-  animation:
-    vt-fade-out 180ms cubic-bezier(0.4, 0, 1, 1) both,
-    vt-out-to-right 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+::view-transition-old(.nav-pop-out),
+html[data-nav="back"]::view-transition-old(.nav-out) {
+  animation: nav-to-right var(--nav-push) both;
 }
-::view-transition-new(.page-back) {
-  animation:
-    vt-fade-in 180ms cubic-bezier(0, 0, 0.2, 1) both,
-    vt-in-from-left 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+::view-transition-new(.nav-pop-in),
+html[data-nav="back"]::view-transition-new(.nav-in) {
+  animation: nav-from-under var(--nav-push) both;
 }
+
+/* Fade: anything without a direction. The old page fades with ease-in and the new one with ease-out,
+   so both are mostly opaque in the middle: no dip to black between two black pages. */
+::view-transition-old(.nav-out) {
+  animation: nav-fade-out var(--nav-fade-out) both;
+}
+::view-transition-new(.nav-in) {
+  animation: nav-fade-in var(--nav-fade-in) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(.page-forward),
-  ::view-transition-old(.page-back) {
-    animation: vt-fade-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
+  ::view-transition-old(*) {
+    animation: nav-fade-out var(--nav-fade-out) both !important;
   }
-  ::view-transition-new(.page-forward),
-  ::view-transition-new(.page-back) {
-    animation: vt-fade-in 160ms cubic-bezier(0, 0, 0.2, 1) both;
+  ::view-transition-new(*) {
+    animation: nav-fade-in var(--nav-fade-in) both !important;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
   }
 }
 
-/* Listing tap (FestivalBlock, .tile-press + NAV_OPEN): a softer press and a slower, gentler page change
-   than the app-wide defaults. Press eases in over 180 ms and back over 260 ms (unlayered, so it beats the
-   base-layer press); the old page fades out over 260 ms while the festival fades in over 420 ms from a
-   0.985 scale with an ease-out-expo curve. Reduced motion: no scale, a plain cross-fade. */
-@keyframes vt-settle-in {
-  from {
-    transform: scale(0.985);
-  }
-}
+/* Home list tap (FestivalBlock, .tile-press): a softer press than the app-wide default. Press eases in
+   over 180 ms and back over 260 ms (unlayered, so it beats the base-layer press). Reduced motion: the
+   dim alone, no scale. */
 .tile-press:not([data-no-press]) {
   transition:
     scale 260ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -344,19 +363,6 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .tile-press:not([data-no-press]):is([data-pressed], :focus-visible:active) {
     scale: 0.975;
-  }
-}
-::view-transition-old(.page-open) {
-  animation: vt-fade-out 260ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-::view-transition-new(.page-open) {
-  animation:
-    vt-fade-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both,
-    vt-settle-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-new(.page-open) {
-    animation: vt-fade-in 200ms cubic-bezier(0, 0, 0.2, 1) both;
   }
 }
 

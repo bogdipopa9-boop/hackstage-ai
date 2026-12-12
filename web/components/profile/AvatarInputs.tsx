@@ -2,25 +2,23 @@
 
 import type { Ref } from "react";
 
-/** Two hidden inputs: front camera selfie and photo library. */
-export function AvatarInputs({
-  selfieRef,
-  libraryRef,
-  onFile,
-}: {
-  selfieRef: Ref<HTMLInputElement>;
-  libraryRef: Ref<HTMLInputElement>;
-  onFile: (file: File) => void;
-}) {
-  const handle = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.currentTarget.files?.[0];
-    e.currentTarget.value = "";
-    if (f) onFile(f);
-  };
+/**
+ * The one hidden photo input for profile pictures. No `capture` attribute: on a phone the system sheet
+ * already offers Take Photo and Photo Library (the separate "Take a selfie" input was removed on 12 Dec
+ * at Razvan's request).
+ */
+export function AvatarInputs({ libraryRef, onFile }: { libraryRef: Ref<HTMLInputElement>; onFile: (file: File) => void }) {
   return (
-    <>
-      <input ref={selfieRef} type="file" accept="image/*" capture="user" hidden onChange={handle} />
-      <input ref={libraryRef} type="file" accept="image/*" hidden onChange={handle} />
-    </>
+    <input
+      ref={libraryRef}
+      type="file"
+      accept="image/*"
+      hidden
+      onChange={(e) => {
+        const f = e.currentTarget.files?.[0];
+        e.currentTarget.value = "";
+        if (f) onFile(f);
+      }}
+    />
   );
 }

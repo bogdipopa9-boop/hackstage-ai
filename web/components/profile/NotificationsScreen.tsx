@@ -6,6 +6,7 @@ import { NAV_BACK, NAV_FORWARD } from "@/components/app/PageTransition";
 import { useMe } from "@/lib/client/me";
 import { buildNotifications, EMPTY_MINE, fetchMine, markSeen, type NotificationItem } from "@/lib/client/notifications";
 import { updateMeSchema } from "@/lib/validation/me";
+import { AuthGate } from "./AuthGate";
 import { SQUARE_BTN } from "./ScreenHeader";
 
 const LABEL = "px-1 text-xs font-semibold tracking-[0.08em] text-[#8A8A8A]";
@@ -38,6 +39,8 @@ export function NotificationsScreen() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col gap-[22px] px-4 pb-10 pt-[var(--top)]">
+      {/* Needs an account (12 Dec): signed out -> /login?next=/me/notifications. */}
+      <AuthGate signedOut="login" />
       <div className="flex items-center justify-between">
         <Link href="/" aria-label="Back" transitionTypes={[NAV_BACK]} className={SQUARE_BTN}>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">

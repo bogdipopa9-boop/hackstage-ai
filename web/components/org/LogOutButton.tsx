@@ -1,26 +1,28 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { signOut } from "@/lib/client/session";
+import { logOut } from "@/lib/client/auth";
+import { loginHref } from "@/lib/auth/routing";
 
-/** Signs the organizer out and goes back to /org/login. */
-export function LogOutButton({ className = "", children = "Log out" }: { className?: string; children?: React.ReactNode }) {
-  const router = useRouter();
+/** Logs out (session + everything this browser kept for the account) and opens the log-in screen. */
+export function LogOutButton({
+  className = "",
+  children = "Log out",
+  dest = loginHref("/org"),
+}: {
+  className?: string;
+  children?: React.ReactNode;
+  dest?: string;
+}) {
   const [busy, setBusy] = useState(false);
   return (
     <button
       type="button"
       disabled={busy}
       className={className}
-      onClick={async () => {
+      onClick={() => {
         setBusy(true);
-        try {
-          await signOut();
-        } finally {
-          router.replace("/org/login");
-          router.refresh();
-        }
+        void logOut(dest);
       }}
     >
       {children}

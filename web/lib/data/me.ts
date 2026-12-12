@@ -45,6 +45,24 @@ export async function updateMe(userId: string, input: UpdateMeInput): Promise<Me
   return getMe(userId);
 }
 
+/**
+ * "I run a festival" (added on 12 Dec 2026 at Razvan's request): the signed-in account becomes a festival
+ * account and goes through the organizer onboarding (/org/welcome) next. The caller checked the 0004 rule
+ * (non-anonymous user with an email); the 0006 guard trigger checks it again in the database, so no code
+ * path can give an anonymous user the festival side. Already a festival account: nothing changes.
+ */
+export async function becomeFestivalAccount(userId: string): Promise<Me> {
+  const current = await getMe(userId);
+  if (current.kind === "festival") return current;
+  const { error } = await createAdminClient()
+    .from("profiles")
+    .update({ kind: "festival", onboarded_at: null })
+    .eq("id", userId)
+    .eq("kind", "attendee");
+  if (error) throw error;
+  return getMe(userId);
+}
+
 export type MyClip = {
   id: string;
   type: Media["type"];

@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { isSupabaseConfigured } from "@/lib/env";
 import { isUuid } from "@/lib/api/paths";
+import { isAccount } from "@/lib/auth/account";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { publicUrl } from "@/lib/storage";
@@ -13,7 +14,7 @@ import { todayISO } from "./dates";
 export type OrgSession =
   | { state: "unconfigured" }
   | { state: "signed_out" }
-  | { state: "attendee" }
+  | { state: "attendee"; onboarded: boolean }
   | { state: "ok"; userId: string; email: string | null; me: Me };
 
 /** Who is looking at /org/* (read once per request; layouts and pages share it). */
@@ -21,14 +22,15 @@ export const getOrgSession = cache(async (): Promise<OrgSession> => {
   if (!isSupabaseConfigured()) return { state: "unconfigured" };
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
-  if (!data.user) return { state: "signed_out" };
+  // An old anonymous session is not an account (12 Dec, Razvan's request): log in first.
+  if (!data.user || !isAccount(data.user)) return { state: "signed_out" };
   let me: Me;
   try {
     me = await getMe(data.user.id);
   } catch {
     return { state: "signed_out" };
   }
-  if (me.kind !== "festival") return { state: "attendee" };
+  if (me.kind !== "festival") return { state: "attendee", onboarded: me.onboarded };
   return { state: "ok", userId: data.user.id, email: data.user.email ?? null, me };
 });
 

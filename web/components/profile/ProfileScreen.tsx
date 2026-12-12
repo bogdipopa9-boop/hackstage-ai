@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { CreditedVideo, MySubmissionGroup } from "@/lib/data/me";
 import { api } from "@/lib/client/api";
 import { uploadAvatar } from "@/lib/client/avatar";
 import { formatDuration } from "@/lib/client/format";
+import { logOut } from "@/lib/client/auth";
 import { useMe } from "@/lib/client/me";
 import { isDemoMode } from "@/lib/demo/festivals";
-import { signOut } from "@/lib/client/session";
-import { Avatar } from "./Avatar";
+import { welcomeHref } from "@/lib/auth/routing";
+import { AuthGate } from "./AuthGate";
+import { AvatarButton } from "./AvatarButton";
 import { AvatarInputs } from "./AvatarInputs";
 import { ProfileFields } from "./ProfileFields";
 import { ScreenHeader, SQUARE_BTN } from "./ScreenHeader";
@@ -19,15 +20,16 @@ type Mine = { festivals: MySubmissionGroup[]; credited_videos: CreditedVideo[] }
 
 const LABEL = "px-1 text-xs font-semibold tracking-[0.08em] text-[#8A8A8A]";
 
-/** /me (FanProfile): photo + name, notify email, your videos, clips you sent, remove clips, delete account. */
+/**
+ * /me (FanProfile): photo + name, notify email, your videos, clips you sent, remove clips, delete account.
+ * Needs an account (12 Dec): signed out -> log in; nothing of a profile shows until it has loaded.
+ */
 export function ProfileScreen() {
-  const router = useRouter();
   const me = useMe((s) => s.me);
   const status = useMe((s) => s.status);
   const [mine, setMine] = useState<Mine | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const selfieRef = useRef<HTMLInputElement>(null);
   const libraryRef = useRef<HTMLInputElement>(null);
 
   const loadMine = () =>
@@ -76,10 +78,9 @@ export function ProfileScreen() {
     if (!window.confirm("Delete your account and all your clips? This can't be undone.")) return;
     setBusy(true);
     try {
-      await api("/api/me", { method: "DELETE" });
-      await signOut();
-      useMe.getState().reset();
-      router.replace("/");
+      // Demo mode: the account is only the profile in this browser, which logging out removes.
+      if (!isDemoMode()) await api("/api/me", { method: "DELETE" });
+      await logOut(welcomeHref());
     } catch {
       setMsg("Couldn't delete your account. Try again.");
       setBusy(false);
@@ -90,8 +91,24 @@ export function ProfileScreen() {
     return <p className="mt-20 text-center text-[15px] text-[#8A8A8A]">Profiles need the database. Supabase is not configured yet.</p>;
   }
 
+  if (!me) {
+    // Loading, or signed out and on the way to /login: show no one's data meanwhile.
+    return (
+      <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col gap-[22px] px-4 pb-10 pt-[var(--top)]" aria-busy="true">
+        <AuthGate signedOut="login" />
+        <ScreenHeader back="/" title="Profile" />
+        {status === "error" ? (
+          <p className="mt-10 text-center text-[15px] text-[#8A8A8A]">Couldn&apos;t load your profile. Check your connection and try again.</p>
+        ) : (
+          <div className="mx-auto mt-2 h-[104px] w-[104px] rounded-full bg-[#141414]" />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col gap-[22px] px-4 pb-10 pt-[var(--top)]">
+      <AuthGate signedOut="login" />
       <ScreenHeader
         back="/"
         title="Profile"
@@ -106,28 +123,19 @@ export function ProfileScreen() {
       />
 
       <div className="flex flex-col items-center gap-3">
-        <div className="relative">
-          <Avatar url={me?.avatar_url} name={me?.display_name} size={104} className="border border-[#2A2A2A]" />
-          <button
-            type="button"
-            aria-label="Change photo"
-            disabled={busy}
-            onClick={() => libraryRef.current?.click()}
-            className="absolute -bottom-1 -right-1 flex h-[34px] w-[34px] items-center justify-center rounded-full border-[3px] border-black bg-white"
-          >
-            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-              <circle cx="12" cy="13" r="3.5" />
-            </svg>
-          </button>
-        </div>
+        <AvatarButton
+          url={me.avatar_url}
+          name={me.display_name}
+          size={104}
+          badge={34}
+          busy={busy}
+          onPick={() => libraryRef.current?.click()}
+          avatarClassName="border border-[#2A2A2A]"
+        />
         <div className="text-2xl font-bold">{me?.display_name || "No name yet"}</div>
         <div className="text-[13px] text-[#8A8A8A]">
           In {videos.length} video{videos.length === 1 ? "" : "s"} · {clips.length} clip{clips.length === 1 ? "" : "s"} sent
         </div>
-        <button type="button" className="text-[13px] font-semibold text-[#BDBDBD]" onClick={() => selfieRef.current?.click()} disabled={busy}>
-          Take a selfie
-        </button>
       </div>
 
       <ProfileFields />
@@ -207,7 +215,7 @@ export function ProfileScreen() {
           Delete my account
         </button>
       </div>
-      <AvatarInputs selfieRef={selfieRef} libraryRef={libraryRef} onFile={onPhoto} />
+      <AvatarInputs libraryRef={libraryRef} onFile={onPhoto} />
     </div>
   );
 }

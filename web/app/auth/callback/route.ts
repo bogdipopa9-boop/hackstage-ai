@@ -4,17 +4,19 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/data/me";
 import { safeNext } from "@/lib/client/safe-next";
+import { loginHref } from "@/lib/auth/routing";
 
 /**
- * Magic-link landing (spec 05 /org/login). Exchanges the PKCE `code` (or a `token_hash` from a
- * custom email template) for a session cookie, then redirects to `next` (same-origin paths only).
- * First-time organizers (not onboarded) go to /org/welcome.
+ * Landing of every auth email (since 12 Dec: sign-up confirmation, the anonymous-upgrade email change and
+ * "Email me a link"). Exchanges the PKCE `code` (or a `token_hash` from a custom email template) for a
+ * session cookie, then redirects to `next` (same-origin paths only). Festival accounts that still have to
+ * do the organizer onboarding go to /org/welcome. A failed link goes to the log-in screen with a message.
  */
 export async function GET(request: NextRequest) {
   await connection();
   const url = new URL(request.url);
-  const next = safeNext(url.searchParams.get("next"), "/org");
-  const fail = (reason: string) => NextResponse.redirect(new URL(`/org/login?error=${reason}`, url.origin));
+  const next = safeNext(url.searchParams.get("next"), "/");
+  const fail = (reason: string) => NextResponse.redirect(new URL(loginHref(null, { error: reason }), url.origin));
 
   if (!isSupabaseConfigured()) return fail("unconfigured");
 

@@ -24,7 +24,7 @@ import {
 import { thumbnailTimes } from "@/lib/client/thumbnails";
 import { overallProgress, runQueue } from "@/lib/client/upload-queue";
 import { formatDuration, formatTenths } from "@/lib/client/format";
-import { festivalVars, isSquareTheme, parseTheme } from "@/lib/theme/v2";
+import { festivalVars, parseTheme } from "@/lib/theme/v2";
 import { DEFAULT_THEME } from "@/lib/theme/schema";
 
 const MB = 1024 * 1024;
@@ -248,14 +248,11 @@ describe("formatting and v2 theme mapping", () => {
     expect(formatDuration(Infinity)).toBe("0:00");
   });
 
-  it("maps button radius to v2 corners and keeps neutral fonts for no theme", () => {
-    const square = { ...DEFAULT_THEME, button: { ...DEFAULT_THEME.button, radius: "0px" } };
-    expect(isSquareTheme(square)).toBe(true);
-    expect(festivalVars(square)["--v2-radius"]).toBe("0px");
-    expect(festivalVars(square)["--v2-pill"]).toBe("0px");
-    expect(festivalVars(DEFAULT_THEME)["--v2-radius"]).toBe("20px");
-    expect(festivalVars(null)["--font-body"]).toContain("--font-space-grotesk");
+  it("maps a theme to the accent variables only (no corners or fonts per festival)", () => {
     expect(festivalVars(DEFAULT_THEME)["--c-primary"]).toBe("#FFFFFF");
+    expect(festivalVars(null)).toEqual(festivalVars(DEFAULT_THEME));
+    expect(Object.keys(festivalVars(DEFAULT_THEME)).sort()).toEqual(["--c-accent", "--c-on-primary", "--c-primary"]);
+    expect(festivalVars({ colors: { primary: "#00FF00" } })["--c-on-primary"]).toBe("#000000");
     expect(parseTheme({ nope: true })).toBeNull();
     expect(parseTheme(DEFAULT_THEME)).not.toBeNull();
   });

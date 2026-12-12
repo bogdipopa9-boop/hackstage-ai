@@ -11,9 +11,20 @@ export type PickedColor = { hex: string; from: Exclude<ColorSource, "llm" | "def
 
 /**
  * Framework defaults that sit in a site's CSS whether the site uses them or not (Bootstrap 4/5
- * primary, WordPress admin blue). Never a festival's brand colour.
+ * primary, WordPress admin blue, Swiper's --swiper-theme-color / iOS blue, Elementor's untouched
+ * global primary and accent). Never a festival's brand colour.
  */
-const FRAMEWORK_DEFAULTS = new Set(["#0D6EFD", "#007BFF", "#007CBA", "#3858E9", "#0073AA", "#2271B1"]);
+const FRAMEWORK_DEFAULTS = new Set([
+  "#0D6EFD",
+  "#007BFF",
+  "#007CBA",
+  "#3858E9",
+  "#0073AA",
+  "#2271B1",
+  "#007AFF",
+  "#6EC1E4",
+  "#61CE70",
+]);
 
 const NAMED: Record<string, string> = {
   red: "#FF0000",
@@ -127,6 +138,13 @@ export function inlineCss(html: string): string {
 /** Brand-named custom properties, best name first. Text/background/border tokens are not accents. */
 const VAR_RANKS: readonly RegExp[] = [/brand/, /primary/, /accent/, /(^|-)(main|theme|highlight|key)(-|$)/];
 const VAR_SKIP = /text|foreground|(^|-)fg(-|$)|(^|-)on-|contrast|border|shadow|(^|-)bg(-|$)|background|wp-admin|(^|-)bs-/;
+/**
+ * Custom properties of third-party widgets (sliders, players, toasts, date pickers): their
+ * "theme-color" / "primary" is the library's default, not the site's.
+ */
+const VAR_VENDOR = /^(swiper|plyr|toastify|tippy|splide|glide|fancybox|slick|owl|select2|flatpickr|rdp|react-|vjs|mejs|cookie|cky|cc-|osano|onetrust|ot-)/;
+/** Shade and state variants (--primary-light, --brand-hover, --accent-200): the plain token comes first. */
+const VAR_VARIANT = /(^|-)(light|lighter|dark|darker|hover|active|focus|disabled|soft|subtle|muted|pale|tint|shade|alpha|rgb|transparent|\d{2,3})(-|$)/;
 
 /** The value of the best brand-named CSS custom property, resolving one level of var(--x). */
 export function cssVarColor(css: string): string | null {
@@ -140,9 +158,11 @@ export function cssVarColor(css: string): string | null {
     return ref ? (vars.get(ref.toLowerCase()) ?? value) : value;
   };
   for (const rank of VAR_RANKS) {
-    for (const [name, value] of vars) {
-      if (!rank.test(name) || VAR_SKIP.test(name)) continue;
-      const hex = brand(resolve(value));
+    const names = [...vars.keys()].filter((n) => rank.test(n) && !VAR_SKIP.test(n) && !VAR_VENDOR.test(n));
+    // Stable sort: plain tokens before their shade/state variants, otherwise in source order.
+    names.sort((a, b) => Number(VAR_VARIANT.test(a)) - Number(VAR_VARIANT.test(b)));
+    for (const name of names) {
+      const hex = brand(resolve(vars.get(name)!));
       if (hex) return hex;
     }
   }
@@ -151,15 +171,26 @@ export function cssVarColor(css: string): string | null {
 
 const COLOR_LITERAL = /#[0-9a-f]{8}\b|#[0-9a-f]{6}\b|#[0-9a-f]{3,4}\b|(?:rgba?|hsla?)\([^)]*\)/gi;
 
-/** The brand-like colour used most often in the CSS (ties: the first one seen). */
+/**
+ * WordPress prints its core palette, gradients and duotone filters into every page as
+ * --wp--preset--* custom properties, used or not. Their colours repeat a lot (each gradient lists two)
+ * and would outvote the site's own. Theme-defined preset colours (other slugs) are kept.
+ */
+const WP_CORE_PRESETS =
+  /--wp--preset--(?:gradient|duotone)--[a-z0-9-]+\s*:[^;}]*|--wp--preset--color--(?:black|white|cyan-bluish-gray|pale-pink|vivid-red|luminous-vivid-orange|luminous-vivid-amber|light-green-cyan|vivid-green-cyan|pale-cyan-blue|vivid-cyan-blue|vivid-purple)\s*:[^;}]*/gi;
+
+/**
+ * The brand-like colour used most often in the CSS (ties: the first one seen). A colour used only once
+ * (a spinner on a "coming soon" page, a single link hover) is not evidence of a brand: null then.
+ */
 export function mostUsedCssColor(css: string): string | null {
   const counts = new Map<string, number>();
-  for (const m of css.matchAll(COLOR_LITERAL)) {
+  for (const m of css.replace(WP_CORE_PRESETS, "").matchAll(COLOR_LITERAL)) {
     const hex = brand(m[0]);
     if (hex) counts.set(hex, (counts.get(hex) ?? 0) + 1);
   }
   let best: string | null = null;
-  let max = 0;
+  let max = 1;
   for (const [hex, n] of counts) {
     if (n > max) {
       best = hex;

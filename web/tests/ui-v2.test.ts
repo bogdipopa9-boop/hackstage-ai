@@ -4,7 +4,7 @@ import { LOGO_BOX, logoSize, WORDMARK_WIDTH } from "@/lib/client/logo-size";
 import { CAMERA_CONSTRAINTS, isMirrored, otherFacing } from "@/lib/client/camera";
 import { DEMO_FESTIVALS, demoFestival, demoFestivalList } from "@/lib/demo/festivals";
 import { ThemeSchema } from "@/lib/theme/schema";
-import { festivalVars, isSquareTheme, parseTheme } from "@/lib/theme/v2";
+import { festivalVars, parseTheme } from "@/lib/theme/v2";
 import { isNotEnded } from "@/lib/data/dates";
 
 describe("trim strip geometry (V2Review)", () => {
@@ -80,12 +80,13 @@ describe("demo festivals", () => {
     expect(accent("electric-castle")).toBe("#F1FF00");
   });
 
-  it("make Electric Castle square and the others rounded", () => {
-    const theme = (slug: string) => parseTheme(demoFestival(slug)!.theme);
-    expect(isSquareTheme(theme("electric-castle"))).toBe(true);
-    expect(festivalVars(theme("electric-castle"))["--v2-radius"]).toBe("0px");
-    expect(isSquareTheme(theme("beach-please"))).toBe(false);
-    expect(festivalVars(theme("untold"))["--v2-radius"]).toBe("20px");
+  it("draw their accents as chosen (all bright enough for the black page) with black text on them", () => {
+    const vars = (slug: string) => festivalVars(parseTheme(demoFestival(slug)!.theme));
+    expect(vars("beach-please")).toEqual({ "--c-primary": "#00FF00", "--c-on-primary": "#000000", "--c-accent": "#00FF00" });
+    expect(vars("untold")["--c-primary"]).toBe("#F1FF55");
+    expect(vars("electric-castle")["--c-primary"]).toBe("#F1FF00");
+    expect(vars("electric-castle")["--c-on-primary"]).toBe("#000000");
+    for (const f of DEMO_FESTIVALS) expect(Object.keys(festivalVars(parseTheme(f.theme))), f.slug).toHaveLength(3);
   });
 
   it("are open for clips, unique and listed by start date", () => {

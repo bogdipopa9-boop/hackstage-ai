@@ -24,6 +24,27 @@ Call the ${TOOL_NAME} tool exactly once with color as #RRGGBB hex.`;
 
 type Block = Anthropic.ContentBlockParam;
 
+/**
+ * True for an SVG image URL (by extension, also inside an image proxy's ?url=): the API only takes
+ * raster images (JPEG, PNG, GIF, WebP), and one bad image fails the whole call.
+ */
+export function isSvgUrl(url: string): boolean {
+  let s = url;
+  try {
+    s = decodeURIComponent(url);
+  } catch {
+    // keep the raw URL
+  }
+  return /\.svg(?:$|[?#&])/i.test(s) || /^data:image\/svg/i.test(s);
+}
+
+/** The images the model can look at: the screenshot, then the logo (unless SVG), else the cover. */
+function images(a: AccentArgs): { screenshot?: string; logo?: string; cover?: string } {
+  const usable = (u: string | undefined) => (u && !isSvgUrl(u) ? u : undefined);
+  const logo = usable(a.logoUrl);
+  return { screenshot: usable(a.signals.screenshotUrl), logo, cover: logo ? undefined : usable(a.coverUrl) };
+}
+
 function buildContent(a: AccentArgs): Block[] {
   const content: Block[] = [];
   const img = (url: string, label: string) => {
@@ -31,19 +52,23 @@ function buildContent(a: AccentArgs): Block[] {
     content.push({ type: "image", source: { type: "url", url } });
   };
   const lines = [INTENT, `Festival name: ${a.festival.name}`, `Website: ${a.signals.url}`];
-  if (a.signals.screenshotUrl) img(a.signals.screenshotUrl, "Website screenshot:");
-  if (a.logoUrl) img(a.logoUrl, "Festival logo:");
-  else if (a.coverUrl) img(a.coverUrl, "Festival cover photo:");
+  const { screenshot, logo, cover } = images(a);
+  if (screenshot) img(screenshot, "Website screenshot:");
+  if (logo) img(logo, "Festival logo:");
+  else if (cover) img(cover, "Festival cover photo:");
   if (a.signals.title) lines.push(`Title: ${a.signals.title}`);
   if (a.hint) lines.push(`Direction from the organizer: ${a.hint}`);
   content.push({ type: "text", text: lines.join("\n") });
   return content;
 }
 
-/** One #RRGGBB from the LLM, or null (no images to look at, no API key, a bad answer, a timeout). Never throws. */
+/**
+ * One #RRGGBB from the LLM, or null (no usable image to look at, no API key, a bad answer, an image
+ * that failed to load, a timeout). Never throws.
+ */
 export async function generateAccent(args: AccentArgs): Promise<string | null> {
-  const { signals, logoUrl, coverUrl } = args;
-  if (!signals.screenshotUrl && !logoUrl && !coverUrl) return null;
+  const { screenshot, logo, cover } = images(args);
+  if (!screenshot && !logo && !cover) return null;
   try {
     // Must fit the route's 60 s maxDuration together with the scrape: fail fast, no retries.
     const client = args.client ?? new Anthropic({ apiKey: anthropicApiKey(), timeout: 20_000, maxRetries: 0 });

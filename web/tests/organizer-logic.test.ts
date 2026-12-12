@@ -31,7 +31,7 @@ import {
   matchesFilter,
   summarizeMedia,
 } from "@/lib/client/media-filter";
-import { buttonShape, siteHost, themeWithLogo, withButtonShape } from "@/lib/client/theme-edit";
+import { colorSourceLabel, siteHost, themeWithColor } from "@/lib/client/theme-edit";
 import { videoFileName, withDownload } from "@/lib/client/share";
 import { DEFAULT_THEME } from "@/lib/theme/schema";
 import { listingBody, listingPatch, normalizeWebsite, validateListing, EMPTY_LISTING } from "@/lib/client/listing";
@@ -289,13 +289,28 @@ describe("media inbox filters", () => {
 });
 
 describe("theme tab and share helpers", () => {
-  it("maps button radius to a shape and back", () => {
-    expect(buttonShape("0px")).toBe("square");
-    expect(buttonShape("12px")).toBe("rounded");
-    expect(buttonShape("999px")).toBe("pill");
-    expect(buttonShape("50%")).toBe("pill");
-    expect(withButtonShape(DEFAULT_THEME, "square").button.radius).toBe("0px");
-    expect(DEFAULT_THEME.button.radius).toBe("12px");
+  it("the organizer's colour replaces the accent and keeps the scraped logo", () => {
+    const stored = { version: 3, colors: { primary: "#FFFFFF" }, logoUrl: "https://site/logo.png", colorSource: "default" };
+    expect(themeWithColor(stored, "#0f0")).toEqual({ version: 3, colors: { primary: "#00FF00" }, logoUrl: "https://site/logo.png", colorSource: "manual" });
+    expect(themeWithColor(stored, "rgb(241, 255, 85)")?.colors.primary).toBe("#F1FF55");
+    // An old v2 row is upgraded to v3, its extra keys dropped.
+    expect(themeWithColor({ version: 2, colors: { primary: "#123456", background: "#000" }, fonts: {} }, "#F1FF00")).toEqual({
+      version: 3,
+      colors: { primary: "#F1FF00" },
+      colorSource: "manual",
+    });
+    // No stored theme: starts from the default.
+    expect(themeWithColor(null, "#00FF00")).toEqual({ ...DEFAULT_THEME, colors: { primary: "#00FF00" }, colorSource: "manual" });
+    expect(themeWithColor(stored, "not a colour")).toBeNull();
+  });
+  it("says where the colour came from", () => {
+    const t = (colorSource?: string) => ({ colors: { primary: "#00FF00" }, ...(colorSource ? { colorSource } : {}) }) as Parameters<typeof colorSourceLabel>[0];
+    for (const s of ["theme-color", "css-var", "branding", "css"]) expect(colorSourceLabel(t(s), "x.ro")).toBe("From x.ro");
+    expect(colorSourceLabel(t("llm"), "x.ro")).toBe("Picked from x.ro's look");
+    expect(colorSourceLabel(t("manual"), "x.ro")).toBe("Your colour");
+    expect(colorSourceLabel(t("default"), "x.ro")).toBe("No colour found on x.ro: CrowdCut's default");
+    expect(colorSourceLabel(t(), "x.ro")).toBe("From x.ro");
+    expect(colorSourceLabel(null, "x.ro")).toBe("CrowdCut's default");
   });
   it("site host and file names", () => {
     expect(siteHost("https://www.beach-please.ro/lineup")).toBe("beach-please.ro");
@@ -303,14 +318,6 @@ describe("theme tab and share helpers", () => {
     expect(withDownload("https://x.supabase.co/storage/v1/object/sign/outputs/a.mp4?token=t", "a.mp4")).toBe(
       "https://x.supabase.co/storage/v1/object/sign/outputs/a.mp4?token=t&download=a.mp4",
     );
-  });
-  it("a new logo rewrites theme.logoUrl (the page shows it first)", () => {
-    const stored = { ...DEFAULT_THEME, logoUrl: "https://site/old.png" };
-    const next = themeWithLogo(stored, "https://x.supabase.co/covers/new.png");
-    expect(next?.logoUrl).toBe("https://x.supabase.co/covers/new.png");
-    expect(next?.colors).toEqual(DEFAULT_THEME.colors);
-    expect(themeWithLogo(null, "https://x/new.png")).toBeNull();
-    expect(themeWithLogo({ version: 1 }, "https://x/new.png")).toBeNull();
   });
 });
 
@@ -386,11 +393,17 @@ describe("setup checklist", () => {
     expect(setupStuck("ready", 500)).toBe(false);
     expect(setupStuck("failed", 500)).toBe(false);
   });
-  it("shows real colors and fonts once the theme exists", () => {
-    expect(setupItems("https://beach-please.ro", null)[0].title).toBe("Reading beach-please.ro");
-    const items = setupItems("https://x.ro", { ...DEFAULT_THEME, colors: { ...DEFAULT_THEME.colors, primary: "#00FF00" } });
-    expect(items[2].detail).toBe("Primary #00FF00 · background #000000");
-    expect(items[3].detail).toBe("Space Grotesk for titles · Space Grotesk for text");
+  it("shows the logo and colour once the theme exists", () => {
+    const before = setupItems("https://beach-please.ro", null);
+    expect(before.map((i) => i.title)).toEqual(["Reading beach-please.ro", "Your logo", "Your colour", "Building your festival page"]);
+    expect(before[1].detail).toBe("Header logo, app icon");
+    expect(before[2].detail).toBe("Picking from your site");
+    const scraped = { version: 3, colors: { primary: "#00FF00" }, logoUrl: "https://beach-please.ro/logo.svg" };
+    const items = setupItems("https://www.beach-please.ro", scraped);
+    expect(items[1].detail).toBe("Logo from beach-please.ro");
+    expect(items[2].detail).toBe("Accent #00FF00");
+    expect(setupItems("https://x.ro", scraped, "https://s/up.png")[1].detail).toBe("Using your uploaded logo");
+    expect(setupItems("https://x.ro", DEFAULT_THEME)[1].detail).toBe("No logo found: your name is shown");
     expect(items).toHaveLength(SETUP_STEP_COUNT);
   });
 });

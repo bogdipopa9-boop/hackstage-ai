@@ -9,8 +9,10 @@ import { DEFAULT_ACCENT, ThemeSchema, type ColorSource, type Theme } from "./sch
 /**
  * Festival branding from the website (12 Dec 2026): the logo and ONE brand colour, nothing else.
  * Colour: deterministic signals first (lib/theme/brand-color.ts), the LLM only when they find
- * nothing, CrowdCut's default accent last. The scraped logo is stored in theme.logoUrl; an uploaded
- * logo still wins when the page renders (lib/theme/v2.ts festivalLogo).
+ * nothing, CrowdCut's default accent last (site read, no colour found). When the site could not be
+ * read at all and the LLM gave nothing either, the run ends `failed` and the previous theme stays.
+ * The scraped logo is stored in theme.logoUrl; an uploaded logo still wins when the page renders
+ * (lib/theme/v2.ts festivalLogo).
  */
 export async function runThemeGeneration(
   festivalId: string,
@@ -44,6 +46,16 @@ export async function runThemeGeneration(
         primary = llm;
         colorSource = "llm";
       }
+    }
+    if (!primary && !signals.ok) {
+      // The site could not be read and the LLM had nothing to go on: keep the previous theme and let
+      // the setup screen's failed branch ask the organizer for a colour and a logo.
+      const failed = await db
+        .from("festivals")
+        .update({ theme_source: signals, theme_status: "failed" })
+        .eq("id", festivalId);
+      if (failed.error) throw new Error(`theme_status write failed: ${failed.error.message}`);
+      return { theme_status: "failed", theme: previousTheme };
     }
     const theme: Theme = {
       version: 3,

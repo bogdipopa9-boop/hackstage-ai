@@ -1,3 +1,5 @@
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
 import * as cheerio from "cheerio";
 import { firecrawlApiKey } from "@/lib/env";
 import { pickBrandColor, themeColorFromHtml, type PickedColor } from "./brand-color";
@@ -80,7 +82,8 @@ export function logoFromHtml(html: string, pageUrl: string): { url: string; from
     for (const el of $(scope).toArray()) {
       const { logo, foreign } = marked($(el));
       if (!logo || foreign || $(el).parents("footer").length) continue;
-      const src = absolute($(el).attr("src") ?? $(el).attr("data-src"), pageUrl);
+      // Lazy loaders keep a data: placeholder in src and the real file in data-src.
+      const src = ["src", "data-src", "data-lazy-src"].map((a) => absolute($(el).attr(a), pageUrl)).find(Boolean);
       if (src) return src;
     }
     return undefined;
@@ -119,20 +122,137 @@ export function stylesheetUrls(html: string, pageUrl: string, max = 4): string[]
 }
 
 const CSS_MAX_BYTES = 600_000;
+const MAX_REDIRECTS = 5;
 
-async function fetchText(url: string, ms: number): Promise<string> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { "User-Agent": "Mozilla/5.0 (compatible; CrowdCut/1.0)" } });
-  if (!res.ok) return "";
-  return (await res.text()).slice(0, CSS_MAX_BYTES);
+/** Every IP address a hostname resolves to. Injected in tests so they never hit DNS. */
+export type HostResolver = (host: string) => Promise<string[]>;
+
+export const dnsResolver: HostResolver = async (host) => (await lookup(host, { all: true })).map((a) => a.address);
+
+function v4Private(ip: string): boolean {
+  const [a, b] = ip.split(".").map(Number);
+  return (
+    a === 0 || // 0.0.0.0/8 "this network"
+    a === 10 ||
+    a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) || // CGNAT 100.64/10
+    (a === 169 && b === 254) || // link-local, cloud metadata
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 192 && b === 0 && ip.split(".")[2] === "0") || // 192.0.0/24 IETF protocol assignments
+    (a === 198 && (b === 18 || b === 19)) || // benchmarking 198.18/15
+    a >= 224 // multicast, reserved, broadcast
+  );
+}
+
+/** The 8 hextets of an IPv6 address (a dotted IPv4 tail is folded into the last two), or null. */
+function v6Hextets(ip: string): number[] | null {
+  let s = ip.toLowerCase().replace(/^\[|\]$/g, "").split("%")[0];
+  const v4Tail = /(\d+\.\d+\.\d+\.\d+)$/.exec(s)?.[1];
+  if (v4Tail) {
+    const [a, b, c, d] = v4Tail.split(".").map(Number);
+    s = s.slice(0, -v4Tail.length) + `${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
+  }
+  const halves = s.split("::");
+  if (halves.length > 2) return null;
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const fill = halves.length === 2 ? 8 - head.length - tail.length : 0;
+  const parts = [...head, ...Array<string>(Math.max(0, fill)).fill("0"), ...tail].map((h) => parseInt(h, 16));
+  return parts.length === 8 && parts.every((n) => Number.isInteger(n) && n >= 0 && n <= 0xffff) ? parts : null;
+}
+
+/**
+ * True for an address a server-side fetch must never reach: loopback, private, link-local, CGNAT,
+ * unique-local, multicast, unspecified, and IPv4-mapped / -compatible / NAT64 forms of those.
+ * Anything that does not parse counts as private.
+ */
+export function isPrivateAddress(ip: string): boolean {
+  const kind = isIP(ip.replace(/^\[|\]$/g, "").split("%")[0]);
+  if (kind === 4) return v4Private(ip);
+  if (kind !== 6) return true;
+  const h = v6Hextets(ip);
+  if (!h) return true;
+  const embeddedV4 = () => `${h[6] >> 8}.${h[6] & 0xff}.${h[7] >> 8}.${h[7] & 0xff}`;
+  if (h.slice(0, 6).every((x) => x === 0)) return h[6] === 0 && h[7] <= 1 ? true : v4Private(embeddedV4()); // ::, ::1, ::a.b.c.d
+  if (h.slice(0, 5).every((x) => x === 0) && h[5] === 0xffff) return v4Private(embeddedV4()); // ::ffff:a.b.c.d
+  if (h[0] === 0x64 && h[1] === 0xff9b && h.slice(2, 6).every((x) => x === 0)) return v4Private(embeddedV4()); // NAT64
+  if ((h[0] & 0xfe00) === 0xfc00) return true; // unique-local fc00::/7
+  if ((h[0] & 0xffc0) === 0xfe80) return true; // link-local fe80::/10
+  if ((h[0] & 0xff00) === 0xff00) return true; // multicast
+  return false;
+}
+
+/** The URL is public (isPublicWebUrl) and its host resolves only to public addresses. */
+async function resolvesPublic(url: string, resolve: HostResolver, signal: AbortSignal): Promise<boolean> {
+  if (!isPublicWebUrl(url)) return false;
+  const aborted = new Promise<never>((_, reject) => {
+    if (signal.aborted) reject(signal.reason);
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+  });
+  aborted.catch(() => {});
+  const addresses = await Promise.race([resolve(new URL(url).hostname), aborted]);
+  return addresses.length > 0 && !addresses.some(isPrivateAddress);
+}
+
+/** The body as text, reading at most `max` bytes (the rest is never downloaded). */
+async function cappedText(res: Response, max: number): Promise<string> {
+  if (!res.body) return (await res.text()).slice(0, max);
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (size < max) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    size += value.byteLength;
+  }
+  await reader.cancel().catch(() => {});
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    all.set(c, at);
+    at += c.byteLength;
+  }
+  return new TextDecoder().decode(all.subarray(0, max));
+}
+
+/**
+ * GET of a URL an organizer typed (or a stylesheet it links), guarded against SSRF: redirects are
+ * followed by hand (at most 5) and every hop must be a public http(s) URL whose host resolves only to
+ * public addresses. "" on any failure, a non-2xx answer or a blocked hop. Body capped at 600 kB.
+ * (The check and the connection resolve the name separately; a DNS-rebinding race is not covered.)
+ */
+export async function fetchText(url: string, ms: number, resolve: HostResolver = dnsResolver): Promise<string> {
+  const signal = AbortSignal.timeout(ms);
+  let current = url;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    if (!(await resolvesPublic(current, resolve, signal))) return "";
+    const res = await fetch(current, {
+      signal,
+      redirect: "manual",
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; CrowdCut/1.0)" },
+    });
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get("location");
+      await res.body?.cancel().catch(() => {});
+      if (!location) return "";
+      current = new URL(location, current).toString();
+      continue;
+    }
+    if (!res.ok) return "";
+    return cappedText(res, CSS_MAX_BYTES);
+  }
+  return "";
 }
 
 /** The linked stylesheets' text, fetched in parallel (5 s budget); failures count as empty. */
-export async function fetchStylesheets(urls: readonly string[]): Promise<string> {
-  const texts = await Promise.all(urls.map((u) => fetchText(u, 5000).catch(() => "")));
+export async function fetchStylesheets(urls: readonly string[], resolve: HostResolver = dnsResolver): Promise<string> {
+  const texts = await Promise.all(urls.map((u) => fetchText(u, 5000, resolve).catch(() => "")));
   return texts.join("\n");
 }
 
-type RawPage = {
+export type RawPage = {
   url: string;
   via: "firecrawl" | "fetch";
   html?: string;
@@ -147,7 +267,7 @@ type RawPage = {
  * Logo + colour from a fetched page. Linked stylesheets are fetched only when the HTML has no
  * brand-like theme-color. `loadCss` is injected in tests.
  */
-export async function readSignals(page: RawPage, loadCss: (urls: string[]) => Promise<string> = fetchStylesheets): Promise<SiteSignals> {
+export async function readSignals(page: RawPage, loadCss: (urls: string[]) => Promise<string> = (urls) => fetchStylesheets(urls)): Promise<SiteSignals> {
   const { url, html, branding } = page;
   const images = (branding?.images ?? {}) as Record<string, unknown>;
   const brandLogo = absolute(str(branding?.logo) ?? str(images.logo), url);
@@ -208,18 +328,22 @@ async function viaFirecrawl(url: string): Promise<RawPage | null> {
 }
 
 /** Plain GET of the page (no JavaScript): the fallback when Firecrawl is not set up or fails. */
-async function viaFetch(url: string): Promise<RawPage | null> {
+async function viaFetch(url: string, resolve: HostResolver): Promise<RawPage | null> {
   if (!isPublicWebUrl(url)) return null;
-  const html = await fetchText(url, 10_000);
+  const html = await fetchText(url, 10_000, resolve);
   return html ? { url, via: "fetch", html } : null;
 }
 
-/** Reads a festival site (Firecrawl, else a plain fetch) for its logo and colour. Never throws; ok=false on failure. */
-export async function extractSite(url: string): Promise<SiteSignals> {
+/**
+ * Reads a festival site (Firecrawl, else a plain fetch) for its logo and colour. Never throws;
+ * ok=false on failure. `resolve` (DNS for the SSRF check) is injected in tests.
+ */
+export async function extractSite(url: string, resolve: HostResolver = dnsResolver): Promise<SiteSignals> {
   const fail: SiteSignals = { url, ok: false };
+  if (!isPublicWebUrl(url)) return fail;
   try {
-    const page = (await viaFirecrawl(url).catch(() => null)) ?? (await viaFetch(url).catch(() => null));
-    return page ? await readSignals(page) : fail;
+    const page = (await viaFirecrawl(url).catch(() => null)) ?? (await viaFetch(url, resolve).catch(() => null));
+    return page ? await readSignals(page, (urls) => fetchStylesheets(urls, resolve)) : fail;
   } catch {
     return fail;
   }

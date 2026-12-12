@@ -1,8 +1,31 @@
 # 06 · Theme generation
 
-Each festival gets its own UI, pulled automatically from the festival's real website: fonts, colors, button shape, logo and imagery. Nobody screenshots anything by hand. It runs when the listing is created, and the festival can regenerate or edit the result.
+> **Since 12 Dec 2026 the festival brings only its logo and ONE brand colour.** Everything else on a festival page (black background, fonts, corners, layout) is CrowdCut's fixed UI v2 design. The section right below is the current behaviour; the sections after it ("How it works" to "Applying the theme") describe the earlier full-reskin theme and are kept for history only. Line-up extraction and Timing still apply.
 
-## How it works (overview)
+## Logo + brand colour (current, 12 Dec 2026)
+
+```
+website_url ──► 1. Read the page: Firecrawl (branding + screenshot + rawHtml), else a plain GET of the HTML
+            ──► 2. Logo: Firecrawl branding logo, else an <img> marked "logo" (header first, never sponsor/footer
+                   logos), else the largest apple-touch-icon, else a large or SVG favicon. og:image is never used.
+            ──► 3. Colour, cheapest and most explicit signal first (lib/theme/brand-color.ts):
+                   <meta name="theme-color"> → brand-named CSS custom properties (--brand, --primary, --accent…)
+                   → Firecrawl branding colours → the most used saturated colour in the page's CSS
+                   (inline + up to 4 linked stylesheets). Near-black, near-white, grey and framework
+                   defaults (Bootstrap/WordPress blues) never count.
+            ──► 4. Only when 3 finds nothing: Claude picks one hex from the screenshot / logo / cover
+                   (lib/theme/generate.ts generateAccent, never throws, no SVG images).
+            ──► 5. Save theme v3, theme_status = ready (raw signals in festivals.theme_source).
+```
+
+- **Theme v3** (`lib/theme/schema.ts`): `{ version: 3, colors: { primary }, logoUrl?, colorSource? }`. `colorSource` is one of `theme-color`, `css-var`, `branding`, `css`, `llm`, `default`, `manual` and is shown on the dashboard ("From beach-please.ro", "Your colour"…). Old version 2 rows still parse: only `colors.primary` and `logoUrl` are read.
+- **Logo priority on every screen:** the organizer's uploaded logo (`festivals.logo_path`) always wins over the scraped `theme.logoUrl`; with neither, the festival name is shown in CrowdCut's font.
+- **Colour on screen** (`lib/theme/v2.ts festivalVars`): the stored colour is the raw brand colour. The page draws it lightened (same hue) when it is below 4.5:1 on black, with black or white text on it. Only `--c-primary`, `--c-on-primary` and `--c-accent` are set per festival.
+- **Failure:** a site that cannot be read and gives no colour ends `theme_status = failed` (the previous theme is kept). The setup screen then lets the organizer pick a colour and upload a logo by hand and publish. A site that is read but has no brand-like colour ends `ready` with CrowdCut's default accent (white, `colorSource: "default"`).
+- **Organizer controls:** the create form previews the logo and colour while the website is typed (`POST /api/org/brand-preview`, read-only, works in demo mode); the dashboard Theme tab has the logo upload, one colour picker (saved with `colorSource: "manual"`), "Re-fetch from website" and "Save and publish".
+- **Fetching safety:** organizers type the URL, so server-side fetches accept only public http(s) hosts, follow redirects by hand (each hop re-checked) and refuse hosts that resolve to private, loopback or link-local addresses.
+
+## How it works (overview, before 12 Dec 2026)
 
 ```
 website_url ──► 1. Render in a real headless browser (Firecrawl)

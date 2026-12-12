@@ -1,10 +1,31 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { MIN_TRIM_FRACTION } from "@/lib/trim";
-import { along, clamp, fractionAt, HANDLE_W, keyDelta, span, tenthsText } from "@/lib/client/trim-strip";
+import { MIN_TRIM_FRACTION, type Trim } from "@/lib/trim";
+import {
+  along,
+  clamp,
+  dragKindOf,
+  fractionAt,
+  grabOffset,
+  HANDLE_W,
+  heldKinds,
+  holdOf,
+  holdsReducer,
+  isIdle,
+  keyDelta,
+  moveHold,
+  NO_HOLDS,
+  span,
+  tenthsText,
+  type DragKind,
+  type Holds,
+} from "@/lib/client/trim-strip";
 
-export type DragKind = "start" | "end" | "scrub";
+export type { DragKind };
+
+/** "fast": while a finger moves (coalesced, fastSeek where it exists); "exact": now, frame-accurate. */
+export type SeekMode = "fast" | "exact";
 
 type Props = {
   duration: number;
@@ -16,21 +37,27 @@ type Props = {
   frames: (string | undefined)[];
   /** Square festivals (0 px buttons) get square corners. */
   square: boolean;
-  onTrim: (trim: { start: number; end: number }, moving: "start" | "end") => void;
-  onSeek: (seconds: number) => void;
+  /** The latest trim (from the store). Read in handlers so two fingers never work from a stale copy. */
+  readTrim: () => Trim;
+  onTrim: (trim: Trim, moving: "start" | "end") => void;
+  onSeek: (seconds: number, mode: SeekMode) => void;
+  /** What is held (a handle wins over scrubbing), null once the last finger lifts. */
   onDragChange: (drag: DragKind | null) => void;
 };
 
 /**
  * V2Review trim strip: filmstrip of the clip, dimmed outside the kept part, accent frame and handles
- * around it, white playhead, time tooltip while dragging. Handles work with pointer and keyboard and
- * stay MIN_TRIM_FRACTION of the clip apart.
+ * around it, white playhead, time tooltips while dragging. Handles work with pointer and keyboard and
+ * stay MIN_TRIM_FRACTION of the clip apart. Each finger (pointerId) only moves what it went down on,
+ * so both handles can be dragged at once; the filmstrip doesn't scrub while a handle is held.
  */
-export function TrimStrip({ duration, start, end, time, frames, square, onTrim, onSeek, onDragChange }: Props) {
+export function TrimStrip({ duration, start, end, time, frames, square, readTrim, onTrim, onSeek, onDragChange }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<{ which: DragKind; off: number } | null>(null);
-  const [drag, setDrag] = useState<DragKind | null>(null);
-  const [tipAt, setTipAt] = useState(0);
+  // Bookkeeping for handlers (always current) and a copy for rendering.
+  const holdsRef = useRef<Holds>(NO_HOLDS);
+  const [holds, setHolds] = useState<Holds>(NO_HOLDS);
+  // Last scrub position, where play resumes after scrubbing.
+  const scrubAt = useRef(0);
 
   const d = duration;
   const minGap = d * MIN_TRIM_FRACTION;
@@ -43,72 +70,71 @@ export function TrimStrip({ duration, start, end, time, frames, square, onTrim, 
     return box ? fractionAt(e.clientX, box.left, box.width) : 0;
   };
 
-  const setDragging = (which: DragKind | null) => {
-    setDrag(which);
-    onDragChange(which);
+  const commit = (next: Holds) => {
+    const prev = holdsRef.current;
+    if (next === prev) return;
+    holdsRef.current = next;
+    setHolds(next);
+    const was = dragKindOf(prev);
+    const now = dragKindOf(next);
+    if (isIdle(next)) {
+      // Last finger up: play resumes inside the kept part (from its start after a trim).
+      onSeek(next.trimmed ? readTrim().start : scrubAt.current, "exact");
+    }
+    if (was !== now) onDragChange(now);
   };
 
-  const apply = (which: DragKind, seconds: number) => {
-    if (which === "start") {
-      const s = clamp(seconds, 0, end - minGap);
-      onTrim({ start: s, end }, "start");
-      setTipAt(s);
-    } else if (which === "end") {
-      const e = clamp(seconds, start + minGap, d);
-      onTrim({ start, end: e }, "end");
-      setTipAt(e);
-    } else {
-      const t = clamp(seconds, start, end);
-      onSeek(t);
-      setTipAt(t);
-    }
+  const apply = (which: DragKind, f: number, off: number) => {
+    const t = readTrim();
+    const res = moveHold({ which, off }, f, t, d, minGap);
+    if (res.trim && which !== "scrub" && (res.trim.start !== t.start || res.trim.end !== t.end)) onTrim(res.trim, which);
+    if (which === "scrub") scrubAt.current = res.at;
+    onSeek(res.at, "fast");
   };
 
   const down = (which: DragKind, e: PointerEvent<HTMLElement>) => {
-    if (e.button !== 0) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
+    const f = frac(e);
+    const off = grabOffset(which, f, readTrim(), d);
+    const next = holdsReducer(holdsRef.current, { type: "down", pointer: e.pointerId, which, off });
+    if (next === holdsRef.current) return; // refused: this finger controls nothing
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
       // synthetic events
     }
-    const f = frac(e);
-    const base = which === "start" ? fs : which === "end" ? fe : f;
-    dragRef.current = { which, off: which === "scrub" ? 0 : f - base };
-    setDragging(which);
-    apply(which, base * d);
+    commit(next);
+    apply(which, f, off);
   };
 
   const move = (e: PointerEvent<HTMLElement>) => {
-    const g = dragRef.current;
-    if (!g) return;
-    apply(g.which, (frac(e) - g.off) * d);
+    const h = holdOf(holdsRef.current, e.pointerId);
+    if (h) apply(h.which, frac(e), h.off);
   };
 
-  const up = () => {
-    const g = dragRef.current;
-    if (!g) return;
-    dragRef.current = null;
-    setDragging(null);
-    // After moving the end, play the kept part again from its start (as in the mockup).
-    if (g.which === "end") onSeek(start);
+  // pointerup, pointercancel and lostpointercapture all end that one pointer (idempotent).
+  const up = (e: PointerEvent<HTMLElement>) => {
+    commit(holdsReducer(holdsRef.current, { type: "up", pointer: e.pointerId }));
   };
 
   const key = (which: "start" | "end", e: KeyboardEvent<HTMLDivElement>) => {
     const delta = keyDelta(e.key, e.shiftKey, d);
     if (delta === null) return;
     e.preventDefault();
+    const t = readTrim();
     if (which === "start") {
-      const s = clamp(start + delta, 0, end - minGap);
-      onTrim({ start: s, end }, "start");
-      onSeek(s);
+      const s = clamp(t.start + delta, 0, t.end - minGap);
+      onTrim({ start: s, end: t.end }, "start");
+      onSeek(s, "exact");
     } else {
-      onTrim({ start, end: clamp(end + delta, start + minGap, d) }, "end");
-      onSeek(start);
+      onTrim({ start: t.start, end: clamp(t.end + delta, t.start + minGap, d) }, "end");
+      onSeek(t.start, "exact");
     }
   };
 
-  const trimming = drag === "start" || drag === "end";
+  const held = heldKinds(holds);
+  const trimming = held.start || held.end;
   const handle = (which: "start" | "end") => ({
     role: "slider" as const,
     tabIndex: 0,
@@ -118,6 +144,12 @@ export function TrimStrip({ duration, start, end, time, frames, square, onTrim, 
     "aria-valuenow": Number((which === "start" ? start : end).toFixed(1)),
     "aria-valuetext": `Clip ${which === "start" ? "starts" : "ends"} at ${tenthsText(which === "start" ? start : end)}`,
   });
+  // Time tooltips: one per held thing. With both handles held they sit outside the pair so they never overlap.
+  const both = held.start && held.end;
+  const tips: { at: number; shift: string }[] = [];
+  if (held.start) tips.push({ at: start, shift: both ? "calc(-100% + 8px)" : "-50%" });
+  if (held.end) tips.push({ at: end, shift: both ? "-8px" : "-50%" });
+  if (held.scrub && !trimming) tips.push({ at: time, shift: "-50%" });
 
   return (
     <div ref={boxRef} className="relative h-[52px] select-none">
@@ -126,8 +158,9 @@ export function TrimStrip({ duration, start, end, time, frames, square, onTrim, 
         style={{ left: HANDLE_W, right: HANDLE_W }}
         onPointerDown={(e) => down("scrub", e)}
         onPointerMove={(e) => move(e)}
-        onPointerUp={() => up()}
-        onPointerCancel={() => up()}
+        onPointerUp={(e) => up(e)}
+        onPointerCancel={(e) => up(e)}
+        onLostPointerCapture={(e) => up(e)}
       >
         {frames.map((src, i) =>
           src ? (
@@ -158,8 +191,9 @@ export function TrimStrip({ duration, start, end, time, frames, square, onTrim, 
         {...handle("start")}
         onPointerDown={(e) => down("start", e)}
         onPointerMove={(e) => move(e)}
-        onPointerUp={() => up()}
-        onPointerCancel={() => up()}
+        onPointerUp={(e) => up(e)}
+        onPointerCancel={(e) => up(e)}
+        onLostPointerCapture={(e) => up(e)}
         onKeyDown={(e) => key("start", e)}
         className="trim-handle absolute inset-y-0 flex touch-none cursor-ew-resize items-center justify-center bg-fest-primary outline-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white"
         style={{ left: span(fs), width: HANDLE_W, borderRadius: square ? 0 : "8px 0 0 8px" }}
@@ -172,8 +206,9 @@ export function TrimStrip({ duration, start, end, time, frames, square, onTrim, 
         {...handle("end")}
         onPointerDown={(e) => down("end", e)}
         onPointerMove={(e) => move(e)}
-        onPointerUp={() => up()}
-        onPointerCancel={() => up()}
+        onPointerUp={(e) => up(e)}
+        onPointerCancel={(e) => up(e)}
+        onLostPointerCapture={(e) => up(e)}
         onKeyDown={(e) => key("end", e)}
         className="trim-handle absolute inset-y-0 flex touch-none cursor-ew-resize items-center justify-center bg-fest-primary outline-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white"
         style={{ left: along(fe), width: HANDLE_W, borderRadius: square ? 0 : "0 8px 8px 0" }}
@@ -183,15 +218,20 @@ export function TrimStrip({ duration, start, end, time, frames, square, onTrim, 
         </svg>
       </div>
 
-      {drag ? (
+      {tips.map(({ at, shift }, i) => (
         <div
+          key={i}
           aria-hidden="true"
-          className="pointer-events-none absolute -top-7 w-16 -translate-x-1/2 text-center text-xs font-bold tabular-nums tracking-[0.03em] text-white"
-          style={{ left: along(clamp(tipAt / d, 0, 1)) }}
+          className="pointer-events-none absolute -top-7 w-16 text-center text-xs font-bold tabular-nums tracking-[0.03em] text-white"
+          style={{
+            left: along(clamp(at / d, 0, 1)),
+            transform: `translateX(${shift})`,
+            textAlign: shift === "-50%" ? "center" : i === 0 ? "right" : "left",
+          }}
         >
-          {tenthsText(tipAt)}
+          {tenthsText(at)}
         </div>
-      ) : null}
+      ))}
     </div>
   );
 }

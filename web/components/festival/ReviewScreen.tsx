@@ -5,15 +5,21 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { applyCountLimit, issueLabel, itemTrim, useMediaStore, type MediaItem } from "@/lib/client/media-store";
 import { extractThumbnails, THUMB_COUNT } from "@/lib/client/thumbnails";
-import { lengthText } from "@/lib/client/trim-strip";
+import { END_SLACK, pillText } from "@/lib/client/trim-strip";
 import { isSquareTheme } from "@/lib/theme/v2";
+import { NAV_BACK, NAV_FORWARD } from "@/components/app/PageTransition";
 import { useFestival } from "./FestivalProvider";
 import { CloseIcon, GLASS } from "./RoundButton";
-import { TrimStrip, type DragKind } from "./TrimStrip";
+import { TrimStrip, type DragKind, type SeekMode } from "./TrimStrip";
 
 /** Pointer travel (px) that counts as a swipe between clips. */
 const SWIPE_PX = 50;
 const CLIP_TINT = 0.2;
+
+/** A seek that hasn't finished after this long (ms) no longer holds back the next one. */
+const SEEK_WAIT_MS = 250;
+/** readyState from which currentTime can be set (HTMLMediaElement.HAVE_METADATA). */
+const HAVE_METADATA = 1;
 
 function prefersReducedMotion(): boolean {
   try {
@@ -42,7 +48,7 @@ export function ReviewScreen() {
   }, [festival.slug]);
 
   useEffect(() => {
-    if (rawItems.length === 0) router.replace(home);
+    if (rawItems.length === 0) router.replace(home, { transitionTypes: [NAV_BACK] });
   }, [rawItems.length, router, home]);
 
   const at = Math.min(index, items.length - 1);
@@ -64,25 +70,15 @@ export function ReviewScreen() {
         onSwipe={(dir) => items.length > 1 && go(at + dir)}
       />
 
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[170px] bg-gradient-to-b from-black/55 to-transparent" />
-
-      <button type="button" aria-label="Discard this clip" onClick={discard} className={`absolute left-5 top-14 h-12 w-12 ${GLASS}`}>
+      <button type="button" aria-label="Discard this clip" onClick={discard} className={`absolute left-5 top-[var(--top)] h-12 w-12 ${GLASS}`}>
         <CloseIcon />
       </button>
 
-      <div className="pointer-events-none absolute inset-x-[88px] top-[63px] flex flex-col items-center gap-2">
-        <Pill item={current} />
-        {current.issue ? (
-          <div className="rounded-lg bg-[#261512] px-2.5 py-1 text-xs font-extrabold uppercase text-[#FF6F66]">
-            {issueLabel(current.issue)}
-          </div>
-        ) : null}
-      </div>
-
       <Link
-        href={`${home}/submit`}
+        href={festival.artists.length ? `${home}/artist` : `${home}/submit`}
         aria-label="Next"
-        className="absolute right-5 top-14 flex h-12 w-12 items-center justify-center rounded-full bg-white focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white"
+        transitionTypes={[NAV_FORWARD]}
+        className="press-round press-dark absolute right-5 top-[var(--top)] flex h-12 w-12 items-center justify-center rounded-full bg-white focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white"
       >
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
           <path d="M5 12h14M13 6l6 6-6 6" />
@@ -112,16 +108,70 @@ export function ReviewScreen() {
   );
 }
 
-function Pill({ item }: { item: MediaItem }) {
-  const { start, end } = itemTrim(item);
-  return (
-    <div className="flex h-[34px] items-center rounded-fest-pill bg-fest-primary px-3.5 text-[13px] font-bold tracking-[0.05em] tabular-nums text-fest-on-primary">
-      {item.type === "video" ? lengthText(end - start) : "PHOTO"}
-    </div>
-  );
+/**
+ * play() that falls back to muted when the browser blocks sound (iOS / Chrome without a user gesture).
+ * AbortError only means a pause() or a new source interrupted it: nothing to fix. `wanted` says whether
+ * playback is still wanted when the promise settles; `blocked` runs when even muted play fails.
+ */
+function playWithFallback(v: HTMLVideoElement, wanted: () => boolean, blocked: () => void) {
+  v.play().catch((err: unknown) => {
+    const name = err instanceof DOMException ? err.name : "";
+    if (name === "AbortError" || !wanted()) return;
+    if (name === "NotAllowedError" && !v.muted) {
+      v.muted = true;
+      v.play().catch((e2: unknown) => {
+        if (wanted() && !(e2 instanceof DOMException && e2.name === "AbortError")) blocked();
+      });
+    } else {
+      blocked();
+    }
+  });
 }
 
-/** One clip: the full-screen video (or photo), tap to play/pause, swipe for the next clip, and the bottom row. */
+/** Seeks waiting for the next animation frame: only the latest wanted position is kept. */
+type SeekQueue = { pending: { t: number; fast: boolean } | null; frame: number; lastAt: number };
+
+/**
+ * "fast" (a moving finger): coalesced to at most one seek per animation frame, the last one asked for
+ * wins, fastSeek where it exists. "exact": applied now, frame-accurate. Before the metadata is loaded
+ * the seek stays pending and onLoadedMetadata applies it.
+ */
+function queueSeek(q: SeekQueue, video: () => HTMLVideoElement | null, t: number, mode: SeekMode) {
+  q.pending = { t, fast: mode === "fast" };
+  if (mode === "exact") {
+    cancelAnimationFrame(q.frame);
+    flushSeek(q, video);
+  } else if (!q.frame) {
+    q.frame = requestAnimationFrame(() => flushSeek(q, video));
+  }
+}
+
+function flushSeek(q: SeekQueue, video: () => HTMLVideoElement | null) {
+  q.frame = 0;
+  const v = video();
+  const p = q.pending;
+  if (!v || !p || v.readyState < HAVE_METADATA) return;
+  // iOS: a seek that is still decoding gets thrown away by the next one; let it land (briefly) first.
+  if (p.fast && v.seeking && performance.now() - q.lastAt < SEEK_WAIT_MS) {
+    q.frame = requestAnimationFrame(() => flushSeek(q, video));
+    return;
+  }
+  q.pending = null;
+  q.lastAt = performance.now();
+  if (p.fast && typeof v.fastSeek === "function") v.fastSeek(p.t);
+  else v.currentTime = p.t;
+}
+
+/** Moves the playhead to the kept start when it stands outside the kept part (or at its very end). */
+function intoKeptPart(v: HTMLVideoElement, trim: { start: number; end: number }) {
+  if (v.readyState < HAVE_METADATA) return; // onLoadedMetadata puts it there
+  if (v.currentTime < trim.start || v.currentTime >= trim.end - END_SLACK) v.currentTime = trim.start;
+}
+
+/**
+ * One clip: the full-screen video (or photo), tap to play/pause, swipe for the next clip, the top
+ * gradient and pill (the pill counts down the kept part as it plays), and the bottom row.
+ */
 function ClipView({ item, square, onSwipe }: { item: MediaItem; square: boolean; onSwipe: (dir: 1 | -1) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
@@ -137,6 +187,14 @@ function ClipView({ item, square, onSwipe }: { item: MediaItem; square: boolean;
   useEffect(() => {
     trimRef.current = trim;
   });
+  const seeks = useRef<SeekQueue>({ pending: null, frame: 0, lastAt: 0 });
+  useEffect(() => {
+    const q = seeks.current;
+    return () => cancelAnimationFrame(q.frame);
+  }, []);
+
+  /** The latest trim, straight from the store (handlers must never work from a render-time copy). */
+  const readTrim = useCallback(() => itemTrim(useMediaStore.getState().items.find((i) => i.id === item.id) ?? item), [item]);
 
   // Filmstrip frames, extracted once per clip.
   useEffect(() => {
@@ -151,11 +209,11 @@ function ClipView({ item, square, onSwipe }: { item: MediaItem; square: boolean;
     return () => ctrl.abort();
   }, [isVideo, item.url, duration]);
 
-  const seek = useCallback((t: number) => {
-    const v = videoRef.current;
-    if (v && Number.isFinite(t)) v.currentTime = t;
+  const seek = (t: number, mode: SeekMode) => {
+    if (!Number.isFinite(t)) return;
     setTime(t);
-  }, []);
+    queueSeek(seeks.current, () => videoRef.current, t, mode);
+  };
 
   const active = isVideo && playing && !drag;
 
@@ -167,16 +225,16 @@ function ClipView({ item, square, onSwipe }: { item: MediaItem; square: boolean;
       v.pause();
       return;
     }
-    const { start, end } = trimRef.current;
-    if (v.currentTime < start || v.currentTime >= end - 0.05) v.currentTime = start;
-    v.play().catch(() => {
-      if (!v.muted) {
-        v.muted = true;
-        v.play().catch(() => setPlaying(false));
-      } else {
-        setPlaying(false);
-      }
-    });
+    intoKeptPart(v, trimRef.current);
+    let live = true;
+    playWithFallback(
+      v,
+      () => live,
+      () => setPlaying(false),
+    );
+    return () => {
+      live = false;
+    };
   }, [active, isVideo]);
 
   // Playhead and looping inside the kept part.
@@ -190,6 +248,8 @@ function ClipView({ item, square, onSwipe }: { item: MediaItem; square: boolean;
         if (v.currentTime >= end - 0.03 || v.ended) {
           v.currentTime = start;
           if (v.paused) void v.play().catch(() => {});
+        } else if (v.currentTime < start - 0.25) {
+          v.currentTime = start; // e.g. a keyframe before the kept start after fastSeek
         }
         setTime(v.currentTime);
       }
@@ -201,7 +261,15 @@ function ClipView({ item, square, onSwipe }: { item: MediaItem; square: boolean;
 
   const togglePlay = () => {
     const v = videoRef.current;
-    if (v && !playing) v.muted = false; // a tap is a user gesture: sound is allowed now
+    if (v && !playing) {
+      // A tap is a user gesture: unmute and call play() right here, inside it. iOS only allows sound
+      // when play() runs in the gesture itself (the effect below runs too late for that).
+      v.muted = false;
+      if (!drag) {
+        intoKeptPart(v, trimRef.current);
+        v.play().catch(() => {}); // a refusal is handled by the effect's play()
+      }
+    }
     setPlaying((p) => !p);
   };
 
@@ -235,7 +303,9 @@ function ClipView({ item, square, onSwipe }: { item: MediaItem; square: boolean;
             aria-label="Your clip"
             className="h-full w-full object-cover"
             onLoadedMetadata={(e) => {
-              e.currentTarget.currentTime = trimRef.current.start;
+              const p = seeks.current.pending;
+              seeks.current.pending = null;
+              e.currentTarget.currentTime = p ? p.t : trimRef.current.start;
             }}
           />
         ) : (
@@ -247,6 +317,29 @@ function ClipView({ item, square, onSwipe }: { item: MediaItem; square: boolean;
           className="pointer-events-none absolute inset-x-0 bottom-0 h-[360px]"
           style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.7) 45%, #000 80%, #000 100%)" }}
         />
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/55 to-transparent"
+        style={{ height: "calc(var(--top) + 114px)" }}
+      />
+
+      <div className="pointer-events-none absolute inset-x-[88px] flex flex-col items-center gap-2" style={{ top: "calc(var(--top) + 7px)" }}>
+        <div className="flex h-[34px] items-center rounded-fest-pill bg-fest-primary px-3.5 text-[13px] font-bold tracking-[0.05em] tabular-nums text-fest-on-primary">
+          {pillText({
+            video: item.type === "video",
+            start: trim.start,
+            end: trim.end,
+            time,
+            trimming: drag === "start" || drag === "end",
+          })}
+        </div>
+        {item.issue ? (
+          <div className="rounded-lg bg-[#261512] px-2.5 py-1 text-xs font-extrabold uppercase text-[#FF6F66]">
+            {issueLabel(item.issue)}
+          </div>
+        ) : null}
       </div>
 
       {isVideo ? (
@@ -277,11 +370,9 @@ function ClipView({ item, square, onSwipe }: { item: MediaItem; square: boolean;
               time={time}
               frames={frames}
               square={square}
-              onTrim={(t, moving) => {
-                useMediaStore.getState().setTrim(item.id, t, moving);
-                seek(moving === "start" ? t.start : t.end);
-              }}
-              onSeek={seek}
+              readTrim={readTrim}
+              onTrim={(t, moving) => useMediaStore.getState().setTrim(item.id, t, moving)}
+              onSeek={(t, mode) => seek(t, mode)}
               onDragChange={setDrag}
             />
           </div>

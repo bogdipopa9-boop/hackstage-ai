@@ -75,8 +75,9 @@ export function useBrandPreview(website: string) {
 }
 
 /**
- * "FROM YOUR WEBSITE" (Create listing): status line, the found logo on black, the colour swatch and
- * the festival camera screen with that logo and colour. An uploaded logo wins over the found one.
+ * "FROM YOUR WEBSITE" (Create listing): status line, the found colour swatch and the festival camera
+ * screen with that colour and logo. The found logo itself sits in the form's Logo slot; an uploaded
+ * logo wins over it here too.
  */
 export function WebsitePreview({ state, name, uploadedLogo }: { state: PreviewState; name: string; uploadedLogo: string | null }) {
   const preview = state.kind === "done" ? state.preview : null;
@@ -95,23 +96,10 @@ export function WebsitePreview({ state, name, uploadedLogo }: { state: PreviewSt
           {previewStatus(state)}
         </span>
       </div>
-      {logo || color ? (
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-          <div className="flex h-[72px] min-w-0 items-center justify-center overflow-hidden rounded-[14px] border border-[#1F1F1F] bg-black px-3">
-            {logo ? (
-              <img src={logo} alt="Your logo" className="max-h-[48px] max-w-full object-contain" />
-            ) : (
-              <span className="text-xs text-[#6A6A6A]">No logo found</span>
-            )}
-          </div>
-          <div className="flex h-[72px] items-center gap-2.5 rounded-[14px] border border-[#1F1F1F] bg-[#0C0C0C] px-3">
-            <span
-              className="h-10 w-10 shrink-0 rounded-[10px] border border-[#2A2A2A]"
-              style={{ background: color ?? "transparent" }}
-              aria-hidden="true"
-            />
-            <span className="font-mono text-sm text-white">{color ?? "No colour"}</span>
-          </div>
+      {color ? (
+        <div className="flex items-center gap-2.5 self-start rounded-[14px] border border-[#1F1F1F] bg-[#0C0C0C] py-2.5 pl-2.5 pr-4">
+          <span className="h-9 w-9 shrink-0 rounded-[10px] border border-[#2A2A2A]" style={{ background: color }} aria-hidden="true" />
+          <span className="font-mono text-sm text-white">{color}</span>
         </div>
       ) : null}
       <div className={`mx-auto mt-1 transition-opacity duration-300 ${loading ? "opacity-50" : "opacity-100"}`}>

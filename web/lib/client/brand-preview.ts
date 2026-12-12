@@ -78,3 +78,19 @@ export function previewStatus(state: PreviewState): string {
     }
   }
 }
+
+/**
+ * What the form's Logo slot shows before anything is uploaded: a hint while the site is read, or
+ * the logo found on it (with its source and the way back to it after an upload). Null: the slot
+ * stays empty ("Add your logo").
+ */
+export type LogoSlotHint =
+  | { kind: "loading"; text: string }
+  | { kind: "found"; url: string; caption: string; useLabel: string };
+
+export function logoSlotHint(state: PreviewState): LogoSlotHint | null {
+  if (state.kind === "loading") return { kind: "loading", text: `Looking on ${state.host}…` };
+  if (state.kind !== "done" || !state.preview.logoUrl) return null;
+  const { host, logoUrl } = state.preview;
+  return { kind: "found", url: logoUrl, caption: `From ${host}`, useLabel: `Use the one from ${host}` };
+}

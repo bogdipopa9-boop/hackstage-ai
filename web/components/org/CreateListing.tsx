@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api, ApiClientError, errorText } from "@/lib/client/api";
+import { logoSlotHint } from "@/lib/client/brand-preview";
 import { EMPTY_LISTING, listingBody, validateListing, type ListingDraft, type ListingErrors } from "@/lib/client/listing";
 import type { Festival } from "@/lib/types/db";
 import { useBrandPreview, WebsitePreview } from "./BrandPreview";
@@ -72,6 +73,12 @@ export function CreateListing() {
           onCoverPreview={setCoverPreview}
           onLogoPreview={setLogoPreview}
           onWebsiteBlur={brand.check}
+          logoHint={logoSlotHint(brand.state)}
+          onUseFoundLogo={() => {
+            // No logo_path: the server keeps the logo it finds on the site (theme.logoUrl).
+            change({ logo_path: undefined });
+            setLogoPreview(null);
+          }}
           onUploading={(b) => setUploading((n) => Math.max(0, n + (b ? 1 : -1)))}
         />
         {error ? (

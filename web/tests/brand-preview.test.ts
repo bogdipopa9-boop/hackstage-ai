@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brandPreviewResult, previewStatus, previewTheme, previewWebsite, type BrandPreview } from "@/lib/client/brand-preview";
+import { brandPreviewResult, logoSlotHint, previewStatus, previewTheme, previewWebsite, type BrandPreview } from "@/lib/client/brand-preview";
 import { normalizeWebsite as listingNormalize } from "@/lib/client/listing";
 import { ThemeSchema } from "@/lib/theme/schema";
 import { brandPreviewSchema } from "@/lib/validation/brand-preview";
@@ -98,5 +98,20 @@ describe("previewStatus", () => {
     expect(previewStatus({ kind: "done", preview: { ...found, logoUrl: null } })).toMatch(/^Found your colour/);
     expect(previewStatus({ kind: "done", preview: { ...found, color: null } })).toMatch(/^Found your logo\./);
     expect(previewStatus({ kind: "done", preview: { ...found, logoUrl: null, color: null } })).toMatch(/^No logo or colour/);
+  });
+});
+
+describe("logoSlotHint", () => {
+  it("shows the found logo with its source, a hint while reading, else nothing", () => {
+    expect(logoSlotHint({ kind: "done", preview: found })).toEqual({
+      kind: "found",
+      url: "https://beach-please.ro/logo.svg",
+      caption: "From beach-please.ro",
+      useLabel: "Use the one from beach-please.ro",
+    });
+    expect(logoSlotHint({ kind: "loading", host: "tiff.ro" })).toEqual({ kind: "loading", text: "Looking on tiff.ro…" });
+    expect(logoSlotHint({ kind: "done", preview: { ...found, logoUrl: null } })).toBeNull();
+    expect(logoSlotHint({ kind: "error", host: "tiff.ro" })).toBeNull();
+    expect(logoSlotHint({ kind: "idle" })).toBeNull();
   });
 });

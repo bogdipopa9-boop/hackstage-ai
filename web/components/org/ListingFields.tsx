@@ -1,5 +1,6 @@
 "use client";
 
+import type { LogoSlotHint } from "@/lib/client/brand-preview";
 import type { ListingDraft, ListingErrors } from "@/lib/client/listing";
 import { CityField } from "./CityField";
 import { ImageSlot } from "./ImageSlot";
@@ -16,6 +17,8 @@ export function ListingFields({
   onCoverPreview,
   onLogoPreview,
   onWebsiteBlur,
+  logoHint,
+  onUseFoundLogo,
 }: {
   draft: ListingDraft;
   errors: ListingErrors;
@@ -29,6 +32,10 @@ export function ListingFields({
   onLogoPreview?: (url: string) => void;
   /** The website field lost focus (Create listing reads the site at once). */
   onWebsiteBlur?: () => void;
+  /** Create listing: the logo found on the website (or a hint while it is read) for the empty Logo slot. */
+  logoHint?: LogoSlotHint | null;
+  /** Create listing: drop the uploaded logo and use the found one again. */
+  onUseFoundLogo?: () => void;
 }) {
   const err = (k: keyof ListingErrors) =>
     errors[k] ? <span className={ERROR_TEXT}>{errors[k]}</span> : null;
@@ -106,6 +113,8 @@ export function ListingFields({
             onLogoPreview?.(url);
           }}
           onBusy={onUploading}
+          hint={logoHint}
+          onUseFound={onUseFoundLogo}
         />
       </div>
     </>

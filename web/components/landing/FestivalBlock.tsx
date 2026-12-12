@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { formatDateRange, formatDistance } from "@/lib/client/landing";
 import type { FestivalListItem } from "@/lib/data/festivals";
 
 /**
  * Landing block (spec 05): cover fills the block and fades to black; name + city · dates bottom-right.
- * Expanded: 360 px, "Closest to you" tag, white arrow. Tap gets a white edge, then the festival fades in.
+ * Expanded: 360 px, "Closest to you" tag, white arrow. Tap fades the festival in (press feedback comes from globals.css).
  */
 export function FestivalBlock({
   festival,
@@ -18,16 +17,13 @@ export function FestivalBlock({
   expanded?: boolean;
   distanceKm?: number | null;
 }) {
-  const [tapped, setTapped] = useState(false);
   return (
     <Link
       href={`/f/${festival.slug}`}
-      onClick={() => setTapped(true)}
-      className="relative block overflow-hidden border border-[#2A2A2A] bg-[#111111] transition-[border-color,box-shadow] duration-200 hover:border-[#4A4A4A]"
+      className="relative block overflow-hidden border border-[#2A2A2A] bg-[#111111] transition-[border-color] duration-200 hover:border-[#4A4A4A]"
       style={{
         height: expanded ? 360 : 180,
         borderRadius: expanded ? 20 : 18,
-        boxShadow: tapped ? "0 0 0 2px #FFFFFF" : undefined,
       }}
     >
       {festival.cover_url ? (

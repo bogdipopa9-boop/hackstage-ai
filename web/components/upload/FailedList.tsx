@@ -46,7 +46,7 @@ export function FailedList({
             <div key={f.key} className="flex items-center gap-3">
               <FileThumb url={f.previewUrl} type={f.type} />
               <div className="flex-1 truncate text-[13px] font-extrabold uppercase">{f.name}</div>
-              <span className="text-[13px] font-extrabold text-fest-primary">SENT</span>
+              <span className="text-[13px] font-extrabold text-[#8A8A8A]">SENT</span>
             </div>
           ),
         )}
@@ -56,7 +56,7 @@ export function FailedList({
           <button
             type="button"
             onClick={onRetry}
-            className="h-[52px] rounded-fest-pill bg-fest-primary text-sm font-extrabold uppercase tracking-[0.05em] text-fest-on-primary"
+            className="h-[52px] rounded-fest-btn bg-fest-primary text-sm font-extrabold uppercase tracking-[0.05em] text-fest-on-primary focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white"
           >
             Retry {clips(failed.length)}
           </button>

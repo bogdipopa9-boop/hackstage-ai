@@ -18,6 +18,11 @@ export async function patchFestival(id: string, body: Record<string, unknown>): 
   await api(`/api/festivals/${id}`, { method: "PATCH", body });
 }
 
+/** Settings → Delete festival (added 12 Dec): removes the festival, its clips, videos and files. */
+export async function deleteFestival(id: string): Promise<{ deleted: true; clips: number; videos: number }> {
+  return api(`/api/festivals/${id}`, { method: "DELETE" });
+}
+
 /**
  * Own festival state for the setup screen and the dashboard: polls every 3 s while the theme is in
  * one of `pollWhile` (default: generating), and (re)fetches the logo and colour from the website (optional hint for the LLM colour fallback).

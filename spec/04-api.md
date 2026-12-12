@@ -14,6 +14,7 @@ Since 12 Dec, sign-in is email + password for fans and festival accounts (no ema
 | `GET /api/festivals/:slug` | public | One published festival: `{ id, slug, name, website_url, cover_url, theme }` |
 | `POST /api/festivals` | festival account | Create. Body `{ name, website_url, cover_path?, logo_path?, city, starts_on, ends_on, lat?, lng? }`. Generates a unique slug, inserts, then starts theme generation (fire and forget). Returns the festival. |
 | `PATCH /api/festivals/:id` | owner | Update `name`, `website_url`, `cover_path`, `logo_path`, `city`, `starts_on`, `ends_on`, `lat`, `lng`, `is_published` |
+| `DELETE /api/festivals/:id` | owner | Added on 12 Dec 2026 by Razvan's request (Settings → Delete festival). Deletes the festival with its clips, videos and their files, and its cover + logo (unless another of the owner's festivals uses the same file). Returns `{ deleted: true, clips, videos }` (counts removed). 409 `demo_mode` in demo mode. |
 | `POST /api/festivals/:id/artists/extract` | owner | Added on 12 Dec 2026 by Razvan's request. Reads the line-up from `website_url` (file 06), merges new names into the saved `artists` (existing ids stay) and returns `{ artists, found }`. A site without a line-up is not an error: `found: 0`, the list is left as it was. `maxDuration` 60. |
 | `GET /api/org/festivals` | festival account | The caller's own festivals, published or not |
 | `POST /api/org/cover-upload` | festival account | Body `{ kind: 'cover' \| 'logo', mime_type }`. Returns a signed upload URL for bucket `covers`: `{ path, signed_url, token }` |

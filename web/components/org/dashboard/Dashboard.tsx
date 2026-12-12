@@ -116,7 +116,9 @@ export function Dashboard({
             <AccountTab
               me={me}
               email={email}
-              published={festival.is_published}
+              festival={festival}
+              clips={stats.total}
+              videos={videos.jobs.length}
               onMe={setMe}
               onPublishChange={setPublished}
               onOpenListing={() => go("listing")}

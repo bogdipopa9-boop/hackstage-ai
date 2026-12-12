@@ -1,4 +1,4 @@
-// Dashboard tabs (spec 05). Desktop: sidebar Videos / Media inbox / Listing / Theme + account menu.
+// Dashboard tabs (spec 05). Desktop: sidebar Videos / Media inbox / Listing / Theme / Settings + account menu.
 // Phone (OrgPhone): bottom bar Videos / Inbox / Look / Settings.
 
 export type DashboardTab = "videos" | "inbox" | "listing" | "theme" | "account";
@@ -14,6 +14,7 @@ export const SIDEBAR_TABS: readonly { tab: DashboardTab; label: string }[] = [
   { tab: "inbox", label: "Media inbox" },
   { tab: "listing", label: "Listing" },
   { tab: "theme", label: "Theme" },
+  { tab: "account", label: "Settings" },
 ];
 
 export const PHONE_TABS: readonly { tab: DashboardTab; label: string; icon: string }[] = [

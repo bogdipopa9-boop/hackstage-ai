@@ -339,14 +339,14 @@
     },
     "v2n1": {
       "fill": "gray",
-      "text": "Between sign-up and the camera comes Bogdan's festival list (Home). The festival you pick, or the one you're at, sets the logo and the color of the + box. Before filming sits on a plain CROWDCUT gray (#141414, Bogdan's palette).",
+      "text": "Between sign-up and the camera comes Bogdan's festival list (Home). The festival you pick, or the one you're at, sets the logo and the color of the + box. Before filming sits on plain black (#000, Bogdan's CROWDCUT background).",
       "w": 320,
       "x": 1410,
       "y": 8080
     },
     "v2n2": {
       "fill": "orange",
-      "text": "Recording\n• Built (try it in Play): solid gray screen with the festival logo, the + gallery box in the middle and a white record button. Hold the button: the logo and + fade out while it records. Let go → After recording.\n• Not built yet: after 5 s of holding it locks, so you can let go and it keeps recording.\n• Not built yet: double tap flips to the front camera. Double tap again goes back.",
+      "text": "Recording\n• Built (try it in Play): live camera preview, tinted black (75%, Tweak slider), fading to solid black behind the bottom buttons,, with the festival logo, the + gallery box in the middle, a white record button and a flip-camera button to its left. Hold the record button: the tint lifts and the logo, + and flip button fade out while it records. Let go → After recording: the clip plays full screen (light tint) with the same bottom row: X to discard, big white Next.\n• Not built yet: after 5 s of holding it locks, so you can let go and it keeps recording.\n• Flip camera: the button is built (in the mockup it mirrors the preview). Not built yet: double tap to flip as well.",
       "w": 320,
       "x": 1410,
       "y": 8540

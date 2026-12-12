@@ -8,95 +8,280 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Geist:wght@400..900&amp;family=Cinzel:wght@700&amp;family=Poppins:wght@500;700&amp;family=Outfit:wght@800&amp;family=Roboto:wght@500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&amp;family=Poppins:wght@500;700&amp;family=Roboto:wght@500;700&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
+.cc-trim{touch-action:none;cursor:ew-resize;outline:none}
+.cc-trim::before{content:'';position:absolute;top:-12px;bottom:-12px;left:-10px;right:-10px}
+.cc-scrub{touch-action:none;cursor:pointer}
+.cc-focus:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
 </style>
 </helmet>
 <div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #000; color: #fff; font-family: {{body}}">
 
-  <div style="position: absolute; left: 12px; top: 54px; width: 366px; height: 766px; border-radius: {{screenR}}; corner-shape: squircle; overflow: hidden; background: {{screen}}">
-    <svg width="366" height="766" viewBox="0 0 366 778" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Your clip: the main stage from the crowd" style="display: block">
-      <defs>
-        <linearGradient id="rsky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="{{sky}}"></stop>
-          <stop offset="0.75" stop-color="{{screen}}"></stop>
-        </linearGradient>
-        <radialGradient id="rglow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stop-color="{{accent}}" stop-opacity="0.55"></stop>
-          <stop offset="1" stop-color="{{accent}}" stop-opacity="0"></stop>
-        </radialGradient>
-      </defs>
-      <rect width="366" height="778" fill="url(#rsky)"></rect>
-      <polygon points="176,300 190,300 40,0 0,0 0,60" fill="{{accent}}" opacity="0.18"></polygon>
-      <polygon points="180,300 192,300 210,0 150,0" fill="#FFFFFF" opacity="0.08"></polygon>
-      <polygon points="186,300 200,300 366,40 366,0 300,0" fill="{{accent}}" opacity="0.18"></polygon>
-      <polygon points="170,306 182,306 0,200 0,160" fill="#FFFFFF" opacity="0.1"></polygon>
-      <polygon points="190,306 202,306 366,180 366,220" fill="#FFFFFF" opacity="0.1"></polygon>
-      <circle cx="183" cy="340" r="190" fill="url(#rglow)"></circle>
-      <g fill="{{crowd}}">
-        <rect x="30" y="270" width="306" height="10"></rect>
-        <rect x="32" y="270" width="10" height="190"></rect>
-        <rect x="324" y="270" width="10" height="190"></rect>
-      </g>
-      <rect x="98" y="296" width="170" height="96" rx="4" fill="{{accent}}" opacity="0.85"></rect>
-      <rect x="106" y="304" width="154" height="80" rx="2" fill="#000000" opacity="0.3"></rect>
-      <g fill="{{crowd}}">
-        <circle cx="183" cy="410" r="10"></circle>
-        <rect x="175" y="419" width="16" height="34" rx="7"></rect>
-        <rect x="0" y="452" width="366" height="16"></rect>
-        <circle cx="10" cy="490" r="12"></circle><ellipse cx="10" cy="518" rx="22" ry="24"></ellipse>
-        <circle cx="56" cy="488" r="12"></circle><ellipse cx="56" cy="516" rx="22" ry="24"></ellipse>
-        <circle cx="102" cy="491" r="12"></circle><ellipse cx="102" cy="519" rx="22" ry="24"></ellipse>
-        <circle cx="148" cy="488" r="12"></circle><ellipse cx="148" cy="516" rx="22" ry="24"></ellipse>
-        <circle cx="194" cy="490" r="12"></circle><ellipse cx="194" cy="518" rx="22" ry="24"></ellipse>
-        <circle cx="240" cy="488" r="12"></circle><ellipse cx="240" cy="516" rx="22" ry="24"></ellipse>
-        <circle cx="286" cy="491" r="12"></circle><ellipse cx="286" cy="519" rx="22" ry="24"></ellipse>
-        <circle cx="332" cy="488" r="12"></circle><ellipse cx="332" cy="516" rx="22" ry="24"></ellipse>
-        <circle cx="0" cy="562" r="20"></circle><ellipse cx="0" cy="622" rx="38" ry="46"></ellipse>
-        <circle cx="70" cy="558" r="20"></circle><ellipse cx="70" cy="618" rx="38" ry="46"></ellipse>
-        <circle cx="140" cy="564" r="20"></circle><ellipse cx="140" cy="624" rx="38" ry="46"></ellipse>
-        <circle cx="210" cy="558" r="20"></circle><ellipse cx="210" cy="618" rx="38" ry="46"></ellipse>
-        <circle cx="280" cy="562" r="20"></circle><ellipse cx="280" cy="622" rx="38" ry="46"></ellipse>
-        <circle cx="350" cy="558" r="20"></circle><ellipse cx="350" cy="618" rx="38" ry="46"></ellipse>
-        <circle cx="40" cy="684" r="34"></circle><ellipse cx="40" cy="794" rx="64" ry="80"></ellipse>
-        <circle cx="166" cy="690" r="34"></circle><ellipse cx="166" cy="800" rx="64" ry="80"></ellipse>
-        <circle cx="300" cy="682" r="34"></circle><ellipse cx="300" cy="792" rx="64" ry="80"></ellipse>
-      </g>
-      <g stroke="{{crowd}}" stroke-width="12" stroke-linecap="round" fill="none">
-        <path d="M262 650 L252 528"></path>
-        <path d="M96 600 L88 528"></path>
-      </g>
-      <g fill="{{crowd}}">
-        <rect x="236" y="478" width="32" height="52" rx="6"></rect>
-        <rect x="74" y="486" width="28" height="44" rx="5"></rect>
-      </g>
-      <g fill="#EDEDED">
-        <rect x="240" y="482" width="24" height="44" rx="3"></rect>
-        <rect x="77.5" y="489.5" width="21" height="37" rx="3"></rect>
-      </g>
-    </svg>
+  <div role="img" aria-label="Your clip" style="position: absolute; inset: 0">
+    <sc-for list="{{frames}}" as="f" hint-placeholder-count="1">
+      <img src="{{f.src}}" alt="" draggable="false" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: {{f.display}}">
+    </sc-for>
   </div>
-  <div aria-hidden="true" style="position: absolute; left: 10.5px; top: 52.5px; width: 369px; height: 769px; box-sizing: border-box; border: 3px solid {{accent}}; border-radius: {{outlineR}}; corner-shape: squircle; pointer-events: none"></div>
-  <svg aria-hidden="true" width="390" height="844" style="position: absolute; inset: 0; opacity: 0.12; mix-blend-mode: overlay; pointer-events: none"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"></feTurbulence></filter><rect width="390" height="844" filter="url(#g)"></rect></svg>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: #000; opacity: {{tint}}"></div>
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 170px; background: linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 100%); pointer-events: none"></div>
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 360px; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.7) 45%, #000000 80%, #000000 100%); pointer-events: none"></div>
 
-  <a href="{{back}}" aria-label="Discard and film again" style="position: absolute; top: 70px; left: 28px; width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; background: rgba(9,18,23,0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
-  <div style="position: absolute; top: 75px; right: 28px; height: 34px; padding: 0 14px; box-sizing: border-box; border-radius: {{pillR}}; background: {{accent}}; color: #000; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.6px"><span style="width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid #000"></span>0:18</div>
+  <a href="{{back}}" aria-label="Discard and film again" class="cc-focus" style="position: absolute; left: 20px; top: 56px; width: 48px; height: 48px; box-sizing: border-box; border-radius: 50%; background: rgba(9,18,23,0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
 
-  <div aria-hidden="true" style="position: absolute; left: 28px; right: 110px; bottom: 44px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.28)"><div style="width: 40%; height: 4px; border-radius: 2px; background: #fff"></div></div>
+  <div style="position: absolute; top: 63px; left: 88px; right: 88px; display: flex; justify-content: center; pointer-events: none">
+    <div style="height: 34px; padding: 0 14px; box-sizing: border-box; border-radius: {{pillR}}; background: {{accent}}; color: #000; display: flex; align-items: center; font-size: 13px; font-weight: 700; letter-spacing: 0.6px; font-variant-numeric: tabular-nums">{{durText}}</div>
+  </div>
 
-  <a href="#next" aria-label="Next: choose the artist" style="position: absolute; left: 303px; top: 760px; width: 77px; height: 74px; border-radius: {{nextR}}; box-shadow: 0 0 0 8px #000; display: flex; align-items: center; justify-content: center; text-decoration: none; background-color: #ffffff"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+  <a href="#next" aria-label="Next: choose the artist" class="cc-focus" style="position: absolute; left: 322px; top: 56px; width: 48px; height: 48px; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; text-decoration: none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+
+  <button type="button" aria-label="{{playLabel}}" onClick="{{ togglePlay }}" class="cc-focus" style="position: absolute; left: 20px; top: 752px; width: 44px; height: 52px; padding: 0; margin: 0; box-sizing: border-box; border-radius: {{r}}; background: rgba(9,18,23,0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; cursor: pointer">
+    <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+    <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"></path></svg></sc-if>
+  </button>
+
+  <div data-strip="1" style="position: absolute; left: 76px; top: 752px; width: 294px; height: 52px; user-select: none; -webkit-user-select: none">
+    <div class="cc-scrub" onPointerDown="{{ scrubDown }}" onPointerMove="{{ dragMove }}" onPointerUp="{{ dragUp }}" onPointerCancel="{{ dragUp }}" style="position: absolute; left: 14px; top: 0; width: 266px; height: 52px; display: flex; overflow: hidden; background: #111111">
+      <img src="/_blob/eb208aa606d9b86cfbac5916f6a3df76" alt="" draggable="false" style="flex: 1 1 0; min-width: 0; height: 52px; object-fit: cover; display: block; pointer-events: none">
+      <img src="/_blob/e677bc5a1dae0df19bf6fcdff7eef459" alt="" draggable="false" style="flex: 1 1 0; min-width: 0; height: 52px; object-fit: cover; display: block; pointer-events: none">
+      <img src="/_blob/b073dd2474f2d8456b694dfcc981d646" alt="" draggable="false" style="flex: 1 1 0; min-width: 0; height: 52px; object-fit: cover; display: block; pointer-events: none">
+      <img src="/_blob/63f697c6b645a40e8db93d315da8b878" alt="" draggable="false" style="flex: 1 1 0; min-width: 0; height: 52px; object-fit: cover; display: block; pointer-events: none">
+      <img src="/_blob/98e1ecd85cec9f6f4b7302dbea1910c5" alt="" draggable="false" style="flex: 1 1 0; min-width: 0; height: 52px; object-fit: cover; display: block; pointer-events: none">
+      <img src="/_blob/8c0c23915186f2d124410b4f7737f82a" alt="" draggable="false" style="flex: 1 1 0; min-width: 0; height: 52px; object-fit: cover; display: block; pointer-events: none">
+      <img src="/_blob/a6251f5014ec7f96acbf5adf6d3602da" alt="" draggable="false" style="flex: 1 1 0; min-width: 0; height: 52px; object-fit: cover; display: block; pointer-events: none">
+      <img src="/_blob/4148198d597f8ca2bceac997e6c59a5e" alt="" draggable="false" style="flex: 1 1 0; min-width: 0; height: 52px; object-fit: cover; display: block; pointer-events: none">
+      <img src="/_blob/024052b777891628af0bd9dd5b616958" alt="" draggable="false" style="flex: 1 1 0; min-width: 0; height: 52px; object-fit: cover; display: block; pointer-events: none">
+      <img src="/_blob/4cd9d881f7885712487149d3c7084f7b" alt="" draggable="false" style="flex: 1 1 0; min-width: 0; height: 52px; object-fit: cover; display: block; pointer-events: none">
+    </div>
+    <div aria-hidden="true" style="position: absolute; left: 14px; top: 0; width: {{dimL}}; height: 52px; background: rgba(0,0,0,0.62); pointer-events: none"></div>
+    <div aria-hidden="true" style="position: absolute; right: 14px; top: 0; width: {{dimR}}; height: 52px; background: rgba(0,0,0,0.62); pointer-events: none"></div>
+    <div aria-hidden="true" style="position: absolute; left: {{frameL}}; top: 0; width: {{frameW}}; height: 52px; box-sizing: border-box; border-top: 3px solid {{accent}}; border-bottom: 3px solid {{accent}}; border-radius: {{r}}; pointer-events: none"></div>
+    <sc-if value="{{showHead}}" hint-placeholder-val="{{ true }}">
+      <div aria-hidden="true" style="position: absolute; left: {{headL}}; top: -6px; width: 3px; height: 64px; border-radius: 2px; background: #FFFFFF; box-shadow: 0 0 6px rgba(0,0,0,0.6); pointer-events: none"></div>
+    </sc-if>
+    <div role="slider" tabindex="0" aria-label="Trim start" aria-valuemin="0" aria-valuemax="{{endSec}}" aria-valuenow="{{startSec}}" aria-valuetext="{{startText}}" class="cc-trim cc-focus" onPointerDown="{{ startDown }}" onPointerMove="{{ dragMove }}" onPointerUp="{{ dragUp }}" onPointerCancel="{{ dragUp }}" onKeyDown="{{ startKey }}" style="position: absolute; left: {{hlL}}; top: 0; width: 14px; height: 52px; box-sizing: border-box; background: {{accent}}; border-radius: {{hlR}}; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none"><path d="M6 2L2 7l4 5"></path></svg>
+    </div>
+    <div role="slider" tabindex="0" aria-label="Trim end" aria-valuemin="{{startSec}}" aria-valuemax="6.9" aria-valuenow="{{endSec}}" aria-valuetext="{{endText}}" class="cc-trim cc-focus" onPointerDown="{{ endDown }}" onPointerMove="{{ dragMove }}" onPointerUp="{{ dragUp }}" onPointerCancel="{{ dragUp }}" onKeyDown="{{ endKey }}" style="position: absolute; left: {{hrL}}; top: 0; width: 14px; height: 52px; box-sizing: border-box; background: {{accent}}; border-radius: {{hrR}}; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none"><path d="M2 2l4 5-4 5"></path></svg>
+    </div>
+  </div>
+
+  <sc-if value="{{dragging}}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: absolute; top: 724px; left: {{tipL}}; width: 64px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; font-variant-numeric: tabular-nums; color: #FFFFFF; pointer-events: none">{{tipText}}</div>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"fest":{"editor":"enum","options":["beach","untold","castle"],"default":"beach","section":"Festival"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"fest":{"editor":"enum","options":["beach","untold","castle"],"default":"beach","section":"Festival"},"tint":{"editor":"range","min":0,"max":0.9,"step":0.05,"default":0.2,"section":"Clip tint"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.FR = [
+      '/_blob/eb208aa606d9b86cfbac5916f6a3df76',
+      '/_blob/591536f6cb268ea75fc976e9662b4782',
+      '/_blob/14256ecc79702e4492416080991b06da',
+      '/_blob/f534849f66a8f667aaeff809fea5ca7a',
+      '/_blob/fd5ba9bd55428ebcfba0df16fdd26344',
+      '/_blob/cb7b4984fe8ff0b13914eb7edffc583c',
+      '/_blob/4dc2e1cbb0acaa4bcce85a417367d0e0',
+      '/_blob/e677bc5a1dae0df19bf6fcdff7eef459',
+      '/_blob/272e2d6f5d1c83fdd01d59d0ceeb8003',
+      '/_blob/726248e09dc0136d01cf433306a04949',
+      '/_blob/061efb857a00978c5920401566885d3b',
+      '/_blob/abbb9dd0f40bc0c58d3e6ae5f0beb96c',
+      '/_blob/298f15bd220d1ac7005f7b58bf27cf5c',
+      '/_blob/263c2671eb826549daaad353630e9f45',
+      '/_blob/2733259bb3cd61a5f95d0d8328a8ec04',
+      '/_blob/b073dd2474f2d8456b694dfcc981d646',
+      '/_blob/997d9a70fb687002309a57bc3bc0d769',
+      '/_blob/5dded8165f466404c1216a5a317aceac',
+      '/_blob/56f5513e00468e80c6e0ea959437dd75',
+      '/_blob/c9469daff9ea9ef0d37c0eb8872ad283',
+      '/_blob/b0b04f186f45441b711a0e872838e4fe',
+      '/_blob/2243172ddaff3269ccaf9709ac4e0beb',
+      '/_blob/63f697c6b645a40e8db93d315da8b878',
+      '/_blob/5307a11718f7f8f186b90545b3d4a29b',
+      '/_blob/cb1815a7845dc0670cacf328cc87804e',
+      '/_blob/ef505d5c5f1ac76f5e814def9ad097ef',
+      '/_blob/7598b27b1deffd20aec7dc0a7879cfc1',
+      '/_blob/f56af1af95470841d6a152830c028553',
+      '/_blob/8388ebac293344e23d3c7d12def9a583',
+      '/_blob/34d0a272da4afeeffad0df3184771cf8',
+      '/_blob/98e1ecd85cec9f6f4b7302dbea1910c5',
+      '/_blob/d719cb17204fe4a77b12d477ec6ddc50',
+      '/_blob/441f58cf7cd3b1086eabb46c44441c59',
+      '/_blob/a40724b4b11c56920d29a67968c2b1c0',
+      '/_blob/f9fb5d25a84e4c91441a625892b5ddcd',
+      '/_blob/318b5647c826743d3cb42a47ea071361',
+      '/_blob/617de703858fa798c6ac514873b0e816',
+      '/_blob/8c0c23915186f2d124410b4f7737f82a',
+      '/_blob/a17627cbdb9ef84bf9a4349a185de82d',
+      '/_blob/021c62680cf16ce04244fd64a5001bab',
+      '/_blob/4702e563b26e95c234713acaedd8b25d',
+      '/_blob/45ec8dd64e6a09e2e968743701a42008',
+      '/_blob/7a247d7854059975f9108fd1fe8bed08',
+      '/_blob/d492300591e375dc82355aafb4ec01a4',
+      '/_blob/ffaf22dea587bfcd00b6cb12ef1c82f9',
+      '/_blob/a6251f5014ec7f96acbf5adf6d3602da',
+      '/_blob/31f39cc157a061182ef7953d2ec81e75',
+      '/_blob/2e1eed896a940576b3fd0b802c9903b1',
+      '/_blob/28f42dd781aef39a8b0443d62ee7e317',
+      '/_blob/1c87dc9824a23e5bd517929f4a3818bb',
+      '/_blob/5ec721a8794b8651f82167c39e1cf12b',
+      '/_blob/f01f9b46152ae5531a458bec9962c389',
+      '/_blob/4148198d597f8ca2bceac997e6c59a5e',
+      '/_blob/cf577d82ce0412778d5416f03733d32e',
+      '/_blob/71811aca661aacaedc6ff3feb8c115dd',
+      '/_blob/8f49fd168e98f89c561240986f952349',
+      '/_blob/0583352a0fc755fbe2bbe5b4131cba22',
+      '/_blob/d651da731f5b056641983625824291c2',
+      '/_blob/f812fe04373c2687f996b7569f19de8f',
+      '/_blob/c8c61bc960f4aabfe032d4f12f338791',
+      '/_blob/024052b777891628af0bd9dd5b616958',
+      '/_blob/fe569e96ff3b5a237c5be6feef9e447a',
+      '/_blob/44e53a8209bfc4166a828a522564b067',
+      '/_blob/c6c29371ea7c051d3d92479f31507524',
+      '/_blob/7fbee00c348bef4a1b79c289e8236ca4',
+      '/_blob/efef7f439b7b44fe33bd3908e5d52135',
+      '/_blob/d2a29da874fae6ca4c62cfae52de4185',
+      '/_blob/5767fb3b4362c833062a8731483b2d8f',
+      '/_blob/4cd9d881f7885712487149d3c7084f7b'
+    ];
+    let reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (err) {}
+    this.state = { playing: !reduce, p: 0, start: 0, end: 1, drag: null };
+    this.drag = null;
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => this.tick(), 100);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+  }
+  tick() {
+    const s = this.state;
+    if (!s.playing || s.drag) return;
+    let n = s.p + 1 / 69;
+    if (n >= s.end - 1e-9) n = s.start;
+    this.setState({ p: n });
+  }
+  clamp(v, a, b) {
+    return Math.max(a, Math.min(b, v));
+  }
+  fmt(sec, tenths) {
+    const m = Math.floor(sec / 60);
+    const rest = sec - m * 60;
+    if (tenths) {
+      const t = Math.floor(rest * 10 + 1e-6) / 10;
+      return m + ':' + (t < 10 ? '0' : '') + t.toFixed(1);
+    }
+    const r = Math.round(rest);
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  frac(e) {
+    const el = e.currentTarget.closest('[data-strip]');
+    const r = el.getBoundingClientRect();
+    const k = r.width / 294 || 1;
+    return ((e.clientX - r.left) / k - 14) / 266;
+  }
+  down(which, e) {
+    if (e.button != null && e.button !== 0) return;
+    e.preventDefault();
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    const s = this.state;
+    const f = this.frac(e);
+    if (which === 'scrub') {
+      this.drag = { which: which, off: 0 };
+      this.setState({ drag: which, p: this.clamp(f, s.start, s.end) });
+    } else {
+      const base = which === 'start' ? s.start : s.end;
+      this.drag = { which: which, off: f - base };
+      this.setState({ drag: which, p: base });
+    }
+  }
+  move(e) {
+    const d = this.drag;
+    if (!d) return;
+    const s = this.state;
+    const f = this.frac(e) - d.off;
+    if (d.which === 'start') {
+      const v = this.clamp(f, 0, s.end - 0.1);
+      this.setState({ start: v, p: v });
+    } else if (d.which === 'end') {
+      const v = this.clamp(f, s.start + 0.1, 1);
+      this.setState({ end: v, p: v });
+    } else {
+      this.setState({ p: this.clamp(f, s.start, s.end) });
+    }
+  }
+  up() {
+    const d = this.drag;
+    if (!d) return;
+    this.drag = null;
+    this.setState({ drag: null, p: d.which === 'end' ? this.state.start : this.state.p });
+  }
+  key(which, e) {
+    const s = this.state;
+    const step = (e.shiftKey ? 10 : 1) / 69;
+    let delta = 0;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') delta = -step;
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') delta = step;
+    else if (e.key === 'Home') delta = -1;
+    else if (e.key === 'End') delta = 1;
+    else return;
+    e.preventDefault();
+    if (which === 'start') {
+      const v = this.clamp(s.start + delta, 0, s.end - 0.1);
+      this.setState({ start: v, p: v });
+    } else {
+      const v = this.clamp(s.end + delta, s.start + 0.1, 1);
+      this.setState({ end: v, p: s.start });
+    }
+  }
   renderVals() {
     const themes = {
-      beach:  { frame: '#00FF00', accent: '#00FF00', screen: '#000000', sky: '#06301A', crowd: '#020304', body: 'Geist, sans-serif',   screenR: '22px', outlineR: '23.5px', pillR: '999px', nextR: '50%', back: 'V2Capture.dc.html' },
-      untold: { frame: '#F1FF55', accent: '#F1FF55', screen: '#000000', sky: '#3A1C66', crowd: '#08040F', body: 'Poppins, sans-serif', screenR: '22px', outlineR: '23.5px', pillR: '999px', nextR: '50%', back: 'V2CaptureUntold.dc.html' },
-      castle: { frame: '#F1FF00', accent: '#F1FF00', screen: '#000000', sky: '#202307', crowd: '#020202', body: 'Roboto, sans-serif',  screenR: '22px', outlineR: '23.5px', pillR: '0px',   nextR: '0px', back: 'V2CaptureCastle.dc.html' }
+      beach:  { accent: '#00FF00', body: 'Geist, sans-serif',   pillR: '999px', r: '8px', hlR: '8px 0 0 8px', hrR: '0 8px 8px 0', back: 'V2Capture.dc.html' },
+      untold: { accent: '#F1FF55', body: 'Poppins, sans-serif', pillR: '999px', r: '8px', hlR: '8px 0 0 8px', hrR: '0 8px 8px 0', back: 'V2CaptureUntold.dc.html' },
+      castle: { accent: '#F1FF00', body: 'Roboto, sans-serif',  pillR: '0px',   r: '0px', hlR: '0px', hrR: '0px', back: 'V2CaptureCastle.dc.html' }
     };
-    return themes[this.props.fest] || themes.beach;
+    const t = themes[this.props.fest] || themes.beach;
+    const s = this.state;
+    const W = 266;
+    const px = (v) => v.toFixed(1) + 'px';
+    const idx = Math.min(68, Math.max(0, Math.floor(s.p * 69 + 1e-6)));
+    const trimming = s.drag === 'start' || s.drag === 'end';
+    return Object.assign({}, t, {
+      tint: this.props.tint ?? 0.2,
+      frames: this.FR.map((src, i) => ({ src: src, display: i === idx ? 'block' : 'none' })),
+      playing: s.playing,
+      paused: !s.playing,
+      playLabel: s.playing ? 'Pause' : 'Play',
+      togglePlay: () => this.setState({ playing: !this.state.playing }),
+      durText: this.fmt(Math.max(1, Math.round((s.end - s.start) * 6.9)), false),
+      dimL: px(s.start * W),
+      dimR: px((1 - s.end) * W),
+      frameL: px(s.start * W),
+      frameW: px((s.end - s.start) * W + 28),
+      hlL: px(s.start * W),
+      hrL: px(14 + s.end * W),
+      headL: px(14 + s.p * W - 1.5),
+      showHead: !trimming,
+      dragging: !!s.drag,
+      tipL: px(this.clamp(90 + s.p * W - 32, 8, 318)),
+      tipText: this.fmt(s.p * 6.9, true),
+      startSec: (s.start * 6.9).toFixed(1),
+      endSec: (s.end * 6.9).toFixed(1),
+      startText: 'Clip starts at ' + this.fmt(s.start * 6.9, true),
+      endText: 'Clip ends at ' + this.fmt(s.end * 6.9, true),
+      startDown: (e) => this.down('start', e),
+      endDown: (e) => this.down('end', e),
+      scrubDown: (e) => this.down('scrub', e),
+      dragMove: (e) => this.move(e),
+      dragUp: () => this.up(),
+      startKey: (e) => this.key('start', e),
+      endKey: (e) => this.key('end', e)
+    });
   }
 }
 </script>

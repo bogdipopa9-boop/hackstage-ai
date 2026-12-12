@@ -120,6 +120,7 @@ describe("media limit checks", () => {
 
   it("flags videos that are too long or too big", () => {
     expect(checkLimits({ mime: "video/mp4", size: 10 * MB, duration: 65 })).toBe("too_long");
+    expect(checkLimits({ mime: "video/mp4", size: 10 * MB, duration: 60.2 })).toBe("too_long");
     expect(checkLimits({ mime: "video/mp4", size: 201 * MB, duration: 10 })).toBe("too_big");
     expect(checkLimits({ mime: "image/jpeg", size: 21 * MB })).toBe("too_big");
   });

@@ -53,7 +53,7 @@ export function checkLimits(f: LimitInput): MediaIssue | null {
   if (type === "video") {
     if (!(VIDEO_MIME_TYPES as readonly string[]).includes(f.mime)) return "bad_type";
     if (f.size > MAX_VIDEO_BYTES) return "too_big";
-    if (f.duration !== undefined && f.duration > MAX_VIDEO_SECONDS + 0.5) return "too_long";
+    if (f.duration !== undefined && f.duration > MAX_VIDEO_SECONDS) return "too_long";
     return null;
   }
   if (type === "image") {

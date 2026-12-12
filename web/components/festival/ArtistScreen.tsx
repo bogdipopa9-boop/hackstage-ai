@@ -104,7 +104,7 @@ export function ArtistScreen() {
           onClick={() => selected && choose(selected.id)}
           disabled={!selected}
           aria-label={selected ? `That's who I filmed: ${selected.name}` : "That's who I filmed"}
-          className="h-[52px] rounded-fest-pill bg-fest-primary text-sm font-extrabold uppercase tracking-[0.05em] text-fest-on-primary focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white disabled:opacity-40"
+          className="h-[52px] rounded-fest-btn bg-fest-primary text-sm font-extrabold uppercase tracking-[0.05em] text-fest-on-primary focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white disabled:opacity-40"
         >
           That&apos;s who I filmed
         </button>

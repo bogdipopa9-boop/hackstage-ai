@@ -20,7 +20,7 @@ Mobile-first (design at 390 px wide), must also work on desktop for festival scr
 
 Selected media between capture and submit live in client state (React context or zustand), not in the database.
 
-Added on 12 Dec 2026 by Razvan's request: the artist pick lives in the same client state (one choice per session, stored on every selected clip; clips added later inherit it). Submit shows it as an accent **"Filmed: NAME"** chip that opens the picker again, and its back button goes to the picker when the festival has artists.
+Added on 12 Dec 2026 by Razvan's request: the artist pick lives in the same client state (one choice per session, stored on every selected clip; clips added later inherit it). Submit shows it as a neutral **"Filmed: NAME"** chip that opens the picker again, and its back button goes to the picker when the festival has artists.
 
 ## Festival
 

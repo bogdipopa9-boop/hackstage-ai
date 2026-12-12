@@ -55,7 +55,7 @@ export function UploadClosed({
         {latest ? (
           <Link
             href={`/v/${latest.id}`}
-            className="flex h-[52px] items-center justify-center rounded-fest-pill bg-fest-primary text-sm font-extrabold uppercase tracking-[0.05em] text-fest-on-primary"
+            className="flex h-[52px] items-center justify-center rounded-fest-btn bg-fest-primary text-sm font-extrabold uppercase tracking-[0.05em] text-fest-on-primary"
           >
             Watch the latest video
           </Link>

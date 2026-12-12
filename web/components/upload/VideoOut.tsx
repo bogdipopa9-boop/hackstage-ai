@@ -149,14 +149,14 @@ export function VideoOut({ output }: { output: PublicOutput }) {
           <button
             type="button"
             onClick={save}
-            className="h-[52px] rounded-fest-pill bg-fest-primary text-sm font-extrabold uppercase tracking-[0.05em] text-fest-on-primary"
+            className="h-[52px] rounded-fest-btn bg-fest-primary text-sm font-extrabold uppercase tracking-[0.05em] text-fest-on-primary"
           >
             Save video
           </button>
           <button
             type="button"
             onClick={share}
-            className="h-[52px] rounded-fest-pill border border-white/20 bg-white/10 text-sm font-extrabold uppercase tracking-[0.05em] backdrop-blur-xl"
+            className="h-[52px] rounded-fest-btn border border-white/20 bg-white/10 text-sm font-extrabold uppercase tracking-[0.05em] backdrop-blur-xl"
           >
             Share
           </button>

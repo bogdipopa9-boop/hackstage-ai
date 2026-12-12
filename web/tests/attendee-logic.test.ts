@@ -10,7 +10,14 @@ import {
   type LandingFestival,
 } from "@/lib/client/landing";
 import { fitLongEdge, jpegName } from "@/lib/client/downscale";
-import { applyCountLimit, checkLimits, issueSummary, mediaTypeOf, normalizeMime } from "@/lib/client/media-store";
+import {
+  applyCountLimit,
+  checkLimits,
+  issueSummary,
+  mediaTypeOf,
+  normalizeMime,
+  type MediaIssue,
+} from "@/lib/client/media-store";
 import { overallProgress, runQueue } from "@/lib/client/upload-queue";
 import { formatDuration } from "@/lib/client/format";
 import { festivalVars, isSquareTheme, parseTheme } from "@/lib/theme/v2";
@@ -124,7 +131,7 @@ describe("media limit checks", () => {
   });
 
   it("caps valid files at 20 per submission", () => {
-    const items = Array.from({ length: 22 }, (_, i) => ({ id: i, issue: i === 0 ? ("too_long" as const) : null }));
+    const items = Array.from({ length: 22 }, (_, i) => ({ id: i, issue: (i === 0 ? "too_long" : null) as MediaIssue | null }));
     const out = applyCountLimit(items);
     expect(out.filter((i) => i.issue === "too_many").map((i) => i.id)).toEqual([21]);
     expect(out[0].issue).toBe("too_long");

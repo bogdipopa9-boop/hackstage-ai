@@ -28,6 +28,9 @@ import { videoFileName, withDownload } from "@/lib/client/share";
 import { DEFAULT_THEME } from "@/lib/theme/schema";
 import { listingBody, normalizeWebsite, validateListing, EMPTY_LISTING } from "@/lib/client/listing";
 import { SETUP_STEP_COUNT, setupDone, setupItems } from "@/lib/client/setup-steps";
+import { parseTab, phoneTabFor } from "@/lib/client/dashboard-tabs";
+import { displayLink, qrMatrix, qrPath } from "@/lib/client/qr";
+import { featuredJob, type JobWithOutputs } from "@/lib/client/video-jobs";
 
 const run = (actions: WizardAction[], start: WizardState = initialWizard()) => actions.reduce(wizardReducer, start);
 
@@ -317,5 +320,29 @@ describe("setup checklist", () => {
     expect(items[2].detail).toBe("Primary #00FF00 · background #000000");
     expect(items[3].detail).toBe("Space Grotesk for titles · Space Grotesk for text");
     expect(items).toHaveLength(SETUP_STEP_COUNT);
+  });
+});
+
+describe("dashboard tabs, QR and featured video", () => {
+  it("parses ?tab= and maps Listing to Settings on the phone", () => {
+    expect(parseTab("theme")).toBe("theme");
+    expect(parseTab("nope")).toBe("videos");
+    expect(parseTab(undefined)).toBe("videos");
+    expect(parseTab(["inbox"])).toBe("videos");
+    expect(phoneTabFor("listing")).toBe("account");
+    expect(phoneTabFor("inbox")).toBe("inbox");
+  });
+  it("builds a QR path for the festival link", () => {
+    const m = qrMatrix("https://crowdcut.app/f/beach-please");
+    expect(m.size).toBeGreaterThanOrEqual(21);
+    expect(m.dark(0, 0)).toBe(true); // finder pattern corner
+    expect(qrPath(m).startsWith("M")).toBe(true);
+    expect(displayLink("https://crowdcut.app/f/beach-please")).toBe("crowdcut.app/f/beach-please");
+  });
+  it("features the newest finished job that has an output", () => {
+    const j = (id: string, status: JobWithOutputs["status"], outputs: number) =>
+      ({ id, status, outputs: Array.from({ length: outputs }, () => ({})) }) as unknown as JobWithOutputs;
+    expect(featuredJob([j("a", "processing", 0), j("b", "done", 0), j("c", "done", 1), j("d", "done", 1)])?.id).toBe("c");
+    expect(featuredJob([j("a", "failed", 0)])).toBeNull();
   });
 });

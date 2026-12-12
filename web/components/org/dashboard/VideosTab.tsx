@@ -32,8 +32,9 @@ export function VideosTab({
   onTogglePublic: (output: OutputItem, next: boolean) => Promise<void>;
   onPublish: () => Promise<void>;
 }) {
+  // Jobs need clips, so a festival without any clip has no videos either: show the empty state at once.
   const noClipsEver = stats.total === 0 && stats.hidden === 0;
-  if (noClipsEver && jobsStatus !== "loading" && jobs.length === 0) {
+  if (noClipsEver && jobs.length === 0) {
     return <EmptyState slug={festival.slug} name={festival.name} published={festival.is_published} onPublish={onPublish} />;
   }
   const featured = featuredJob(jobs);

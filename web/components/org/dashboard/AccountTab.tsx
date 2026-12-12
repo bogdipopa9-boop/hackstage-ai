@@ -16,7 +16,7 @@ const GROUP = "overflow-hidden rounded-[18px] border border-[#1F1F1F] bg-[#0C0C0
 const LBL = "px-1 pb-2 text-xs font-semibold tracking-[0.08em] text-[#8A8A8A]";
 
 function Row({ children, first = false }: { children: ReactNode; first?: boolean }) {
-  return <div className={`flex items-center gap-3 px-4 py-3.5 text-[15px] ${first ? "" : "border-t border-[#1A1A1A]"}`}>{children}</div>;
+  return <span className={`flex items-center gap-3 px-4 py-3.5 text-[15px] ${first ? "" : "border-t border-[#1A1A1A]"}`}>{children}</span>;
 }
 
 /** Account (OrgDashboard Settings / OrgPhone Settings): photo, name, role, email, festival switches, log out. */

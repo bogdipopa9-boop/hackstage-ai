@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { consentText, MAX_FILES_PER_SUBMISSION, MAX_VIDEO_SECONDS } from "@/lib/limits";
-import { applyCountLimit, issueSummary, useMediaStore } from "@/lib/client/media-store";
+import { applyCountLimit, issueSummary, itemTrim, useMediaStore, type MediaItem } from "@/lib/client/media-store";
 import { useMe } from "@/lib/client/me";
 import { browserClient } from "@/lib/client/session";
+import { isDemoMode } from "@/lib/demo/festivals";
 import { useUploads } from "@/lib/client/upload";
 import { clips } from "@/lib/client/format";
 import { useFestival } from "@/components/festival/FestivalProvider";
@@ -16,6 +17,12 @@ import { CreditRow } from "./CreditRow";
 import { MediaInput } from "./MediaInput";
 import { MediaTile } from "./MediaTile";
 import { OverLimitBanner } from "./OverLimitBanner";
+
+/** Seconds the trim keeps (the whole clip when untrimmed). */
+const keptLength = (it: MediaItem) => {
+  const t = itemTrim(it);
+  return t.end - t.start;
+};
 
 /** /f/[slug]/submit (spec 07): thumbnails, Add more, credit row, consent, "Submit N clips". */
 export function SubmitScreen() {
@@ -56,7 +63,7 @@ export function SubmitScreen() {
       setError("Tick the box to say it's OK to use your clips.");
       return;
     }
-    if (!browserClient()) {
+    if (!browserClient() && !isDemoMode()) {
       setError("Uploads are not available: Supabase is not configured.");
       return;
     }
@@ -100,7 +107,7 @@ export function SubmitScreen() {
             key={it.id}
             url={it.url}
             type={it.type}
-            duration={it.duration}
+            duration={it.type === "video" && it.duration ? keptLength(it) : it.duration}
             issue={it.issue}
             onRemove={() => useMediaStore.getState().remove(it.id)}
           />

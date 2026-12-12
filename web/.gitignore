@@ -19,3 +19,6 @@ next-env.d.ts
 *.tsbuildinfo
 npm-debug.log*
 .vercel
+
+# dev HTTPS certificate for phone testing (scripts/dev-phone.sh)
+/.certs/

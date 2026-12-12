@@ -9,7 +9,16 @@ import { LandingHeader } from "./LandingHeader";
 import { SearchBar } from "./SearchBar";
 
 /** `/` (spec 05 Landing): sticky header + search, closest festival expanded, compact blocks below. */
-export function LandingList({ festivals, notice }: { festivals: FestivalListItem[]; notice?: string }) {
+export function LandingList({
+  festivals,
+  notice,
+  banner,
+}: {
+  festivals: FestivalListItem[];
+  notice?: string;
+  /** One line above the list (demo mode). */
+  banner?: string;
+}) {
   const [query, setQuery] = useState("");
   const [position, setPosition] = useState<LatLng | null>(null);
 
@@ -32,6 +41,10 @@ export function LandingList({ festivals, notice }: { festivals: FestivalListItem
         <LandingHeader city={city} />
         <SearchBar value={query} onChange={setQuery} />
       </div>
+
+      {banner ? (
+        <p className="rounded-xl border border-[#1F1F1F] px-3.5 py-2.5 text-[13px] leading-snug text-[#8A8A8A]">{banner}</p>
+      ) : null}
 
       {notice ? <p className="mt-10 px-2 text-center text-[15px] text-[#8A8A8A]">{notice}</p> : null}
 

@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CROWDCUT web app
 
-## Getting Started
+Festival-goers film or upload clips on a festival's own themed page; organizers get a dashboard with a
+media inbox and ask an AI video engine for aftermovies and reels. Next.js 16 (App Router) + Supabase.
+The binding spec is [`../spec/`](../spec/), the build plan with rulings is
+[`../docs/plans/2026-12-12-app-mvp.md`](../docs/plans/2026-12-12-app-mvp.md), screen mockups are in
+[`../design/mockups/`](../design/mockups/).
 
-First, run the development server:
+## Try it in 2 minutes (demo mode, no accounts)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+export PATH="$HOME/.nvm/versions/node/v24.14.1/bin:$PATH"   # Node 24 (or any Node 24 on PATH)
+npm ci
+npm run dev            # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With no Supabase env vars the app runs in **demo mode**: the landing page lists three built-in festivals
+(Beach, Please!, Untold, Electric Castle, themed as in UI v2) from [`lib/demo/festivals.json`](lib/demo/festivals.json).
+On a festival page the camera, flip, hold-to-film, review and trim all work for real in the browser;
+"Submit" runs a simulated upload (nothing leaves the device) and shows the sent screens. The organizer
+pages say the database isn't connected.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**On a phone** (same Wi-Fi as the Mac): `npm run dev:phone`, open the `https://<mac-ip>:3000` address it
+prints and accept the certificate warning once. The camera needs HTTPS outside `localhost`; the script
+makes a throwaway self-signed certificate in `.certs/` (nothing goes into the keychain).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Full setup (real uploads, organizer dashboard)
 
-## Learn More
+1. Create a Supabase project. In the SQL editor run, in order, every file in
+   [`supabase/migrations/`](supabase/migrations/) (`0001` … `0004`).
+2. Auth settings:
+   - **Anonymous sign-ins: on** (attendees sign in anonymously on first visit).
+   - **Email (magic link): on** (organizers).
+   - **Redirect URLs:** add `http://localhost:3000/auth/callback**` and your deployed origin's
+     `/auth/callback**`.
+   - **Rate limits:** raise "anonymous sign-ins per hour" above the default before a live demo; a crowd
+     behind one venue Wi-Fi shares an IP.
+3. `cp .env.example .env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+   `SUPABASE_SERVICE_ROLE_KEY`. For AI themes also `ANTHROPIC_API_KEY` and `FIRECRAWL_API_KEY`.
+4. `npm run seed`: creates the demo organizer `organizer@crowdcut.demo` and the three demo festivals
+   (published, themed, covers copied into storage). To log in to the dashboard with your own inbox:
+   `SEED_ORGANIZER_EMAIL=you@example.com npm run seed`, then sign in at `/org/login`. Safe to re-run.
+5. `npm run dev`.
 
-To learn more about Next.js, take a look at the following resources:
+Supabase's free plan caps uploads at 50 MB per file; the in-app camera records at most 1080p at 5 Mbit/s
+and photos are downscaled on the device, so normal clips stay under that.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Video engine
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Out of scope for this app; it only hands clips over and gets videos back ([spec 08](../spec/08-video-engine-handoff.md)).
+With `VIDEO_ENGINE_URL` unset, an in-app **mock engine** ([`lib/engine/mock.ts`](lib/engine/mock.ts))
+answers every job: processing after 5 s, done after 10 s with the first uploaded clip as the "video".
+To switch to the real engine set only:
 
-## Deploy on Vercel
+| Variable | Value |
+| --- | --- |
+| `VIDEO_ENGINE_URL` | Base URL of the engine (the app POSTs `…/jobs`) |
+| `VIDEO_ENGINE_SECRET` | Shared HMAC secret for requests and callbacks |
+| `APP_URL` | This app's public URL, for the callback `APP_URL/api/engine/callback` |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Each clip in the job request carries `trim_start_s` / `trim_end_s` (null when untrimmed): the review
+screen's trim is metadata, the engine applies it.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server on :3000 |
+| `npm run dev:phone` | Dev server over HTTPS on the LAN, for the phone camera |
+| `npm run build` | Production build (works with no env vars) |
+| `npm test` | Unit tests (vitest) |
+| `npm run typecheck` | `tsc --noEmit` (run `build` once first so Next generates its route types) |
+| `npm run lint` | ESLint |
+| `npm run seed` | Demo organizer + festivals into Supabase (reads `.env.local`) |
+
+## Known limits
+
+- Lists and counts read at most 1,000 rows and job requests put every clip id in one query: fine for a
+  demo, needs paging before a festival with thousands of clips.
+- Engine callbacks are signed but not replay-protected (no timestamp); tighten together with the real
+  engine.
+- A theme run killed by the 60 s function limit can leave a festival "generating"; the setup screen and
+  Theme tab offer "Try again" after 90 s.
+- Not built yet (noted in the mockups): artist picker after Next, Instagram-style locked recording after
+  5 s, double-tap to flip.

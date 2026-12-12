@@ -1,0 +1,139 @@
+{
+  "_note": "Demo festivals: the local demo mode (no Supabase env) and scripts/seed.mjs both read this file. Colors, fonts and button shapes come from brand-kit/cache/*/kit.json, with Razvan's UI v2 choices on top (accents #00FF00 / #F1FF55 / #F1FF00, Untold's light wordmark, Electric Castle's classic logo). Untold 2027 dates were not on untold.com when the kit was cached: placeholder dates.",
+  "festivals": [
+    {
+      "id": "demo-beach-please",
+      "slug": "beach-please",
+      "name": "Beach, Please!",
+      "website_url": "https://beach-please.ro",
+      "city": "Costinești",
+      "starts_on": "2027-07-07",
+      "ends_on": "2027-07-11",
+      "lat": 43.9486,
+      "lng": 28.6346,
+      "cover_url": "https://beach-please.ro/images/home/hero.webp",
+      "theme": {
+        "version": 2,
+        "colors": {
+          "background": "#000000",
+          "surface": "#111111",
+          "primary": "#00FF00",
+          "onPrimary": "#000000",
+          "accent": "#FF6A60",
+          "text": "#FFFFFF",
+          "mutedText": "#A8A8A8"
+        },
+        "fonts": {
+          "heading": { "family": "Anton", "weight": 400, "transform": "uppercase", "letterSpacing": "0em" },
+          "body": { "family": "Geist", "weight": 500 }
+        },
+        "button": {
+          "radius": "999px",
+          "paddingX": "26px",
+          "paddingY": "14px",
+          "borderWidth": "0px",
+          "shadow": "none",
+          "style": "filled"
+        },
+        "cardRadius": "20px",
+        "cornerStyle": "squircle",
+        "surface": "glass",
+        "backgroundStyle": "solid",
+        "logoUrl": "https://beachpleaseapp.b-cdn.net/site/bplogo.svg",
+        "heroImageUrl": "https://beach-please.ro/images/home/hero.webp",
+        "vibe": ["hip-hop", "beach", "neon", "loud"],
+        "copy": { "tagline": "The world's largest hip-hop festival", "ctaLabel": "Send your clips" },
+        "source": "website"
+      }
+    },
+    {
+      "id": "demo-untold",
+      "slug": "untold",
+      "name": "Untold",
+      "website_url": "https://untold.com",
+      "city": "Cluj-Napoca",
+      "starts_on": "2027-08-05",
+      "ends_on": "2027-08-08",
+      "lat": 46.7686,
+      "lng": 23.5719,
+      "cover_url": "https://img.youtube.com/vi/xB2VJCNL16o/maxresdefault.jpg",
+      "theme": {
+        "version": 2,
+        "colors": {
+          "background": "#000000",
+          "surface": "#1F1F1F",
+          "primary": "#F1FF55",
+          "onPrimary": "#000000",
+          "accent": "#FD4148",
+          "text": "#FFFFFF",
+          "mutedText": "#8A8A8A"
+        },
+        "fonts": {
+          "heading": { "family": "Cinzel", "weight": 700, "transform": "uppercase", "letterSpacing": "0.02em" },
+          "body": { "family": "Poppins", "weight": 500 }
+        },
+        "button": {
+          "radius": "999px",
+          "paddingX": "24px",
+          "paddingY": "12px",
+          "borderWidth": "0px",
+          "shadow": "none",
+          "style": "filled"
+        },
+        "cardRadius": "20px",
+        "cornerStyle": "squircle",
+        "surface": "glass",
+        "backgroundStyle": "solid",
+        "logoUrl": "https://untold-universe-public-resources-dev.s3.eu-west-1.amazonaws.com/untold-logo-light%403x.png",
+        "vibe": ["magic", "night", "stadium", "epic"],
+        "copy": { "tagline": "One of the best festivals in the world", "ctaLabel": "Send your clips" },
+        "source": "website"
+      }
+    },
+    {
+      "id": "demo-electric-castle",
+      "slug": "electric-castle",
+      "name": "Electric Castle",
+      "website_url": "https://electriccastle.ro",
+      "city": "Bonțida",
+      "starts_on": "2027-07-14",
+      "ends_on": "2027-07-18",
+      "lat": 46.9112,
+      "lng": 23.8139,
+      "cover_url": "https://electriccastle.ro/assets/img/meta/ec13.jpg",
+      "theme": {
+        "version": 2,
+        "colors": {
+          "background": "#000000",
+          "surface": "#111111",
+          "primary": "#F1FF00",
+          "onPrimary": "#000000",
+          "accent": "#FF0000",
+          "text": "#FFFFFF",
+          "mutedText": "#8A8A8A"
+        },
+        "fonts": {
+          "heading": { "family": "Barlow Condensed", "weight": 700, "transform": "uppercase", "letterSpacing": "0em" },
+          "body": { "family": "Roboto", "weight": 400 }
+        },
+        "button": {
+          "radius": "0px",
+          "paddingX": "25px",
+          "paddingY": "12px",
+          "borderWidth": "0px",
+          "shadow": "none",
+          "style": "filled"
+        },
+        "cardRadius": "0px",
+        "cornerStyle": "round",
+        "surface": "solid",
+        "backgroundStyle": "solid",
+        "logoUrl": "https://electriccastle.ro/assets/img/logo-ec-classic.png",
+        "heroImageUrl": "https://electriccastle.ro/assets/img/meta/ec13.jpg",
+        "vibe": ["castle", "electronic", "summer", "wild"],
+        "copy": { "tagline": "Music, art and tech at Banffy Castle", "ctaLabel": "Send your clips" },
+        "source": "website"
+      }
+    }
+  ]
+}

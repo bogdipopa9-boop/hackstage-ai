@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed": "node --env-file-if-exists=.env.local scripts/seed.mjs",
+    "dev:phone": "sh scripts/dev-phone.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

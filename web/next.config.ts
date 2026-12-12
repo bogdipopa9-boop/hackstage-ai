@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
+  // scripts/dev-phone.sh: let a phone on the same Wi-Fi load dev assets from this Mac's LAN address.
+  allowedDevOrigins: process.env.CROWDCUT_DEV_HOST ? [process.env.CROWDCUT_DEV_HOST] : [],
   partialPrefetching: true,
   turbopack: {
     rules: {

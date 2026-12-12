@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { isSupabaseConfigured } from "@/lib/env";
+import { demoFestivalList, isDemoMode } from "@/lib/demo/festivals";
 import { listPublishedFestivals, type FestivalListItem } from "@/lib/data/festivals";
 import { LandingList } from "@/components/landing/LandingList";
 import { LandingSkeleton } from "@/components/landing/LandingSkeleton";
@@ -19,8 +19,13 @@ export default function Home() {
 
 async function Festivals() {
   await connection();
-  if (!isSupabaseConfigured()) {
-    return <LandingList festivals={[]} notice="Festivals show up here once the database is connected." />;
+  if (isDemoMode()) {
+    return (
+      <LandingList
+        festivals={demoFestivalList()}
+        banner="Demo mode: no database connected. Filming, review and trim work for real; sending is simulated."
+      />
+    );
   }
   let festivals: FestivalListItem[] = [];
   try {

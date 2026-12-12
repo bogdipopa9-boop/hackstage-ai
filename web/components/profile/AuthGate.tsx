@@ -2,20 +2,27 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { signInPath } from "@/lib/client/auth";
 import { useMe } from "@/lib/client/me";
+import { signOut } from "@/lib/client/session";
 
-/** First visit: anonymous sign-in (inside useMe.load); not onboarded yet -> /welcome?next=<here>. */
+/**
+ * Loads the profile for the page (header avatar, credits). If the session is gone (signed out in
+ * another tab, expired), goes to the sign-in screen at `/?next=<here>`. Nothing signs in from here.
+ */
 export function AuthGate() {
   const router = useRouter();
   useEffect(() => {
     let alive = true;
-    useMe
+    void useMe
       .getState()
       .load()
-      .then((me) => {
-        if (!alive || !me || me.onboarded) return;
-        const here = window.location.pathname + window.location.search;
-        router.replace(`/welcome?next=${encodeURIComponent(here)}`);
+      .then(async () => {
+        if (!alive || useMe.getState().status !== "signed_out") return;
+        // Drop whatever is left of the session (e.g. the API refused it) so the server agrees.
+        await signOut().catch(() => undefined);
+        router.replace(signInPath(window.location.pathname + window.location.search));
+        router.refresh();
       });
     return () => {
       alive = false;

@@ -79,6 +79,7 @@ export function ProfileScreen() {
       await api("/api/me", { method: "DELETE" });
       await fanLogOut();
       router.replace("/");
+      router.refresh();
     } catch {
       setMsg("Couldn't delete your account. Try again.");
       setBusy(false);

@@ -4,9 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { isDemoMode } from "@/lib/demo/festivals";
 import { api } from "@/lib/client/api";
-import { signOut } from "@/lib/client/session";
+import { fanLogOut } from "@/lib/client/log-out";
 
-/** Signs the organizer out (demo mode: clears the demo cookie) and goes back to /org/login. */
+/**
+ * Signs the organizer out (demo mode: also clears the demo cookie), drops the clips and upload queue
+ * kept on this device like the fan log out, and goes back to /org/login.
+ */
 export function LogOutButton({ className = "", children = "Log out" }: { className?: string; children?: React.ReactNode }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -18,8 +21,8 @@ export function LogOutButton({ className = "", children = "Log out" }: { classNa
       onClick={async () => {
         setBusy(true);
         try {
-          if (isDemoMode()) await api("/api/demo/login", { method: "DELETE" });
-          else await signOut();
+          if (isDemoMode()) await api("/api/demo/login", { method: "DELETE" }).catch(() => undefined);
+          await fanLogOut();
         } finally {
           router.replace("/org/login");
           router.refresh();

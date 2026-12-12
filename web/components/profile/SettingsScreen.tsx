@@ -22,9 +22,10 @@ export function SettingsScreen() {
   const me = useMe((s) => s.me);
 
   const logOut = async () => {
-    if (!window.confirm("Log out? Your profile is tied to this device, so you'll start fresh.")) return;
+    if (!window.confirm("Log out of CROWDCUT on this device?")) return;
     await fanLogOut();
-    router.replace("/welcome");
+    router.replace("/");
+    router.refresh();
   };
 
   return (

@@ -1,29 +1,23 @@
-import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { isSupabaseConfigured } from "@/lib/env";
-import { listPublishedFestivals } from "@/lib/data/festivals";
-import { WelcomeFlow } from "@/components/profile/WelcomeFlow";
+import { safeNext } from "@/lib/client/safe-next";
 
-export default function WelcomePage() {
+/**
+ * Old fan onboarding. Since 12 Dec the name is asked on the sign-in screen at `/`, so this only
+ * forwards old links there, keeping a same-site `next`.
+ */
+export default function WelcomePage({ searchParams }: PageProps<"/welcome">) {
   return (
     <main className="flex flex-1 flex-col bg-black">
       <Suspense fallback={<div className="min-h-dvh bg-black" />}>
-        <Welcome />
+        <ToSignIn searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-/** Hero: a crowd photo. There is no stock image in the repo, so use the first published festival cover. */
-async function Welcome() {
-  await connection();
-  let heroUrl: string | null = null;
-  if (isSupabaseConfigured()) {
-    try {
-      heroUrl = (await listPublishedFestivals()).find((f) => f.cover_url)?.cover_url ?? null;
-    } catch {
-      heroUrl = null;
-    }
-  }
-  return <WelcomeFlow heroUrl={heroUrl} />;
+async function ToSignIn({ searchParams }: { searchParams: PageProps<"/welcome">["searchParams"] }): Promise<never> {
+  const sp = await searchParams;
+  const next = safeNext(typeof sp.next === "string" ? sp.next : null, "/");
+  redirect(next === "/" || next.startsWith("/welcome") ? "/" : `/?next=${encodeURIComponent(next)}`);
 }

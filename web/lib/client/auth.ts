@@ -37,14 +37,14 @@ const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
 
 /**
  * The first problem with the form, or null when it can be sent. Sign-in: email + password.
- * Create account: also a name on the fan side (organizers give theirs on /org/welcome).
+ * Create account: also a name, on both sides (it becomes the profile display_name).
  */
 export function validateAuthForm(
   mode: AuthMode,
-  side: AuthSide,
+  _side: AuthSide,
   values: AuthValues,
 ): { field: AuthField; message: string } | null {
-  if (mode === "sign_up" && side === "fan") {
+  if (mode === "sign_up") {
     const name = values.name.trim();
     if (!name || name.length > DISPLAY_NAME_MAX) return { field: "name", message: AUTH_MESSAGES.name };
   }
@@ -100,7 +100,7 @@ export async function submitAuth(mode: AuthMode, side: AuthSide, values: AuthVal
   if (!sb) {
     // Demo mode: nothing leaves this device (any email + password of 8+ characters works). The role
     // step after this (lib/client/role.ts) signs a festival account in to the demo dashboard.
-    demoFanSignIn({ email, ...(mode === "sign_up" && side === "fan" ? { name } : {}) });
+    demoFanSignIn({ email, ...(mode === "sign_up" ? { name } : {}) });
     return;
   }
 
@@ -114,7 +114,7 @@ export async function submitAuth(mode: AuthMode, side: AuthSide, values: AuthVal
   const { data: res, error } = await sb.auth.signUp({
     email,
     password: values.password,
-    ...(side === "fan" ? { options: { data: { display_name: name } } } : {}),
+    options: { data: { display_name: name } },
   });
   if (error) throw error;
   // With email confirmation off, sign-up signs in. If the project still asks for confirmation there is

@@ -1,3 +1,4 @@
+// Unused since 12 Dec: org onboarding removed; safe to delete.
 "use client";
 
 import { useRouter } from "next/navigation";

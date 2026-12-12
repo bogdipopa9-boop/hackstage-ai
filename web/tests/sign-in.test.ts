@@ -99,11 +99,17 @@ describe("sign-in form validation", () => {
     expect(validateAuthForm("sign_up", "fan", values())).toBeNull();
   });
 
-  it("needs a name to create a fan account, not to sign in or for a festival account", () => {
+  it("needs a name to create a festival account too", () => {
+    expect(validateAuthForm("sign_up", "festival", values({ name: "" }))).toEqual({ field: "name", message: AUTH_MESSAGES.name });
+    expect(validateAuthForm("sign_up", "festival", values({ name: "  " }))?.field).toBe("name");
+    expect(validateAuthForm("sign_up", "festival", values({ name: "Mara" }))).toBeNull();
+    expect(validateAuthForm("sign_in", "festival", values({ name: "" }))).toBeNull();
+  });
+
+  it("needs a name to create a fan account, not to sign in", () => {
     expect(validateAuthForm("sign_up", "fan", values({ name: "   " }))).toEqual({ field: "name", message: AUTH_MESSAGES.name });
     expect(validateAuthForm("sign_up", "fan", values({ name: "x".repeat(41) }))?.field).toBe("name");
     expect(validateAuthForm("sign_in", "fan", values({ name: "" }))).toBeNull();
-    expect(validateAuthForm("sign_up", "festival", values({ name: "" }))).toBeNull();
   });
 
   it("checks the email", () => {
@@ -118,7 +124,7 @@ describe("sign-in form validation", () => {
       field: "password",
       message: AUTH_MESSAGES.password,
     });
-    expect(validateAuthForm("sign_up", "festival", values({ password: "" }))?.field).toBe("password");
+    expect(validateAuthForm("sign_up", "festival", values({ name: "Mara", password: "" }))?.field).toBe("password");
     expect(validateAuthForm("sign_up", "fan", values({ password: "12345678" }))).toBeNull();
   });
 });
@@ -205,9 +211,13 @@ describe("submitAuth (Supabase configured)", () => {
     });
   });
 
-  it("festival sign-up sends no name and no kind (the role step sets it)", async () => {
-    await submitAuth("sign_up", "festival", values({ name: "" }));
-    expect(auth.signUp).toHaveBeenCalledWith({ email: "ana@example.com", password: "festival1" });
+  it("festival sign-up sends the name but no kind (the role step sets it)", async () => {
+    await submitAuth("sign_up", "festival", values({ name: " Mara " }));
+    expect(auth.signUp).toHaveBeenCalledWith({
+      email: "ana@example.com",
+      password: "festival1",
+      options: { data: { display_name: "Mara" } },
+    });
   });
 
   it("sign-in uses the password; a refused sign-in throws the Supabase error", async () => {

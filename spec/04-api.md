@@ -32,7 +32,7 @@ Artists (added on 12 Dec 2026 by Razvan's request): `GET /api/festivals/:slug` a
 | Method + path | Auth | Purpose |
 | --- | --- | --- |
 | `GET /api/me` | any signed-in | `{ id, kind, display_name, avatar_url, notify_email, role, onboarded }` |
-| `PUT /api/me` | any signed-in | Body: any of `{ display_name, avatar_path, notify_email, role }`, plus `onboarded: true` from the onboarding screens. `display_name` 1–40 chars. |
+| `PUT /api/me` | any signed-in | Body: any of `{ display_name, avatar_path, notify_email, role }`, plus `onboarded: true`. Choosing "festival" in the role step also sets `onboarded_at` when it is null. `display_name` 1–40 chars. |
 | `POST /api/me/role` | any signed-in | Body `{ kind: 'attendee' \| 'festival' }`, the answer to "How are you using CrowdCut?" after sign-in. Sets `kind` and `kind_chosen_at`, once: the same answer again is a no-op, a different one is 409 `already_chosen`; `attendee` for an account that owns a festival is 409 `owns_festivals`. |
 | `GET /api/me/submissions` | attendee | Own clips grouped by festival, plus videos they are credited in. For the profile screen. |
 | `DELETE /api/me/media` | attendee | Removes all own media (storage + rows). Already rendered videos keep them. |

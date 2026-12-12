@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DEMO_NOTE, PASSWORD_MIN } from "@/lib/client/auth";
+import { DISPLAY_NAME_MAX } from "@/lib/limits";
 import { useMe } from "@/lib/client/me";
 import { routeAfterSignIn } from "@/lib/client/role";
 import { isDemoMode } from "@/lib/demo/festivals";
@@ -22,8 +23,8 @@ const LINK = "font-semibold text-white";
 /**
  * /org/login (OrgLogin): email + password, Sign in or Create festival account. Then the same role
  * step as the fan side: an account that never chose sees "How are you using CrowdCut?" with "I run a
- * festival" stressed; one that chose goes by kind (festival -> /org, which sends a new organizer to
- * /org/welcome; attendee -> /). Demo mode: any email + password of 8+ characters; choosing festival
+ * festival" stressed; one that chose goes by kind (festival -> /org; attendee -> /). Create account also
+ * asks for the name (saved as display_name, as on the fan side). Demo mode: any email + password of 8+ characters; choosing festival
  * signs in to the demo dashboard via POST /api/demo/login.
  */
 export function LoginForm({ error: linkError }: { error: string | null }) {
@@ -54,6 +55,19 @@ export function LoginForm({ error: linkError }: { error: string | null }) {
           {signUp ? "Create your festival account with your work email." : "Sign in with your festival email and password."}
         </p>
       </div>
+      {signUp ? (
+        <label className={FIELD}>
+          Your name
+          <input
+            type="text"
+            autoComplete="name"
+            placeholder="Your name"
+            maxLength={DISPLAY_NAME_MAX}
+            className={INPUT_CLASS}
+            {...field("name")}
+          />
+        </label>
+      ) : null}
       <label className={FIELD}>
         Work email
         <input

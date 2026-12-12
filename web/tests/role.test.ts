@@ -157,13 +157,22 @@ describe("POST /api/me/role", () => {
     expect(await res.json()).toMatchObject({ kind: "attendee", kind_chosen: true, onboarded: true });
   });
 
-  it("festival: writes both fields; a new organizer without a role goes through /org/welcome", async () => {
+  it("festival: writes kind and kind_chosen_at and marks a not-yet-onboarded profile onboarded", async () => {
+    db.user = { id: "u1" };
+    db.profile = profile({ onboarded_at: null });
+    const res = await post({ kind: "festival" });
+    expect(res.status).toBe(200);
+    expect(db.updates[0]).toEqual({ kind: "festival", kind_chosen_at: expect.any(String), onboarded_at: expect.any(String) });
+    expect(await res.json()).toMatchObject({ kind: "festival", kind_chosen: true, onboarded: true });
+  });
+
+  it("festival: an already onboarded profile keeps its onboarded_at", async () => {
     db.user = { id: "u1" };
     db.profile = profile();
     const res = await post({ kind: "festival" });
     expect(res.status).toBe(200);
-    expect(db.updates[0]).toEqual({ kind: "festival", kind_chosen_at: expect.any(String), onboarded_at: null });
-    expect(await res.json()).toMatchObject({ kind: "festival", kind_chosen: true, onboarded: false });
+    expect(db.updates[0]).toEqual({ kind: "festival", kind_chosen_at: expect.any(String) });
+    expect(await res.json()).toMatchObject({ onboarded: true });
   });
 
   it("asked once: the same answer again is a no-op, a different one is 409", async () => {

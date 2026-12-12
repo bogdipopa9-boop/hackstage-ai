@@ -1,4 +1,4 @@
-/** Organizer avatar: photo, or the initial in black on white (OrgOnboard / sidebar). */
+/** Organizer avatar: photo, or the initial in black on white (sidebar). */
 export function OrgAvatar({ url, name, size = 30 }: { url?: string | null; name?: string | null; size?: number }) {
   const initial = (name?.trim()[0] ?? "").toUpperCase() || "·";
   return (

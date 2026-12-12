@@ -51,8 +51,8 @@ export async function updateMe(userId: string, input: UpdateMeInput): Promise<Me
 /**
  * The answer to "How are you using CrowdCut?" (asked once, after sign-in): sets `kind` and
  * `kind_chosen_at`. Asking again with the same answer is a no-op; a different answer after choosing is
- * 409 `already_chosen`; attendee for an account that owns a festival is 409 `owns_festivals`. A new festival account without a role goes through /org/welcome (not onboarded) even if the
- * sign-up name already marked it onboarded as a fan.
+ * 409 `already_chosen`; attendee for an account that owns a festival is 409 `owns_festivals`. Choosing festival also marks the profile
+ * onboarded (onboarded_at = now if null): there is no organizer onboarding screen.
  */
 export async function chooseKind(userId: string, profile: Profile, kind: Profile["kind"]): Promise<Me> {
   if (profile.kind_chosen_at) {
@@ -70,7 +70,7 @@ export async function chooseKind(userId: string, profile: Profile, kind: Profile
     }
   }
   const patch: Record<string, unknown> = { kind, kind_chosen_at: new Date().toISOString() };
-  if (kind === "festival" && !profile.role) patch.onboarded_at = null;
+  if (kind === "festival" && !profile.onboarded_at) patch.onboarded_at = new Date().toISOString();
   const { error } = await db.from("profiles").update(patch).eq("id", userId);
   if (error) throw error;
   return getMe(userId);

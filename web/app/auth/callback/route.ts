@@ -9,7 +9,7 @@ import { safeNext } from "@/lib/client/safe-next";
 /**
  * Magic-link landing (spec 05 /org/login). Exchanges the PKCE `code` (or a `token_hash` from a
  * custom email template) for a session cookie, then redirects to `next` (same-origin paths only).
- * First-time organizers (not onboarded) go to /org/welcome.
+ * Organizers go to /org.
  */
 export async function GET(request: NextRequest) {
   await connection();
@@ -42,8 +42,8 @@ export async function GET(request: NextRequest) {
 
   try {
     const me = await getMe(userId);
-    if (me.kind === "festival" && !me.onboarded) {
-      return NextResponse.redirect(new URL("/org/welcome", origin));
+    if (me.kind === "festival") {
+      return NextResponse.redirect(new URL("/org", origin));
     }
   } catch (err) {
     console.error("auth callback: profile lookup failed", err);

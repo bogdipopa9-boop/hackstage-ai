@@ -18,7 +18,10 @@ export function FestivalBlock({
   festival: FestivalListItem;
   expanded?: boolean;
   distanceKm?: number | null;
-  /** Home deck card (StackedFestivals): fills its slot (height from --card-h), large type, arrow always. */
+  /**
+   * Home deck card (StackedFestivals): fills its slot (the deck sets the height), arrow always, festival logo top-right.
+   * Type and logo scale with the deck's --grow (0 = short card waiting below the deck, 1 = full card on the deck).
+   */
   card?: boolean;
 }) {
   if (card) expanded = true;
@@ -28,7 +31,7 @@ export function FestivalBlock({
       transitionTypes={[NAV_OPEN]}
       className="tile-press relative block overflow-hidden border border-[#2A2A2A] bg-[#111111] transition-[border-color] duration-200 hover:border-[#4A4A4A]"
       style={{
-        height: card ? "var(--card-h)" : expanded ? 360 : 180,
+        height: card ? "100%" : expanded ? 360 : 180,
         borderRadius: card ? 28 : expanded ? 20 : 18,
       }}
     >
@@ -60,15 +63,32 @@ export function FestivalBlock({
           Closest to you · {formatDistance(distanceKm)}
         </div>
       ) : null}
+      {card && festival.brand_logo_url ? (
+        <img
+          src={festival.brand_logo_url}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="pointer-events-none absolute right-3.5 top-3.5 object-contain object-right-top"
+          style={{
+            height: "calc(64px + 40px * var(--grow, 1))",
+            maxWidth: "calc(32% + 6% * var(--grow, 1))",
+            filter: "drop-shadow(0 2px 10px rgba(0,0,0,0.55))",
+          }}
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
+        />
+      ) : null}
       <div
         className="absolute flex items-end justify-end gap-3"
         style={card ? { right: 18, bottom: 20, left: 18 } : expanded ? { right: 14, bottom: 16, left: 14 } : { right: 16, bottom: 14, left: 16 }}
       >
         <div className="min-w-0 text-right">
-          <div className="truncate font-bold leading-[1.1]" style={{ fontSize: card ? 30 : expanded ? 24 : 18 }}>
+          <div className="truncate font-bold leading-[1.1]" style={{ fontSize: card ? "calc(20px + 10px * var(--grow, 1))" : expanded ? 24 : 18 }}>
             {festival.name}
           </div>
-          <div className="mt-1 truncate text-[#B0B0B0]" style={{ fontSize: card ? 15 : expanded ? 14 : 13 }}>
+          <div className="mt-1 truncate text-[#B0B0B0]" style={{ fontSize: card ? "calc(13px + 2px * var(--grow, 1))" : expanded ? 14 : 13 }}>
             {festival.city} · {formatDateRange(festival.starts_on, festival.ends_on)}
           </div>
         </div>

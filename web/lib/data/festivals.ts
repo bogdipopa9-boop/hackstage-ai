@@ -8,6 +8,7 @@ import { publicUrl } from "@/lib/storage";
 import { uniqueSlug } from "@/lib/slug";
 import type { Festival, ThemeStatus } from "@/lib/types/db";
 import type { Theme } from "@/lib/theme/schema";
+import { festivalLogo, parseTheme } from "@/lib/theme/v2";
 import type { CreateFestivalInput, UpdateFestivalInput } from "@/lib/validation/festivals";
 import { todayISO } from "./dates";
 
@@ -21,6 +22,8 @@ export type FestivalListItem = {
   ends_on: string;
   lat: number | null;
   lng: number | null;
+  /** Logo drawn on the home card: the uploaded one, else the one found on the website (festivalLogo). Home list only. */
+  brand_logo_url?: string | null;
 };
 
 export type PublicFestival = FestivalListItem & {
@@ -38,7 +41,7 @@ const covers = (path: string | null) => (path ? publicUrl("covers", path) : null
 export async function listPublishedFestivals(): Promise<FestivalListItem[]> {
   const { data, error } = await createAdminClient()
     .from("festivals")
-    .select("id, slug, name, cover_path, city, starts_on, ends_on, lat, lng")
+    .select("id, slug, name, cover_path, logo_path, theme, city, starts_on, ends_on, lat, lng")
     .eq("is_published", true)
     .gte("ends_on", todayISO())
     .order("starts_on", { ascending: true });
@@ -53,6 +56,7 @@ export async function listPublishedFestivals(): Promise<FestivalListItem[]> {
     ends_on: f.ends_on,
     lat: f.lat,
     lng: f.lng,
+    brand_logo_url: festivalLogo(parseTheme(f.theme), covers(f.logo_path)),
   }));
 }
 

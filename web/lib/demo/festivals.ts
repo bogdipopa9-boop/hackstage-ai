@@ -7,6 +7,7 @@
 import { isSupabaseConfigured } from "@/lib/env";
 import { parseArtists } from "@/lib/artists";
 import type { FestivalListItem, OwnFestival, PublicFestival } from "@/lib/data/festivals";
+import { festivalLogo, parseTheme } from "@/lib/theme/v2";
 import data from "./festivals.json";
 
 /** True when there is no Supabase project: the app serves the demo festivals instead. */
@@ -34,7 +35,7 @@ export const DEMO_FESTIVALS: PublicFestival[] = data.festivals.map((f) => ({
 export function demoFestivalList(): FestivalListItem[] {
   return [...DEMO_FESTIVALS]
     .sort((a, b) => a.starts_on.localeCompare(b.starts_on))
-    .map(({ id, slug, name, cover_url, city, starts_on, ends_on, lat, lng }) => ({
+    .map(({ id, slug, name, cover_url, logo_url, theme, city, starts_on, ends_on, lat, lng }) => ({
       id,
       slug,
       name,
@@ -44,6 +45,7 @@ export function demoFestivalList(): FestivalListItem[] {
       ends_on,
       lat,
       lng,
+      brand_logo_url: festivalLogo(parseTheme(theme), logo_url),
     }));
 }
 

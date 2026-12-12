@@ -22,8 +22,8 @@ function Arrow({ color }: { color: string }) {
 
 /**
  * "How are you using CrowdCut?" (V2SignUp look), asked once after sign-in or sign-up: tap a card to
- * save the answer and go on, to `next` if there is one, else home (attendee) or /org (festival). `highlight`: the card to stress (/org/login).
- * `overlay`: covers the page (used inside the /org/login layout).
+ * save the answer and go on, to `next` if there is one, else home (attendee) or /org (festival). `highlight`: the card to stress.
+ * `overlay`: covers the page.
  */
 export function RoleChooser({
   heroUrl,

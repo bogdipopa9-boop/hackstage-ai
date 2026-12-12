@@ -89,7 +89,7 @@ export function SettingsScreen() {
           </Row>
           <Row>
             <span className="flex-1">Are you a festival?</span>
-            <Link href="/org/login" className="text-sm text-[#BDBDBD]">
+            <Link href="/org" className="text-sm text-[#BDBDBD]">
               List yours
             </Link>
           </Row>

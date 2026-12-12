@@ -47,8 +47,8 @@ describe("GET /auth/callback", () => {
     expect(await call(`?code=abc&next=${encodeURIComponent("//evil.com")}`)).toBe("https://crowdcut.test/org");
   });
 
-  it("sends a failed exchange to /org/login?error=link", async () => {
+  it("sends a failed exchange to the sign-in screen with ?error=link", async () => {
     h.exchange.mockResolvedValueOnce({ data: { user: null }, error: new Error("bad") });
-    expect(await call("?code=abc")).toBe("https://crowdcut.test/org/login?error=link");
+    expect(await call("?code=abc")).toBe("https://crowdcut.test/?error=link");
   });
 });

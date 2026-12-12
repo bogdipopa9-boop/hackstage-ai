@@ -6,7 +6,7 @@ import { redirectOrigin } from "@/lib/api/redirect-origin";
 import { safeNext } from "@/lib/client/safe-next";
 
 /**
- * Magic-link landing (spec 05 /org/login). Exchanges the PKCE `code` (or a `token_hash` from a
+ * Magic-link landing (parked since 12 Dec; failures go to the sign-in screen at `/`). Exchanges the PKCE `code` (or a `token_hash` from a
  * custom email template) for a session cookie, then redirects to `next` (same-origin paths only; default /org).
  */
 export async function GET(request: NextRequest) {
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const origin = redirectOrigin(request.url, configuredAppUrl());
   const next = safeNext(url.searchParams.get("next"), "/org");
-  const fail = (reason: string) => NextResponse.redirect(new URL(`/org/login?error=${reason}`, origin));
+  const fail = (reason: string) => NextResponse.redirect(new URL(`/?error=${reason}`, origin));
 
   if (!isSupabaseConfigured()) return fail("unconfigured");
 

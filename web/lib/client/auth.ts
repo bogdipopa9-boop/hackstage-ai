@@ -1,4 +1,4 @@
-// Email + password sign-in for fans (`/`) and organizers (`/org/login`), since 12 Dec. No email
+// Email + password sign-in for fans and organizers on the one screen at `/`, since 12 Dec. No email
 // confirmation: sign-up returns a session straight away (project setting in supabase/config.toml).
 // Demo mode (no Supabase): a local profile + flag cookie. After signing in, the role step
 // (lib/client/role.ts) asks attendee or festival once.

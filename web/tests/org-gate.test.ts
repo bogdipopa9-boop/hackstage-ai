@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// orgGate: signed out -> /org/login, attendee -> notice, any festival account in (no /org/welcome step).
+// orgGate: signed out -> / (the sign-in screen), attendee -> notice, any festival account in (no /org/welcome step).
 
 const h = vi.hoisted(() => ({ session: null as unknown, redirect: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -36,10 +36,10 @@ describe("orgGate", () => {
     expect((await orgGate()).ok).toBe(true);
   });
 
-  it("still sends a signed-out visitor to /org/login", async () => {
+  it("sends a signed-out visitor to the sign-in screen at /", async () => {
     h.session = { state: "signed_out" };
     await expect(orgGate()).rejects.toThrow("NEXT_REDIRECT");
-    expect(h.redirect).toHaveBeenCalledWith("/org/login");
+    expect(h.redirect).toHaveBeenCalledWith("/");
   });
 
   it("shows the notice to an attendee", async () => {

@@ -14,7 +14,7 @@ import {
 export type AuthFormError = { field: AuthField | null; message: string; offerSignIn: boolean };
 
 /**
- * State for the email + password form (fan `/` and organizer `/org/login`): Sign in / Create account
+ * State for the email + password form (the one sign-in screen at `/`, fans and festivals): Sign in / Create account
  * modes, one error at a time, and `onDone` once signed in (the role step or a redirect; the button
  * stays busy while navigating).
  */

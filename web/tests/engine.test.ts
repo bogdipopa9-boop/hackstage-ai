@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sign, verify, resolveSecret, DEV_SECRET } from "@/lib/engine/signature";
 import { callbackSchema, jobRequestSchema } from "@/lib/engine/types";
-import { decideCallback } from "@/lib/engine/callback";
+import { decideCallback, httpCallbackAllowed, outputId } from "@/lib/engine/callback";
 import { engineMode } from "@/lib/engine/client";
 import { createVideoJobSchema } from "@/lib/validation/jobs";
 
@@ -99,5 +99,19 @@ describe("job request/body", () => {
         callback_url: "http://x/api/engine/callback",
       }).success,
     ).toBe(true);
+  });
+});
+
+describe("callback hardening", () => {
+  it("mock mode rejects HTTP callbacks, real mode accepts them", () => {
+    vi.stubEnv("VIDEO_ENGINE_URL", "");
+    expect(httpCallbackAllowed()).toBe(false);
+    vi.stubEnv("VIDEO_ENGINE_URL", "https://engine.example");
+    expect(httpCallbackAllowed()).toBe(true);
+  });
+  it("output id is a stable uuid per (job, index)", () => {
+    expect(outputId(id, 0)).toBe(outputId(id, 0));
+    expect(outputId(id, 0)).not.toBe(outputId(id, 1));
+    expect(outputId(id, 0)).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   });
 });

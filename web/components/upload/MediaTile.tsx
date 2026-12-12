@@ -31,7 +31,7 @@ export function MediaTile({
         type="button"
         aria-label="Remove"
         onClick={onRemove}
-        className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/65"
+        className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-black/65"
       >
         <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round">
           <path d="M6 6l12 12M18 6L6 18" />

@@ -97,22 +97,23 @@ export function SubmitScreen() {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col bg-black px-5 pb-10 pt-[var(--top)] text-white">
-      <div className="flex items-center gap-3">
-        <RoundButton href={back} label="Back">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col bg-black px-5 pb-[max(40px,calc(var(--safe-bottom)+16px))] pt-[var(--top)] text-white">
+      {/* Same header row as the artist picker before it: round back button, centred heading. */}
+      <div className="relative flex h-11 shrink-0 items-center justify-center">
+        <RoundButton href={back} label="Back" className="absolute left-0 top-0">
           <BackIcon />
         </RoundButton>
+        <FestTitle text="Your clips" className="px-14 text-center text-[length:clamp(22px,6.4vw,28px)] leading-none" />
       </div>
-      <FestTitle text="Your" accent="clips" className="mt-5 text-[50px]" />
 
       {artist && rawItems.length ? (
         <Link
           href={`${home}/artist`}
           aria-label={`Filmed: ${artist.name}. Change who you filmed`}
-          className="mt-4 inline-flex h-8 max-w-full items-center gap-1.5 self-start rounded-fest-pill bg-fest-primary px-3 text-[13px] font-bold text-fest-on-primary focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white"
+          className="mt-5 inline-flex h-8 max-w-full items-center gap-1.5 self-start rounded-lg border border-[#2A2A2A] bg-[#141414] px-3 text-[13px] font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white"
         >
           <span className="truncate">Filmed: {artist.name}</span>
-          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#8A8A8A]">
             <path d="M9 5l7 7-7 7" />
           </svg>
         </Link>
@@ -139,15 +140,15 @@ export function SubmitScreen() {
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={processing}
-          className="flex h-[150px] flex-col items-center justify-center gap-2 rounded-fest-v2 border-2 border-dashed border-fest-primary text-[13px] font-bold text-fest-primary"
+          className="flex h-[150px] flex-col items-center justify-center gap-2 rounded-fest-v2 border border-dashed border-[#2A2A2A] bg-[#0C0C0C] text-[13px] font-semibold text-[#BDBDBD]"
         >
-          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
             <path d="M12 4.5v15M4.5 12h15" />
           </svg>
           {processing ? "Adding…" : "Add more"}
         </button>
       </div>
-      <div className="mt-3.5 text-[13px] text-white/55">
+      <div className="mt-3 px-1 text-[13px] text-[#8A8A8A]">
         Max {MAX_VIDEO_SECONDS} s per video · {MAX_FILES_PER_SUBMISSION} files per send
       </div>
 
@@ -173,7 +174,7 @@ export function SubmitScreen() {
           type="button"
           onClick={submit}
           disabled={busy || processing || valid.length === 0}
-          className="h-[52px] rounded-fest-pill bg-fest-primary text-sm font-extrabold uppercase tracking-[0.05em] text-fest-on-primary disabled:opacity-40"
+          className="h-[52px] rounded-fest-btn bg-fest-primary text-sm font-extrabold uppercase tracking-[0.05em] text-fest-on-primary focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white disabled:opacity-40"
         >
           {valid.length ? `Submit ${clips(valid.length)}` : "Add a clip to send"}
         </button>

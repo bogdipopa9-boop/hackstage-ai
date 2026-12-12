@@ -7,7 +7,7 @@ import { useMe } from "@/lib/client/me";
 import { Avatar } from "@/components/profile/Avatar";
 import { AvatarInputs } from "@/components/profile/AvatarInputs";
 
-const CHIP = "h-9 rounded-fest-pill border border-white/20 bg-white/10 px-3.5 text-[13px] font-bold";
+const CHIP = "h-9 rounded-xl border border-[#2A2A2A] bg-[#141414] px-3.5 text-[13px] font-semibold";
 
 /** Credit row on submit: avatar (selfie or library) + name shown in the end credits. */
 export function CreditRow({
@@ -42,7 +42,7 @@ export function CreditRow({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="text-[13px] font-extrabold uppercase tracking-[0.02em] text-white/60">Name in the credits</div>
+      <div className="px-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#8A8A8A]">Name in the credits</div>
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -51,7 +51,7 @@ export function CreditRow({
           className="relative shrink-0"
           disabled={busy}
         >
-          <Avatar url={me?.avatar_url} name={name} size={56} style={{ boxShadow: "0 0 0 2px var(--c-primary)" }} />
+          <Avatar url={me?.avatar_url} name={name} size={56} className="border border-[#2A2A2A]" />
           <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-black bg-white">
             <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
@@ -68,8 +68,7 @@ export function CreditRow({
           placeholder="Your name"
           aria-label="Your name in the credits"
           aria-invalid={nameError}
-          className="h-[54px] min-w-0 flex-1 rounded-fest-pill border bg-white/5 px-[18px] text-[17px] font-bold text-white outline-none placeholder:text-white/40"
-          style={{ borderColor: nameError ? "#FF6F66" : "rgba(255,255,255,0.15)" }}
+          className="h-[54px] min-w-0 flex-1 rounded-2xl border border-[#2A2A2A] bg-[#141414] px-[18px] text-base font-semibold text-white outline-none placeholder:text-[#8A8A8A] focus:border-[#5A5A5A] aria-invalid:border-[#FF6F66]"
         />
       </div>
       {!me?.avatar_url ? (

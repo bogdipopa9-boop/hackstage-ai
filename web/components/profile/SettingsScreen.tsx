@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { api } from "@/lib/client/api";
 import { fanLogOut } from "@/lib/client/log-out";
 import { ScreenHeader } from "./ScreenHeader";
 
@@ -18,12 +19,28 @@ function Row({ children, first = false }: { children: ReactNode; first?: boolean
 /** /me/settings (FanSettings), limited to what the MVP backs: location note, about, log out. */
 export function SettingsScreen() {
   const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
 
   const logOut = async () => {
     if (!window.confirm("Log out of CROWDCUT on this device?")) return;
     await fanLogOut();
     router.replace("/");
     router.refresh();
+  };
+
+  const deleteAccount = async () => {
+    if (!window.confirm("Delete your account and all your clips? This can't be undone.")) return;
+    setBusy(true);
+    try {
+      await api("/api/me", { method: "DELETE" });
+      await fanLogOut();
+      router.replace("/");
+      router.refresh();
+    } catch {
+      setMsg("Couldn't delete your account. Try again.");
+      setBusy(false);
+    }
   };
 
   return (
@@ -82,6 +99,10 @@ export function SettingsScreen() {
       <div className="mt-auto flex flex-col gap-1 text-center">
         <button type="button" onClick={logOut} className="p-2.5 text-[15px] font-semibold text-white">
           Log out
+        </button>
+        {msg ? <div className="text-sm text-[#BDBDBD]">{msg}</div> : null}
+        <button type="button" disabled={busy} onClick={deleteAccount} className="p-2.5 text-sm text-[#FF6F66]">
+          Delete my account
         </button>
         <span className="text-xs text-[#5A5A5A]">CROWDCUT 0.1</span>
       </div>

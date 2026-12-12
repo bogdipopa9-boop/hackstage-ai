@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { CreditedVideo, MySubmissionGroup } from "@/lib/data/me";
 import { api } from "@/lib/client/api";
@@ -9,7 +8,6 @@ import { uploadAvatar } from "@/lib/client/avatar";
 import { formatDuration } from "@/lib/client/format";
 import { useMe } from "@/lib/client/me";
 import { isDemoMode } from "@/lib/demo/festivals";
-import { fanLogOut } from "@/lib/client/log-out";
 import { Avatar } from "./Avatar";
 import { AvatarInputs } from "./AvatarInputs";
 import { ProfileFields } from "./ProfileFields";
@@ -19,9 +17,8 @@ type Mine = { festivals: MySubmissionGroup[]; credited_videos: CreditedVideo[] }
 
 const LABEL = "px-1 text-xs font-semibold tracking-[0.08em] text-[#8A8A8A]";
 
-/** /me (FanProfile): photo + name, notify email, your videos, clips you sent, remove clips, delete account. */
+/** /me (FanProfile): photo + name, notify email, your videos, clips you sent, remove clips. */
 export function ProfileScreen() {
-  const router = useRouter();
   const me = useMe((s) => s.me);
   const status = useMe((s) => s.status);
   const [mine, setMine] = useState<Mine | null>(null);
@@ -67,20 +64,6 @@ export function ProfileScreen() {
     } catch {
       setMsg("Couldn't remove your clips. Try again.");
     } finally {
-      setBusy(false);
-    }
-  };
-
-  const deleteAccount = async () => {
-    if (!window.confirm("Delete your account and all your clips? This can't be undone.")) return;
-    setBusy(true);
-    try {
-      await api("/api/me", { method: "DELETE" });
-      await fanLogOut();
-      router.replace("/");
-      router.refresh();
-    } catch {
-      setMsg("Couldn't delete your account. Try again.");
       setBusy(false);
     }
   };
@@ -198,9 +181,6 @@ export function ProfileScreen() {
       <div className="mt-auto flex flex-col gap-1 text-center">
         <button type="button" disabled={busy} onClick={removeClips} className="p-2.5 text-sm text-[#BDBDBD]">
           Remove my clips from future videos
-        </button>
-        <button type="button" disabled={busy} onClick={deleteAccount} className="p-2.5 text-sm text-[#FF6F66]">
-          Delete my account
         </button>
       </div>
       <AvatarInputs libraryRef={libraryRef} onFile={onPhoto} />

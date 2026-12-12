@@ -2,7 +2,8 @@
 // account that owns them. Safe to run again: festivals are matched by slug and updated.
 //
 //   npm run seed            (reads .env.local; needs NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY)
-//   SEED_ORGANIZER_EMAIL=you@festival.com npm run seed   (log in as that email with the magic link)
+//   SEED_ORGANIZER_EMAIL=you@festival.com SEED_ORGANIZER_PASSWORD=... npm run seed
+//   (sign in at /org/login with that email and password; the password is set on every run when given)
 
 import { readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
@@ -14,6 +15,12 @@ if (!url || !serviceKey) {
   process.exit(1);
 }
 const email = process.env.SEED_ORGANIZER_EMAIL || "organizer@crowdcut.demo";
+// Email + password sign-in since 12 Dec. No default: a known password on a real project is a risk.
+const password = process.env.SEED_ORGANIZER_PASSWORD || "";
+if (password && password.length < 8) {
+  console.error("SEED_ORGANIZER_PASSWORD needs at least 8 characters.");
+  process.exit(1);
+}
 
 const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 const { festivals } = JSON.parse(await readFile(new URL("../lib/demo/festivals.json", import.meta.url), "utf8"));
@@ -35,6 +42,7 @@ async function organizer() {
     const { data, error } = await db.auth.admin.createUser({
       email,
       email_confirm: true,
+      ...(password ? { password } : {}),
       user_metadata: { kind: "festival" },
     });
     if (error) throw error;
@@ -42,6 +50,10 @@ async function organizer() {
     console.log(`created organizer ${email}`);
   } else {
     console.log(`organizer ${email} exists`);
+    if (password) {
+      const { error } = await db.auth.admin.updateUserById(user.id, { password });
+      if (error) throw error;
+    }
   }
   // The auth trigger made the profile; make sure it is a finished festival account.
   const { error } = await db
@@ -110,4 +122,8 @@ for (const f of festivals) {
   }
 }
 
-console.log(`done. Organizer login: ${email} at /org/login`);
+console.log(
+  password
+    ? `done. Organizer login: ${email} at /org/login`
+    : `done. No password set: run again with SEED_ORGANIZER_PASSWORD=... to sign in as ${email} at /org/login`,
+);

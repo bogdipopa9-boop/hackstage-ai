@@ -4,6 +4,8 @@ Next.js route handlers under `app/api`. JSON in, JSON out. Every body is validat
 
 Auth levels: **public** (no session), **attendee** (any session, anonymous allowed), **owner** (festival account that owns the festival in the path), **engine** (signed request from the video engine, file 08).
 
+Since 12 Dec, sign-in is email + password for fans and festival accounts (no email confirmation): anonymous sign-in is removed, so **attendee** means any signed-in account, and the magic link is parked.
+
 ## Festivals
 
 | Method + path | Auth | Purpose |

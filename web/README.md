@@ -19,7 +19,12 @@ With no Supabase env vars the app runs in **demo mode**: the landing page lists 
 On a festival page the camera, flip, hold-to-film, review and trim all work for real in the browser;
 "Submit" runs a simulated upload (nothing leaves the device) and shows the sent screens.
 
-**Organizer side in demo mode:** `/org/login` signs in with any email (no link is sent): `POST
+**Sign-in first:** opening the app signed out shows the sign-in screen at `/` (Create account: name, email,
+password; or Sign in). In demo mode any email and a password of 8+ characters works: the name and email
+stay in this browser and a `cc_demo_fan` flag cookie says "signed in". Fan pages (`/f/:slug`, `/me`) send a
+signed-out visitor to `/?next=<page>` and come back after sign-in. Log out returns to `/`.
+
+**Organizer side in demo mode:** `/org/login` signs in with any email and a password of 8+ characters: `POST
 /api/demo/login` sets an httpOnly `cc_demo_org` cookie for 7 days, and the demo organizer owns the three
 built-in festivals (published, theme ready, no clips yet, so the dashboard shows its empty state with the
 QR code). Changes are not saved: the organizer's write routes answer 409 `demo_mode` and the screen shows
@@ -34,20 +39,21 @@ makes a throwaway self-signed certificate in `.certs/` (nothing goes into the ke
 ## Full setup (real uploads, organizer dashboard)
 
 1. Create a Supabase project. In the SQL editor run, in order, every file in
-   [`supabase/migrations/`](supabase/migrations/) (`0001` … `0005`; `0005_artists.sql` adds the festival
-   line-up and the artist each clip shows).
+   [`supabase/migrations/`](supabase/migrations/) (`0001` … `0006`; `0005_artists.sql` adds the festival
+   line-up and the artist each clip shows; `0006_signup_profile.sql` copies the sign-up name into the profile).
 2. Auth settings:
-   - **Anonymous sign-ins: on** (attendees sign in anonymously on first visit).
-   - **Email (magic link): on** (organizers).
-   - **Redirect URLs:** add `http://localhost:3000/auth/callback**` and your deployed origin's
-     `/auth/callback**`.
-   - **Rate limits:** raise "anonymous sign-ins per hour" above the default before a live demo; a crowd
+   - **Email provider: on, "Confirm email": off** (fans and organizers sign in with email + password;
+     sign-up signs in straight away). Anonymous sign-ins are not used since 12 Dec.
+   - **Redirect URLs** (only for the parked magic link): `http://localhost:3000/auth/callback**` and your
+     deployed origin's `/auth/callback**`.
+   - **Rate limits:** raise the sign-up / sign-in limits above the default before a live demo; a crowd
      behind one venue Wi-Fi shares an IP.
 3. `cp .env.example .env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
    `SUPABASE_SERVICE_ROLE_KEY`. For AI themes also `ANTHROPIC_API_KEY` and `FIRECRAWL_API_KEY`.
 4. `npm run seed`: creates the demo organizer `organizer@crowdcut.demo` and the three demo festivals
-   (published, themed, covers copied into storage). To log in to the dashboard with your own inbox:
-   `SEED_ORGANIZER_EMAIL=you@example.com npm run seed`, then sign in at `/org/login`. Safe to re-run.
+   (published, themed, covers copied into storage). To sign in to the dashboard, give it a password:
+   `SEED_ORGANIZER_PASSWORD=<8+ chars> npm run seed` (optionally `SEED_ORGANIZER_EMAIL=you@example.com`),
+   then sign in at `/org/login`. Safe to re-run.
 5. `npm run dev`.
 
 Supabase's free plan caps uploads at 50 MB per file; the in-app camera records at most 1080p at 5 Mbit/s

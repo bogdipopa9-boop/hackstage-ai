@@ -10,9 +10,6 @@ export function SentView({ sentCount, slug }: { sentCount: number; slug: string 
   const me = useMe((s) => s.me);
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col bg-black px-5 pb-[max(36px,calc(var(--safe-bottom)+16px))] pt-[calc(var(--top)+16px)] text-white">
-      <svg aria-hidden="true" width="34" height="30" viewBox="0 0 16 14">
-        <path d="M0 0h16L8 14z" fill="#fff" />
-      </svg>
       {sentCount > 0 ? (
         <>
           <h1 className="fest-heading m-0 mt-[18px] text-[56px] leading-[0.84]">

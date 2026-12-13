@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import type { OwnFestival } from "@/lib/data/festivals";
 import type { Me } from "@/lib/data/me";
-import { parseTheme } from "@/lib/theme/v2";
+import { festivalAccent, parseTheme } from "@/lib/theme/v2";
 import type { MediaStatus, MediaType } from "@/lib/types/db";
 import type { DashboardTab } from "@/lib/client/dashboard-tabs";
 import { applyStatusChange, type MediaStats } from "@/lib/client/media-filter";
@@ -97,6 +97,7 @@ export function Dashboard({
           {tab === "videos" ? (
             <VideosTab
               festival={festival}
+              accent={festivalAccent(theme).accent}
               stats={stats}
               jobs={videos.jobs}
               jobsStatus={videos.status}

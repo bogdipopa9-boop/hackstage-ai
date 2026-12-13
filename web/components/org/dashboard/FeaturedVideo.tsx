@@ -22,7 +22,9 @@ export function FeaturedVideo({
   output,
   festivalName,
   onTogglePublic,
+  className = "",
 }: {
+  className?: string;
   job: JobWithOutputs;
   output: OutputItem;
   festivalName: string;
@@ -39,7 +41,7 @@ export function FeaturedVideo({
   ].filter(Boolean);
 
   return (
-    <section className={`${CARD} flex flex-wrap gap-5 p-3 md:gap-7 md:p-5`}>
+    <section className={`${CARD} flex flex-wrap gap-5 p-3 md:gap-7 md:p-5 ${className}`}>
       <div
         className={`relative shrink-0 overflow-hidden rounded-2xl bg-[#111] ${
           vertical ? "h-[206px] w-[116px] md:h-[390px] md:w-[220px]" : "aspect-video w-full max-w-[460px]"

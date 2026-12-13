@@ -4,17 +4,24 @@ import { useState } from "react";
 import type { JobWithOutputs } from "@/lib/client/video-jobs";
 import { jobFormatLine, jobRowState, jobTitle } from "@/lib/client/job-status";
 import { startDownload, videoFileName, withDownload } from "@/lib/client/share";
+import { stageLabel } from "@/lib/client/job-progress";
 import { BTN } from "../styles";
+import { ProgressRing, useJustFinished } from "./ProgressRing";
+
+const FADE_IN = "motion-safe:transition-opacity motion-safe:duration-500 motion-safe:starting:opacity-0";
 
 /** One job in "All videos": status per spec 05 (editing + %, ready + Download, waiting, failed + Retry). */
 export function VideoRow({
   job,
   festivalName,
+  accent,
   isNew,
   onRetry,
 }: {
   job: JobWithOutputs;
   festivalName: string;
+  /** Festival accent for the progress ring. */
+  accent: string;
   isNew: boolean;
   onRetry: (jobId: string) => Promise<void>;
 }) {
@@ -23,16 +30,19 @@ export function VideoRow({
   const row = jobRowState(job);
   const title = jobTitle(job);
   const out = job.outputs[0];
+  // Ring closes to 100% for a moment before the finished row takes its place.
+  const closing = useJustFinished(job.status);
+  const live = row.kind === "editing" || row.kind === "waiting" || closing;
 
   const thumb =
-    row.kind === "ready" && out ? (
+    row.kind === "ready" && out && !closing ? (
       out.thumbnail_url ? (
-        <img src={out.thumbnail_url} alt="" className="h-full w-full object-cover" />
+        <img src={out.thumbnail_url} alt="" className={`h-full w-full object-cover ${FADE_IN}`} />
       ) : (
-        <video src={`${out.url}#t=0.5`} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-hidden="true" />
+        <video src={`${out.url}#t=0.5`} muted playsInline preload="metadata" className={`h-full w-full object-cover ${FADE_IN}`} aria-hidden="true" />
       )
-    ) : row.kind === "editing" ? (
-      <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
+    ) : live ? (
+      <span className="h-2 w-2 rounded-full bg-white motion-safe:animate-pulse" />
     ) : null;
 
   return (
@@ -53,20 +63,16 @@ export function VideoRow({
           {row.kind === "failed" ? (retryError ? "Retry didn't start. Try again." : row.label) : jobFormatLine(job)}
         </div>
       </div>
-      <div className="flex w-[118px] shrink-0 justify-end md:w-[180px]">
-        {row.kind === "editing" ? (
-          <div className="w-full">
-            <div className="h-1.5 rounded-[3px] bg-[#1F1F1F]">
-              <div className="h-1.5 rounded-[3px] bg-white transition-[width] duration-500" style={{ width: `${row.progress ?? 0}%` }} />
-            </div>
-            <div className="mt-1.5 truncate text-xs text-[#8A8A8A]">{row.label}</div>
+      <div className="flex w-[148px] shrink-0 justify-end md:w-[200px]">
+        {live ? (
+          <div className="flex w-full items-center justify-end gap-2.5">
+            <span className="line-clamp-2 min-w-0 text-right text-xs leading-tight text-[#8A8A8A]">{closing ? "Ready" : stageLabel(job.status, job.progress)}</span>
+            <ProgressRing job={job} accent={accent} title={title} />
           </div>
-        ) : row.kind === "waiting" ? (
-          <span className="text-right text-xs text-[#8A8A8A]">{row.label}</span>
         ) : row.action === "download" && out ? (
           <button
             type="button"
-            className={`${BTN} h-[34px]`}
+            className={`${BTN} h-[34px] ${FADE_IN}`}
             onClick={() => {
               const name = videoFileName(festivalName, title);
               startDownload(withDownload(out.url, name), name);
